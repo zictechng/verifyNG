@@ -123,10 +123,27 @@
     border-color: #2563eb;
     background: #f0f7ff;
   }
-  .vng-instruction-text {
-    font-size: 0.95rem !important;
-    line-height: 1.6 !important;
-    color: #64748b !important;
+  .vng-toggle-card-header {
+    padding: 1.5rem 1.75rem !important;
+    background: #f8fafc;
+  }
+  .vng-toggle-card-desc {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #64748b;
+    margin-top: 0.35rem;
+    padding-left: 3.4rem;
+    padding-right: 0.5rem;
+  }
+  @media (max-width: 576px) {
+    .vng-toggle-card-header {
+      padding: 1.15rem 1.15rem !important;
+    }
+    .vng-toggle-card-desc {
+      padding-left: 0;
+      padding-right: 0;
+      margin-top: 0.5rem;
+    }
   }
   .form-label-lg {
     font-size: 0.98rem !important;
@@ -166,7 +183,7 @@
         1: "Choose registration category and establish public store name.",
         2: "Set your dispatch location and anti-clone social media accounts.",
         3: "Verify the payout account where buyers send payments.",
-        4: "Complete a quick live front-camera selfie.",
+        4: "Complete a quick live selfie.",
         5: "Carefully review all details before submitting your application."
       },
       overview: {
@@ -939,20 +956,20 @@
             <div x-show="currentStep === 2" x-transition x-cloak>
               <!-- Business Location & Address Toggle Section (Generous Padding & Breathing Room) -->
               <div class="border rounded-4 mb-4 shadow-sm overflow-hidden bg-white" style="border-color:#e2e8f0!important;">
-                <div style="padding: 1.5rem 1.75rem !important; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                  <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 mb-2">
+                <div class="vng-toggle-card-header">
+                  <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 mb-0">
                     <input class="form-check-input m-0 flex-shrink-0" type="checkbox" role="switch" name="display_location" id="id_display_location" {% if form.display_location.value or form.instance.display_location %}checked{% endif %} onchange="toggleLocationFields(this.checked)" style="cursor:pointer;width:2.8rem;height:1.45rem;">
                     <label class="form-check-label fw-bold text-dark mb-0" for="id_display_location" style="font-size:1rem;cursor:pointer;">
                       <i class="bi bi-geo-alt-fill text-danger me-1"></i> Display Business Operating Location on Public Seal
                     </label>
                   </div>
-                  <p class="text-muted small mb-0 ps-1 pe-1" style="font-size:0.88rem;line-height:1.6;">
+                  <p class="vng-toggle-card-desc mb-0">
                     Displays your operating state, city, and physical address on your public trust badge to reassure customers of your dispatch point.
                   </p>
                 </div>
 
                 <!-- Location Input Fields -->
-                <div id="locationFieldsContainer" style="display:none; padding: 1.5rem 1.75rem !important;" class="bg-white">
+                <div id="locationFieldsContainer" style="display:none; padding: 1.5rem 1.75rem !important;" class="bg-white border-top">
                   <div class="row g-3 mb-2">
                     <div class="col-md-6">
                       <label class="form-label-lg" for="merchantOperatingState">Operating State <span class="text-muted small fw-normal">(Nigeria)</span></label>
