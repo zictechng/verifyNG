@@ -203,15 +203,16 @@
                     <div class="d-flex flex-wrap gap-2">
                         <!-- Direct Automated Smile ID KYB Button -->
                         <button type="button" 
-                                class="btn btn-sm btn-primary fw-semibold px-3 d-inline-flex align-items-center gap-1.5 shadow-sm"
+                                class="btn btn-sm btn-primary fw-semibold px-3 shadow-sm position-relative text-center"
                                 @click="runSmileCheck()"
-                                :disabled="isLoading">
-                            <span x-show="!isLoading" class="d-inline-flex align-items-center gap-1.5">
+                                :disabled="isLoading"
+                                style="min-width: 190px;">
+                            <span x-show="!isLoading" class="d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                                 Run Live Smile ID Check
                             </span>
-                            <span x-show="isLoading" class="d-inline-flex align-items-center gap-1.5" style="display: none;">
-                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            <span x-cloak x-show="isLoading" class="d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
                                 Querying Registry...
                             </span>
                         </button>
@@ -485,7 +486,12 @@ function liveRegistryCrossCheck() {
                     body: formData
                 });
 
-                const data = await response.json();
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonErr) {
+                    throw new Error(`Server returned status ${response.status} (${response.statusText}).`);
+                }
 
                 if (!response.ok || !data.success) {
                     this.errorMessage = data.error || (data.result_text || 'Registry cross-check failed.');

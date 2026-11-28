@@ -5091,7 +5091,7 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
 
     def post(self, request, public_id):
         from employer.models import EmployerProfile
-        from employer.services import EmployerVerificationService
+        from employer.services import BusinessVerificationLifecycleService
         from verification.smile_id import SmileIDBusinessVerificationClient
         profile = get_object_or_404(EmployerProfile.objects.select_related('user'), user__public_id=public_id)
         action = request.POST.get('action', '').strip()
@@ -5126,7 +5126,7 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
             registry_ref = request.POST.get('registry_reference', '').strip()
             full_notes = f"Registry Ref: {registry_ref} | {notes}" if registry_ref else notes
 
-            EmployerVerificationService.transition_to_verified(
+            BusinessVerificationLifecycleService.transition_to_verified(
                 profile=profile,
                 officer=request.user,
                 notes=full_notes,
@@ -5137,7 +5137,7 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
 
         elif action == 'reject_cac':
             reason = request.POST.get('rejection_reason', '').strip() or 'Submitted corporate credentials or registration document could not be validated.'
-            EmployerVerificationService.transition_to_rejected(
+            BusinessVerificationLifecycleService.transition_to_rejected(
                 profile=profile,
                 reason=reason,
                 officer=request.user,

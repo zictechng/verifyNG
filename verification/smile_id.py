@@ -138,8 +138,12 @@ class SmileIDBusinessVerificationClient:
 
     @property
     def is_live_configured(self) -> bool:
-        """Checks if Smile ID live credentials are set."""
-        return bool(self.partner_id and self.api_key and self.partner_id != 'mock')
+        """Checks if Smile ID live credentials are set and not placeholder defaults."""
+        invalid_placeholders = ('', 'your_partner_id', 'your_api_key', 'mock', 'placeholder')
+        return bool(
+            self.partner_id and self.partner_id.lower() not in invalid_placeholders and
+            self.api_key and self.api_key.lower() not in invalid_placeholders
+        )
 
     def generate_signature(self, timestamp: str) -> str:
         """
