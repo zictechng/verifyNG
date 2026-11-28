@@ -1,4 +1,4 @@
-import os, base64
+import os, base64, re
 from django import forms
 from django.core.files.base import ContentFile
 from django.utils.text import slugify
@@ -148,10 +148,56 @@ class MerchantApplicationForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantOperatingState'})
     )
 
+    # African Countries Choices for Business & Settlement Banking
+    AFRICA_COUNTRY_CHOICES = [
+        ('NG', 'Nigeria 🇳🇬'),
+        ('GH', 'Ghana 🇬🇭'),
+        ('KE', 'Kenya 🇰🇪'),
+        ('ZA', 'South Africa 🇿🇦'),
+        ('RW', 'Rwanda 🇷🇼'),
+        ('CI', "Côte d'Ivoire 🇨🇮"),
+        ('SN', 'Senegal 🇸🇳'),
+        ('CM', 'Cameroon 🇨🇲'),
+        ('BJ', 'Benin 🇧🇯'),
+        ('other', 'Other African Country 🌍'),
+    ]
+
+    business_country = forms.ChoiceField(
+        choices=AFRICA_COUNTRY_CHOICES,
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantBusinessCountry'})
+    )
+    business_reg_number = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. RC 1234567 or BN 9876543', 'id': 'merchantBusinessRegNumber'})
+    )
+    cac_document = forms.FileField(
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-control', 'id': 'id_cac_document'})
+    )
+    use_verified_business = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input', 'id': 'id_use_verified_business'})
+    )
+    bank_country = forms.ChoiceField(
+        choices=AFRICA_COUNTRY_CHOICES,
+        required=False,
+        initial='NG',
+        widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantBankCountry'})
+    )
+    bank_account_name = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Full legal account holder or Mobile Money name', 'id': 'merchantBankAccountName'})
+    )
+
     class Meta:
         model = MerchantProfile
         fields = [
             'merchant_type',
+            'business_country',
+            'business_reg_number',
+            'cac_document',
+            'use_verified_business',
             'store_name',
             'store_slug',
             'category',
@@ -163,8 +209,10 @@ class MerchantApplicationForm(forms.ModelForm):
             'physical_address',
             'whatsapp_number',
             'website_or_linktree',
+            'bank_country',
             'bank_name',
             'bank_account',
+            'bank_account_name',
             'display_bank_on_seal',
             'selfie_image',
         ]
@@ -312,14 +360,25 @@ class MerchantApplicationForm(forms.ModelForm):
 
         return slug
 
+    def clean_whatsapp_number(self):
+        val = self.cleaned_data.get('whatsapp_number', '').strip()
+        if not val:
+            raise forms.ValidationError("Please provide your official WhatsApp business line.")
+        return val
+
     def clean_bank_account(self):
         # If already active, preserve existing verified bank account
         if self.instance and self.instance.pk and self.instance.status == 'active':
             return self.instance.bank_account
 
         acct = self.cleaned_data.get('bank_account', '').strip()
-        if not (acct.isdigit() and len(acct) == 10):
-            raise forms.ValidationError("Settlement account number must be exactly 10 numeric digits.")
+        bank_country = self.data.get('bank_country', 'NG')
+        if bank_country == 'NG':
+            if not (acct.isdigit() and len(acct) == 10):
+                raise forms.ValidationError("Nigerian settlement account number must be exactly 10 numeric digits.")
+        else:
+            if len(acct) < 7:
+                raise forms.ValidationError("Please provide a valid account, IBAN, or Mobile Money number (at least 7 characters).")
         return acct
 
     def clean(self):
@@ -327,6 +386,7 @@ class MerchantApplicationForm(forms.ModelForm):
         merchant_type = cleaned_data.get('merchant_type')
         webcam_data = cleaned_data.get('webcam_selfie_data')
         selfie_file = cleaned_data.get('selfie_image')
+        bank_country = cleaned_data.get('bank_country') or self.data.get('bank_country', 'NG')
         bank_name = cleaned_data.get('bank_name')
         bank_account = cleaned_data.get('bank_account')
 
@@ -335,22 +395,37 @@ class MerchantApplicationForm(forms.ModelForm):
             if not webcam_data and not selfie_file and (not self.instance or not self.instance.selfie_image):
                 self.add_error('webcam_selfie_data', "Individual vendors are required to capture a live front-camera selfie to verify store identity.")
         elif merchant_type in ('business', 'cac_business'):
-            # For CAC corporate accounts, personal selfie is optional since corporate directors are vetted via CAC
-            pass
+            # For CAC corporate accounts:
+            use_verified = self.cleaned_data.get('use_verified_business') or self.data.get('use_verified_business') in ('true', '1', 'on', True)
+            cleaned_data['use_verified_business'] = bool(use_verified)
+            if use_verified and self.user and hasattr(self.user, 'employer_profile') and (self.user.employer_profile.company_rc_number or self.user.employer_profile.is_verified):
+                emp = self.user.employer_profile
+                cleaned_data['business_country'] = emp.country or 'NG'
+                cleaned_data['business_reg_number'] = emp.company_rc_number or ''
+            else:
+                reg_num = cleaned_data.get('business_reg_number', '').strip()
+                if not reg_num:
+                    self.add_error('business_reg_number', "Please enter your Business Registration / CAC Number (e.g. RC or BN number).")
 
-        # Auto-resolve bank account via NIBSS/Paystack/Database (only for new or unapproved profiles)
+        # African vs Nigerian bank resolution
         if self.instance and self.instance.pk and self.instance.status == 'active':
             cleaned_data['bank_name'] = self.instance.bank_name
             cleaned_data['bank_account'] = self.instance.bank_account
             cleaned_data['bank_code'] = self.instance.bank_code
             cleaned_data['bank_account_name'] = self.instance.bank_account_name
+        elif bank_country != 'NG':
+            manual_acct_name = cleaned_data.get('bank_account_name') or self.data.get('bank_account_name', '').strip()
+            if not manual_acct_name:
+                self.add_error('bank_account_name', "Please provide the official legal account holder or Mobile Money name.")
+            else:
+                cleaned_data['bank_account_name'] = manual_acct_name
+                cleaned_data['bank_code'] = f"{bank_country}_MOMO_BANK"
         elif bank_name and bank_account and len(bank_account) == 10:
             res = resolve_bank_account(bank_account, bank_name)
             if res.get('success'):
                 cleaned_data['bank_account_name'] = res.get('account_name')
                 cleaned_data['bank_code'] = res.get('bank_code', '')
             else:
-                # If resolution fails, attach error to bank account
                 self.add_error('bank_account', res.get('message', 'Unable to verify account details with bank. Check account number and bank name.'))
 
         # Pack social handles into social_links dict
@@ -379,6 +454,15 @@ class MerchantApplicationForm(forms.ModelForm):
         # Apply social links dictionary
         if 'cleaned_social_links' in self.cleaned_data:
             instance.social_links = self.cleaned_data['cleaned_social_links']
+
+        # Auto-mark WhatsApp verified if session or cache verified
+        if self.user:
+            from django.core.cache import cache
+            clean_wa = re.sub(r'\D', '', str(instance.whatsapp_number or ''))
+            if clean_wa.startswith('0') and len(clean_wa) == 11:
+                clean_wa = f"234{clean_wa[1:]}"
+            if cache.get(f"merchant_wa_verified_{self.user.pk}_{clean_wa}"):
+                instance.is_whatsapp_verified = True
 
         # Handle webcam selfie base64 if supplied
         webcam_data = self.cleaned_data.get('webcam_selfie_data')

@@ -1,6 +1,8 @@
 import urllib.parse
 import json
 import logging
+import secrets
+import re
 from datetime import timedelta
 from django.conf import settings
 from django.contrib import messages
@@ -35,6 +37,119 @@ from identities.utils import hash_identifier_value
 from payments.bank_services import resolve_bank_account
 
 logger = logging.getLogger(__name__)
+
+
+def normalize_whatsapp_phone(raw_phone: str) -> str:
+    """Normalizes phone number to international E.164 without leading plus for Meta Cloud API."""
+    digits = re.sub(r'\D', '', str(raw_phone or ''))
+    if not digits:
+        return ""
+    if len(digits) == 11 and digits.startswith('0'):
+        return f"234{digits[1:]}"
+    return digits
+
+
+def send_whatsapp_message_direct(to_phone: str, message_text: str) -> dict:
+    """Attempts delivery via Meta Cloud API using platform settings."""
+    api_token = getattr(settings, 'WHATSAPP_API_TOKEN', '') or ''
+    phone_id = getattr(settings, 'WHATSAPP_PHONE_NUMBER_ID', '') or ''
+    api_version = getattr(settings, 'WHATSAPP_API_VERSION', 'v19.0') or 'v19.0'
+
+    if not api_token or not phone_id:
+        logger.info("[Dev/Sandbox] WhatsApp not configured. Suppressing send to %s. Code/Message: %s", to_phone, message_text)
+        return {'sent': False, 'reason': 'unconfigured'}
+
+    url = f"https://graph.facebook.com/{api_version}/{phone_id}/messages"
+    payload = {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": to_phone,
+        "type": "text",
+        "text": {"preview_url": False, "body": message_text},
+    }
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "Content-Type": "application/json",
+    }
+    try:
+        import requests
+        resp = requests.post(url, json=payload, headers=headers, timeout=10)
+        resp.raise_for_status()
+        return {'sent': True, 'status_code': resp.status_code}
+    except Exception as e:
+        logger.error("Error sending WhatsApp OTP to %s: %s", to_phone, e)
+        return {'sent': False, 'error': str(e)}
+
+
+class SendMerchantWhatsAppOTPAjaxView(LoginRequiredMixin, View):
+    """
+    POST /payments/trust-badge/send-whatsapp-otp/
+    Generates a 6-digit OTP, caches it for 10 minutes, and dispatches via Meta Cloud API.
+    """
+    def post(self, request, *args, **kwargs):
+        phone_raw = request.POST.get('phone_number', '').strip()
+        if not phone_raw:
+            return JsonResponse({'success': False, 'message': 'Please enter a valid WhatsApp phone number.'}, status=400)
+
+        clean_phone = normalize_whatsapp_phone(phone_raw)
+        if len(clean_phone) < 8:
+            return JsonResponse({'success': False, 'message': 'Invalid phone number format. Please include country code.'}, status=400)
+
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
+        from django.core.cache import cache
+        cache_key = f"merchant_wa_otp_{request.user.pk}_{clean_phone}"
+        cache.set(cache_key, otp_code, timeout=600)  # 10 mins
+
+        msg = f"Your VerifyNG Merchant Trust Seal verification code is: {otp_code}. Valid for 10 minutes. Do not share this code."
+        delivery = send_whatsapp_message_direct(clean_phone, msg)
+
+        dev_code = otp_code if not delivery.get('sent') else ''
+        return JsonResponse({
+            'success': True,
+            'message': f"Verification code dispatched to your WhatsApp line ({phone_raw})! Please enter the 6-digit code.",
+            'clean_phone': clean_phone,
+            'dev_code': dev_code,
+        })
+
+
+class VerifyMerchantWhatsAppOTPAjaxView(LoginRequiredMixin, View):
+    """
+    POST /payments/trust-badge/verify-whatsapp-otp/
+    Validates entered OTP against Redis/Django cache and marks WhatsApp line verified.
+    """
+    def post(self, request, *args, **kwargs):
+        phone_raw = request.POST.get('phone_number', '').strip()
+        otp_code = request.POST.get('otp_code', '').strip()
+
+        if not phone_raw or not otp_code:
+            return JsonResponse({'success': False, 'message': 'Phone number and 6-digit OTP code are required.'}, status=400)
+
+        clean_phone = normalize_whatsapp_phone(phone_raw)
+        from django.core.cache import cache
+        cache_key = f"merchant_wa_otp_{request.user.pk}_{clean_phone}"
+        stored_code = cache.get(cache_key)
+
+        if not stored_code:
+            return JsonResponse({'success': False, 'message': 'The verification code has expired or was not requested. Please click "Send OTP" again.'}, status=400)
+
+        if str(stored_code) != str(otp_code):
+            return JsonResponse({'success': False, 'message': 'Incorrect 6-digit verification code. Please check and try again.'}, status=400)
+
+        cache.delete(cache_key)
+        cache.set(f"merchant_wa_verified_{request.user.pk}_{clean_phone}", True, timeout=86400 * 7)
+        request.session[f'merchant_wa_verified_{request.user.pk}'] = clean_phone
+
+        if hasattr(request.user, 'merchant_profile'):
+            prof = request.user.merchant_profile
+            prof.whatsapp_number = phone_raw
+            prof.is_whatsapp_verified = True
+            prof.save(update_fields=['whatsapp_number', 'is_whatsapp_verified'])
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Official WhatsApp Line verified successfully!',
+            'clean_phone': clean_phone,
+        })
 
 
 class ResolveBankAjaxView(View):

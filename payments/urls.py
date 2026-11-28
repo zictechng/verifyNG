@@ -1,11 +1,20 @@
 # payments/urls.py
 from django.urls import path
 from . import views
-from .merchant_views import MerchantLandingView, MerchantApplyView, MerchantBankChangeRequestView, CheckMerchantHandleAjaxView
+from .merchant_views import (
+    MerchantLandingView,
+    MerchantApplyView,
+    MerchantBankChangeRequestView,
+    CheckMerchantHandleAjaxView,
+    SendMerchantWhatsAppOTPAjaxView,
+    VerifyMerchantWhatsAppOTPAjaxView,
+)
 views.MerchantLandingView = MerchantLandingView
 views.MerchantApplyView = MerchantApplyView
 views.MerchantBankChangeRequestView = MerchantBankChangeRequestView
 views.CheckMerchantHandleAjaxView = CheckMerchantHandleAjaxView
+views.SendMerchantWhatsAppOTPAjaxView = SendMerchantWhatsAppOTPAjaxView
+views.VerifyMerchantWhatsAppOTPAjaxView = VerifyMerchantWhatsAppOTPAjaxView
 
 app_name = 'payments'
 
@@ -26,4 +35,6 @@ urlpatterns = [
     path('trust-badge/apply/', views.MerchantApplyView.as_view(), name='merchant_apply'),
     path('trust-badge/request-bank-change/', views.MerchantBankChangeRequestView.as_view(), name='merchant_request_bank_change'),
     path('trust-badge/check-handle/', views.CheckMerchantHandleAjaxView.as_view(), name='merchant_check_handle'),
+    path('trust-badge/send-whatsapp-otp/', views.SendMerchantWhatsAppOTPAjaxView.as_view(), name='merchant_send_whatsapp_otp'),
+    path('trust-badge/verify-whatsapp-otp/', views.VerifyMerchantWhatsAppOTPAjaxView.as_view(), name='merchant_verify_whatsapp_otp'),
 ]

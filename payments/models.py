@@ -892,8 +892,33 @@ class MerchantProfile(models.Model):
 
     # Multi-channel contact & social handles
     whatsapp_number = models.CharField(max_length=30, blank=True, help_text="Direct WhatsApp business contact (e.g. 08012345678 or +234...)")
+    is_whatsapp_verified = models.BooleanField(default=False, help_text="Whether WhatsApp line was verified via OTP")
     website_or_linktree = models.URLField(blank=True, help_text="Store website, Instagram Linktree, or catalog URL")
     social_links = models.JSONField(default=dict, blank=True, help_text="Dictionary of handles (instagram, tiktok, facebook, twitter)")
+
+    # Corporate & Business Registration (CAC / African Registry)
+    use_verified_business = models.BooleanField(
+        default=False,
+        help_text="Whether application uses user's existing verified employer profile"
+    )
+    business_country = models.CharField(
+        max_length=10,
+        blank=True,
+        default='NG',
+        help_text="Country of business incorporation (e.g. NG, GH, KE, ZA)"
+    )
+    business_reg_number = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        help_text="Corporate registration number (RC / BN / Business Reg No)"
+    )
+    cac_document = models.FileField(
+        upload_to='merchant_cac/%Y/%m/',
+        blank=True,
+        null=True,
+        help_text="Certificate of incorporation / CAC status report"
+    )
 
     # Business Operating Location & Physical Store Address (Optional & Switchable)
     display_location = models.BooleanField(
@@ -904,11 +929,17 @@ class MerchantProfile(models.Model):
     city_town = models.CharField(max_length=100, blank=True, default='', help_text="City or Town (e.g. Ikeja, Lekki, Benin City, Wuse 2)")
     physical_address = models.CharField(max_length=255, blank=True, default='', help_text="Walk-in store/studio/office street address (optional)")
 
-    # Settlement Banking (NIBSS Verified)
+    # Settlement Banking (Pan-African & NIBSS Verified)
+    bank_country = models.CharField(
+        max_length=10,
+        default='NG',
+        blank=True,
+        help_text="Settlement country (e.g. NG, GH, KE, ZA, RW, CI, SN, CM, BJ)"
+    )
     bank_name = models.CharField(max_length=150)
-    bank_code = models.CharField(max_length=20)
-    bank_account = models.CharField(max_length=10)
-    bank_account_name = models.CharField(max_length=255, help_text="Official NIBSS-verified account name")
+    bank_code = models.CharField(max_length=20, blank=True, default='')
+    bank_account = models.CharField(max_length=35, help_text="Account number, NUBAN, or Mobile Money number")
+    bank_account_name = models.CharField(max_length=255, help_text="Official verified account name")
     display_bank_on_seal = models.BooleanField(
         default=True,
         help_text="Show verified settlement bank name & masked NUBAN on public trust seal (Merchant Preference)"
