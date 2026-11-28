@@ -203,18 +203,14 @@
                     <div class="d-flex flex-wrap gap-2">
                         <!-- Direct Automated Smile ID KYB Button -->
                         <button type="button" 
-                                class="btn btn-sm btn-primary fw-semibold px-3 shadow-sm position-relative text-center"
-                                @click="runSmileCheck()"
-                                :disabled="isLoading"
-                                style="min-width: 190px;">
-                            <span x-show="!isLoading" class="d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
+                                id="btnRunSmileCheck"
+                                class="btn btn-sm btn-primary fw-semibold px-3 shadow-sm d-inline-flex align-items-center gap-1.5"
+                                @click="runSmileCheck()">
+                            <span id="smileBtnIcon">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                                Run Live Smile ID Check
                             </span>
-                            <span x-cloak x-show="isLoading" class="d-inline-flex align-items-center justify-content-center gap-1.5 w-100">
-                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                Querying Registry...
-                            </span>
+                            <span id="smileBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            <span id="smileBtnText">Run Live Smile ID Check</span>
                         </button>
 
                         <!-- External Portal Quick Launch Link -->
@@ -452,6 +448,93 @@
                 </div>
                 {% endif %}
             </div>
+
+            <!-- ── Under Document Viewer: Representative ID Verification Cross-Check Widget ── -->
+            <div class="mt-4 pt-3 border-top" x-data="liveRepresentativeCrossCheck()">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-1.5 rounded-2 bg-info-subtle text-info-emphasis d-inline-flex">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </span>
+                        <h6 class="fw-bold mb-0 text-dark" style="font-size:0.9rem;">Verify Authorized Representative ID</h6>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary small border">Civil Identity Check</span>
+                </div>
+                <p class="small text-muted mb-3" style="font-size:0.8rem;">
+                    Validate the representative's declared ID particulars against civil registry database using Smile ID KYC.
+                </p>
+
+                <div class="p-3 bg-light rounded-3 border mb-2">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="small text-muted" style="font-size:0.75rem;">Declared Representative ID ({{ profile.representative_id_type|default:"ID" }})</div>
+                            <div class="fw-bold font-monospace text-dark fs-6">{{ profile.representative_id_number|default:"Not Provided" }}</div>
+                            <div class="small text-dark mt-0.5">Name: <strong>{{ profile.representative_name|default:"Not Provided" }}</strong></div>
+                        </div>
+
+                        <div>
+                            {% if profile.representative_id_number %}
+                            <button type="button" 
+                                    id="btnRunRepCheck"
+                                    class="btn btn-sm btn-outline-info fw-semibold px-3 shadow-sm d-inline-flex align-items-center gap-1.5 text-dark"
+                                    @click="runRepCheck()">
+                                <span id="repBtnIcon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                                </span>
+                                <span id="repBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                <span id="repBtnText">Verify Representative ID</span>
+                            </button>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-muted border p-2">No ID Number on file</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Representative ID Match Card -->
+                <div x-show="result !== null" x-transition class="mt-3" style="display: none;">
+                    <div class="p-3 rounded-3 border" :class="result && result.is_matched ? 'bg-success-subtle border-success' : 'bg-warning-subtle border-warning'">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge" :class="result && result.is_matched ? 'bg-success text-white' : 'bg-warning text-dark'" x-text="result && result.is_matched ? '✓ Representative ID Confirmed' : '⚠ Discrepancy / Not Found'"></span>
+                            <span class="badge bg-white text-dark border small" x-text="'Audit: ' + (result ? result.audit_reference : '')"></span>
+                        </div>
+
+                        <template x-if="result && result.data">
+                            <div class="small text-dark mt-2">
+                                <div class="row g-2">
+                                    <div class="col-7">
+                                        <div class="text-muted" style="font-size:0.75rem;">Official Government Name:</div>
+                                        <div class="fw-bold" x-text="result.data.full_name"></div>
+                                    </div>
+                                    <div class="col-5">
+                                        <div class="text-muted" style="font-size:0.75rem;">Status:</div>
+                                        <div class="fw-bold" :class="result.data.status.includes('VALID') ? 'text-success' : 'text-danger'" x-text="result.data.status"></div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted" style="font-size:0.75rem;">Document Type:</div>
+                                        <div class="fw-semibold" x-text="result.data.id_type"></div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted" style="font-size:0.75rem;">ID Number:</div>
+                                        <div class="fw-semibold font-monospace" x-text="result.data.id_number"></div>
+                                    </div>
+                                    <template x-if="result.data.document_authenticity">
+                                        <div class="col-12 mt-1">
+                                            <div class="text-muted" style="font-size:0.75rem;">Document Authenticity Check:</div>
+                                            <span class="badge" :class="result.data.document_authenticity.includes('PASSED') || result.data.document_authenticity.includes('GENUINE') ? 'bg-success text-white' : 'bg-secondary text-white'" x-text="result.data.document_authenticity"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Error Alert -->
+                <div x-show="errorMessage" x-transition class="p-2.5 mt-2 bg-danger-subtle text-danger border border-danger-subtle rounded-3 small" style="display: none;">
+                    <strong>Error:</strong> <span x-text="errorMessage"></span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -470,6 +553,16 @@ function liveRegistryCrossCheck() {
             this.isLoading = true;
             this.errorMessage = '';
             this.result = null;
+
+            const btn = document.getElementById('btnRunSmileCheck');
+            const icon = document.getElementById('smileBtnIcon');
+            const spinner = document.getElementById('smileBtnSpinner');
+            const text = document.getElementById('smileBtnText');
+
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('d-none');
+            if (spinner) spinner.classList.remove('d-none');
+            if (text) text.textContent = 'Querying Registry...';
 
             try {
                 const formData = new FormData();
@@ -506,9 +599,13 @@ function liveRegistryCrossCheck() {
                 }
             } catch (err) {
                 console.error(err);
-                this.errorMessage = 'Network connection failed while querying Smile ID registry.';
+                this.errorMessage = err.message || 'Network connection failed while querying Smile ID registry.';
             } finally {
                 this.isLoading = false;
+                if (btn) btn.disabled = false;
+                if (icon) icon.classList.remove('d-none');
+                if (spinner) spinner.classList.add('d-none');
+                if (text) text.textContent = 'Run Live Smile ID Check';
             }
         },
 
@@ -519,6 +616,70 @@ function liveRegistryCrossCheck() {
             if (this.result && this.result.data) {
                 const d = this.result.data;
                 this.notesInput = `Cross-check matched ${d.company_name} (${d.status || 'ACTIVE'}). Reg No: ${d.registration_number}. Ref: ${this.result.audit_reference}`;
+            }
+        }
+    };
+}
+
+function liveRepresentativeCrossCheck() {
+    return {
+        isLoading: false,
+        result: null,
+        errorMessage: '',
+
+        async runRepCheck() {
+            this.isLoading = true;
+            this.errorMessage = '';
+            this.result = null;
+
+            const btn = document.getElementById('btnRunRepCheck');
+            const icon = document.getElementById('repBtnIcon');
+            const spinner = document.getElementById('repBtnSpinner');
+            const text = document.getElementById('repBtnText');
+
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('d-none');
+            if (spinner) spinner.classList.remove('d-none');
+            if (text) text.textContent = 'Verifying ID...';
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'smile_rep_check');
+                formData.append('country', '{{ country_code|default:"NG"|escapejs }}');
+                formData.append('rep_id_number', '{{ profile.representative_id_number|default:""|escapejs }}');
+                formData.append('rep_id_type', '{{ profile.representative_id_type|default:"NATIONAL_ID"|escapejs }}');
+                formData.append('rep_name', '{{ profile.representative_name|default:""|escapejs }}');
+                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonErr) {
+                    throw new Error(`Server returned status ${response.status} (${response.statusText}).`);
+                }
+
+                if (!response.ok || !data.success) {
+                    this.errorMessage = data.error || (data.result_text || 'Representative ID check failed.');
+                } else {
+                    this.result = data;
+                }
+            } catch (err) {
+                console.error(err);
+                this.errorMessage = err.message || 'Network connection failed while querying Representative ID registry.';
+            } finally {
+                this.isLoading = false;
+                if (btn) btn.disabled = false;
+                if (icon) icon.classList.remove('d-none');
+                if (spinner) spinner.classList.add('d-none');
+                if (text) text.textContent = 'Verify Representative ID';
             }
         }
     };

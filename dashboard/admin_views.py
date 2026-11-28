@@ -5112,6 +5112,27 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
             )
             return JsonResponse(result)
 
+        # ── Handle AJAX Live Smile ID Representative Identity Cross-Check ──────
+        elif action == 'smile_rep_check':
+            country_code = profile.country or request.POST.get('country', 'NG')
+            rep_id_num = request.POST.get('rep_id_number', '').strip() or profile.representative_id_number
+            rep_id_type = request.POST.get('rep_id_type', '').strip() or profile.representative_id_type or 'NATIONAL_ID'
+            rep_name = request.POST.get('rep_name', '').strip() or profile.representative_name or ''
+
+            if not rep_id_num:
+                return JsonResponse({'success': False, 'error': 'No representative ID number available on file to query.'}, status=400)
+
+            client = SmileIDBusinessVerificationClient()
+            result = client.verify_identity(
+                country=country_code,
+                id_type=rep_id_type,
+                id_number=rep_id_num,
+                full_name=rep_name,
+                user_id=f"adm_rep_{request.user.id}",
+                id_document_file=profile.representative_id_document
+            )
+            return JsonResponse(result)
+
         if action == 'verify_cac':
             if profile.verification_status == 'rejected':
                 messages.error(
