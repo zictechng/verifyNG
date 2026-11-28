@@ -330,10 +330,10 @@ class MerchantApplicationForm(forms.ModelForm):
         bank_name = cleaned_data.get('bank_name')
         bank_account = cleaned_data.get('bank_account')
 
-        # Individual sellers MUST provide either a live webcam selfie or upload a selfie
+        # Individual sellers MUST provide a live front camera selfie
         if merchant_type == 'individual':
             if not webcam_data and not selfie_file and (not self.instance or not self.instance.selfie_image):
-                self.add_error('selfie_image', "Individual vendors are required to capture a live webcam selfie or upload a clear photo holding your ID.")
+                self.add_error('webcam_selfie_data', "Individual vendors are required to capture a live front-camera selfie to verify store identity.")
         elif merchant_type in ('business', 'cac_business'):
             # For CAC corporate accounts, personal selfie is optional since corporate directors are vetted via CAC
             pass

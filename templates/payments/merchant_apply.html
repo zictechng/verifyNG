@@ -5,35 +5,169 @@
 
 {% block extra_head %}
 <style>
+  /* ── Verification Stepper Styles ── */
+  .vng-stepper-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    margin-bottom: 2rem;
+  }
+  .vng-stepper-track {
+    position: absolute;
+    top: 24px;
+    left: 40px;
+    right: 40px;
+    height: 4px;
+    background: #e2e8f0;
+    z-index: 1;
+  }
+  .vng-stepper-track-fill {
+    height: 100%;
+    background: #2563eb;
+    transition: width 0.35s ease;
+  }
+  .vng-step-node {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+  .vng-step-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #64748b;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .vng-step-node.active .vng-step-circle {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.18);
+  }
+  .vng-step-node.completed .vng-step-circle {
+    border-color: #16a34a;
+    background: #16a34a;
+    color: #ffffff;
+  }
+  .vng-step-label {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    text-align: center;
+  }
+  .vng-step-node.active .vng-step-label {
+    color: #1e293b;
+    font-weight: 700;
+  }
+  .vng-step-node.completed .vng-step-label {
+    color: #16a34a;
+  }
+
+  @media (max-width: 576px) {
+    .vng-step-circle {
+      width: 38px;
+      height: 38px;
+      font-size: 0.85rem;
+    }
+    .vng-stepper-track {
+      top: 19px;
+      left: 20px;
+      right: 20px;
+    }
+    .vng-step-label {
+      font-size: 0.72rem;
+    }
+  }
+
+  /* ── 100% Mobile Friendly Camera Box ── */
   .vng-webcam-box {
     position: relative;
     width: 100%;
-    max-width: 100%;
-    height: 230px;
-    background: #091326;
-    border-radius: 14px;
+    max-width: 440px;
+    height: 340px;
+    background: #020617;
+    border-radius: 20px;
     overflow: hidden;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px dashed #475569;
-    box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
+    border: 2px dashed #475569;
+    box-shadow: inset 0 2px 14px rgba(0,0,0,0.6), 0 4px 18px rgba(0,0,0,0.12);
   }
   .vng-webcam-box video, .vng-webcam-box canvas, .vng-webcam-box img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
+  .vng-face-guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 180px;
+    height: 230px;
+    border: 2.5px dashed rgba(255,255,255,0.88);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+  }
+  .vng-face-guide::after {
+    content: "Fit Face in Oval";
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 3px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  @media (max-width: 576px) {
+    .vng-webcam-box {
+      height: 290px;
+    }
+    .vng-face-guide {
+      width: 150px;
+      height: 195px;
+    }
+  }
+
   .vng-dropzone {
     border: 2px dashed #94a3b8;
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 24px 16px;
     text-align: center;
     background: #f8fafc;
     cursor: pointer;
     transition: all 0.25s ease;
-    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+  }
+  .vng-dropzone:hover, .vng-dropzone.dragover {
+    border-color: #2563eb;
+    background: #f0f7ff;
   }
   .vng-selfie-card {
     background: #ffffff;
@@ -44,45 +178,29 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-  }
-  @media (min-width: 576px) {
-    .vng-selfie-card {
-      padding: 1.5rem;
-    }
-  }
-  .vng-dropzone:hover, .vng-dropzone.dragover {
-    border-color: #16a34a;
-    background: #f0fdf4;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(22,163,74,0.12);
   }
   .vng-instruction-text {
-    font-size: 1.05rem !important;
-    line-height: 1.65 !important;
-    color: #475569 !important;
+    font-size: 0.95rem !important;
+    line-height: 1.6 !important;
+    color: #64748b !important;
   }
   .form-label-lg {
-    font-size: 1.05rem !important;
+    font-size: 0.98rem !important;
     font-weight: 600 !important;
     color: #0f172a !important;
   }
-  .spinner-border-sm {
-    width: 1rem;
-    height: 1rem;
-    border-width: 0.15em;
-  }
+  [x-cloak] { display: none !important; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container py-4 py-md-5">
+<div class="container py-4 py-md-5" x-data="merchantStepperApp()">
   <div class="row justify-content-center">
     <div class="col-lg-9 col-xl-8">
 
       <!-- Breadcrumb -->
       <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb" style="font-size:0.95rem;">
+        <ol class="breadcrumb" style="font-size:0.92rem;">
           <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
           <li class="breadcrumb-item"><a href="{% url 'merchant_landing' %}">Merchant Trust Seal</a></li>
           <li class="breadcrumb-item active" aria-current="page">Verification Application</li>
@@ -101,80 +219,118 @@
                   {% elif profile.status == 'pending' %}
                     <i class="bi bi-hourglass-split text-primary fs-3"></i>
                   {% elif profile.status == 'under_dispute' %}
-                    <i class="bi bi-exclamation-triangle-fill text-warning fs-3"></i>
+                    <i class="bi bi-shield-exclamation text-warning fs-3"></i>
                   {% elif profile.status == 'suspended' %}
-                    <i class="bi bi-slash-circle-fill text-danger fs-3"></i>
+                    <i class="bi bi-slash-circle text-danger fs-3"></i>
                   {% else %}
-                    <i class="bi bi-x-circle-fill text-secondary fs-3"></i>
+                    <i class="bi bi-info-circle text-secondary fs-3"></i>
                   {% endif %}
                 </div>
                 <div>
-                  <h5 class="fw-bold mb-1" style="font-size:1.2rem;">
-                    Seal Status: 
-                    {% if profile.status == 'active' %}🟢 Active &amp; Verified
-                    {% elif profile.status == 'pending' %}⏳ In Compliance Review
-                    {% elif profile.status == 'under_dispute' %}🟡 Under Customer Dispute
-                    {% elif profile.status == 'suspended' %}🔴 Suspended
-                    {% elif profile.status == 'rejected' %}❌ Application Declined
-                    {% endif %}
-                  </h5>
-                  <p class="mb-0" style="font-size:1rem;">
-                    Store Handle: <strong>@{{ profile.store_slug }}</strong>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge {% if profile.status == 'active' %}bg-success{% elif profile.status == 'pending' %}bg-primary{% elif profile.status == 'under_dispute' %}bg-warning text-dark{% elif profile.status == 'suspended' %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
+                      {{ profile.get_status_display|upper }}
+                    </span>
+                    <span class="small font-monospace">@{{ profile.store_slug }}</span>
+                  </div>
+                  <h5 class="fw-bold mb-1">{{ profile.store_name }}</h5>
+                  <p class="mb-0 small" style="opacity:0.9;">
                     {% if profile.status == 'active' %}
-                      &bull; <a href="{% url 'public_merchant_trust' slug=profile.store_slug %}" target="_blank" class="fw-semibold text-decoration-underline">View Live Trust Page &rarr;</a>
+                      Your Verified Merchant Seal is active and visible to buyers.
+                    {% elif profile.status == 'pending' %}
+                      Application submitted on {{ profile.created_at|date:"M d, Y" }}. Currently under review by our compliance desk.
+                    {% elif profile.status == 'under_dispute' %}
+                      Your store has an open customer dispute under investigation.
+                    {% elif profile.status == 'suspended' %}
+                      Your seal has been temporarily suspended. Reason: {{ profile.rejection_reason|default:"Policy violation" }}
+                    {% else %}
+                      Application status: {{ profile.get_status_display }}
                     {% endif %}
                   </p>
                 </div>
               </div>
-
-              {% if profile.status == 'active' %}
-                <div class="d-flex align-items-center gap-2">
-                  <button type="button" id="btnCopyBioLink" class="btn btn-success rounded-pill px-3.5 py-2 shadow-sm fw-semibold d-inline-flex align-items-center gap-1.5" onclick="copyBioLink('{{ request.scheme }}://{{ request.get_host }}/trust-seal/v/{{ profile.store_slug }}/')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                    <span id="copyBioBtnText">Copy Bio Link</span>
-                  </button>
-                  <span id="copyBioToast" class="badge bg-dark text-white px-3 py-2 rounded-pill shadow-sm" style="display:none;font-size:0.85rem;animation:fadeIn 0.2s;">
-                    <i class="bi bi-check2 text-success me-1"></i> Copied!
-                  </span>
-                </div>
-              {% endif %}
-            </div>
-
-            {% if profile.rejection_reason and profile.status == 'rejected' %}
-              <div class="mt-3 p-3 bg-white rounded-3 border border-danger-subtle text-danger" style="font-size:0.95rem;">
-                <strong>Compliance Officer Note:</strong> {{ profile.rejection_reason }}
-                <div class="mt-1 text-muted">You can update your information below and re-submit for review.</div>
+              <div>
+                {% if profile.status == 'active' %}
+                  <a href="{% url 'merchant_public_profile' profile.store_slug %}" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm" target="_blank">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> View Live Seal
+                  </a>
+                {% endif %}
               </div>
-            {% endif %}
+            </div>
           </div>
         </div>
       {% endif %}
 
-      <!-- Application Form Card -->
-      <div class="card border rounded-4 shadow-sm overflow-hidden">
-        <div class="card-header bg-white py-3.5 px-4 border-bottom">
-          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
-              <h4 class="fw-bold text-dark mb-1" style="font-size:1.35rem;">Merchant Trust Seal Application</h4>
-              <p class="vng-instruction-text mb-0">Verify your store credentials to display the verified trust seal.</p>
-            </div>
-            {% if not is_free and trial_days %}
-              <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold" style="font-size:0.9rem;">
-                <i class="bi bi-gift-fill me-1"></i>{{ trial_days }}-Day Free Trial
-              </span>
-            {% endif %}
-          </div>
+      <!-- ── Mobile-Friendly Multi-Step Stepper Header ── -->
+      <div class="vng-stepper-header px-2 px-md-3">
+        <div class="vng-stepper-track">
+          <div class="vng-stepper-track-fill" :style="'width: ' + ((currentStep - 1) / 4 * 100) + '%;'"></div>
         </div>
 
-        <div class="card-body p-4 p-md-5">
-          <!-- Comprehensive Validation Error Alert -->
+        <!-- Step 1: Category & Store Basics -->
+        <button type="button" class="vng-step-node" :class="{ 'active': currentStep === 1, 'completed': currentStep > 1 }" @click="goToStep(1)">
+          <div class="vng-step-circle">
+            <template x-if="currentStep > 1"><i class="bi bi-check-lg"></i></template>
+            <template x-if="currentStep <= 1"><span>1</span></template>
+          </div>
+          <div class="vng-step-label">Store Basics</div>
+        </button>
+
+        <!-- Step 2: Location & Social Handles -->
+        <button type="button" class="vng-step-node" :class="{ 'active': currentStep === 2, 'completed': currentStep > 2 }" @click="goToStep(2)">
+          <div class="vng-step-circle">
+            <template x-if="currentStep > 2"><i class="bi bi-check-lg"></i></template>
+            <template x-if="currentStep <= 2"><span>2</span></template>
+          </div>
+          <div class="vng-step-label">Channels</div>
+        </button>
+
+        <!-- Step 3: Settlement Bank Account -->
+        <button type="button" class="vng-step-node" :class="{ 'active': currentStep === 3, 'completed': currentStep > 3 }" @click="goToStep(3)">
+          <div class="vng-step-circle">
+            <template x-if="currentStep > 3"><i class="bi bi-check-lg"></i></template>
+            <template x-if="currentStep <= 3"><span>3</span></template>
+          </div>
+          <div class="vng-step-label">Bank Account</div>
+        </button>
+
+        <!-- Step 4: Live Selfie / Verification -->
+        <button type="button" class="vng-step-node" :class="{ 'active': currentStep === 4, 'completed': currentStep > 4 }" @click="goToStep(4)">
+          <div class="vng-step-circle">
+            <template x-if="currentStep > 4"><i class="bi bi-check-lg"></i></template>
+            <template x-if="currentStep <= 4"><span>4</span></template>
+          </div>
+          <div class="vng-step-label">Live Selfie</div>
+        </button>
+
+        <!-- Step 5: Final Review & Overview -->
+        <button type="button" class="vng-step-node" :class="{ 'active': currentStep === 5, 'completed': currentStep > 5 }" @click="goToStep(5)">
+          <div class="vng-step-circle">
+            <span>5</span>
+          </div>
+          <div class="vng-step-label">Overview</div>
+        </button>
+      </div>
+
+      <!-- Application Form Card -->
+      <div class="card border rounded-4 shadow-sm overflow-hidden bg-white mb-4">
+        <div class="card-header bg-white py-3.5 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div>
+            <h4 class="fw-bold text-dark mb-0.5" style="font-size:1.25rem;" x-text="stepTitles[currentStep]"></h4>
+            <p class="text-muted small mb-0" x-text="stepSubtitles[currentStep]"></p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary px-3 py-1.5 rounded-pill fw-bold" style="font-size:0.82rem;" x-text="'Step ' + currentStep + ' of 5'"></span>
+        </div>
+
+        <div class="card-body p-3.5 p-md-4">
+          <!-- Form Errors Summary -->
           {% if form.errors %}
             <div class="alert alert-danger rounded-3 mb-4 p-3 shadow-sm border-danger" role="alert">
               <div class="d-flex align-items-center gap-2 mb-2">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <h6 class="fw-bold mb-0 text-danger" style="font-size:1.05rem;">Please correct the following errors before submitting:</h6>
+                <h6 class="fw-bold mb-0 text-danger" style="font-size:0.95rem;">Please review highlighted errors:</h6>
               </div>
-              <ul class="mb-0 ps-4 small text-danger" style="font-size:0.95rem;">
+              <ul class="mb-0 ps-4 small text-danger">
                 {% for field in form %}
                   {% for error in field.errors %}
                     <li><strong>{{ field.label }}:</strong> {{ error }}</li>
@@ -191,425 +347,551 @@
             {% csrf_token %}
             <input type="hidden" name="webcam_selfie_data" id="webcamSelfieData">
 
-            <!-- Merchant Type Selection -->
-            <div class="mb-4">
-              <label class="form-label-lg mb-2">Merchant Registration Category <span class="text-danger">*</span></label>
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('individual')">
-                    <input class="form-check-input" type="radio" name="merchant_type" id="typeIndividual" value="individual" {% if not form.instance.merchant_type or form.instance.merchant_type == 'individual' %}checked{% endif %}>
-                    <label class="form-check-label fw-bold text-dark ms-2" for="typeIndividual" style="cursor:pointer;font-size:1.05rem;">
-                      Individual Hustler / Social Seller
-                    </label>
-                    <div class="vng-instruction-text ms-4 mt-1.5">
-                      For solopreneurs, Instagram/WhatsApp vendors, and independent merchants without CAC registration.
-                    </div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('cac_business')">
-                    <input class="form-check-input" type="radio" name="merchant_type" id="typeCAC" value="cac_business" {% if form.instance.merchant_type == 'cac_business' or form.instance.merchant_type == 'business' %}checked{% endif %}>
-                    <label class="form-check-label fw-bold text-dark ms-2" for="typeCAC" style="cursor:pointer;font-size:1.05rem;">
-                      Registered Business (CAC)
-                    </label>
-                    <div class="vng-instruction-text ms-4 mt-1.5">
-                      For registered Nigerian Enterprises or Limited Companies. Displays your official RC/BN number.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- CAC Business Verified Info Banner (shows when CAC Business is selected) -->
-            <div id="cacBusinessSection" class="p-3.5 rounded-3 mb-4 border" style="background:#f0f9ff;border-color:#bae6fd!important;display:none;">
-              <div class="d-flex align-items-start gap-3">
-                <div class="rounded-circle p-2 bg-primary text-white d-inline-flex flex-shrink-0">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                </div>
-                <div class="flex-grow-1">
-                  <h6 class="fw-bold text-dark mb-1" style="font-size:1.05rem;">Corporate CAC Business Registration Mode</h6>
-                  <p class="text-muted mb-2" style="font-size:0.95rem;">
-                    Your Verified Merchant Seal will feature an official <strong>CAC Verified Corporate Badge</strong> and public RC/BN registration credentials.
-                  </p>
-                  {% if employer_prof and employer_prof.company_rc_number %}
-                    <div class="bg-white p-2.5 rounded-2 border d-inline-flex align-items-center gap-3">
-                      <span class="text-muted small">Registered Entity:</span>
-                      <strong class="text-dark">{{ employer_prof.company_name|default:request.user.get_full_name }}</strong>
-                      <span class="badge bg-primary-subtle text-primary fw-bold font-monospace">RC/BN: {{ employer_prof.company_rc_number }}</span>
-                    </div>
-                  {% else %}
-                    <div class="small text-muted">
-                      <em>Note: Personal selfie photo is waived for CAC businesses because corporate directors are verified through official CAC registry checks.</em>
-                    </div>
-                  {% endif %}
-                </div>
-              </div>
-            </div>
-
-            <hr class="my-4">
-
-            <!-- Store Basics -->
-            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2" style="font-size:1.2rem;">
-              <i class="bi bi-shop text-primary"></i> Store Identity
-            </h5>
-            <div class="row g-3 mb-3">
-              <div class="col-md-7">
-                <label class="form-label-lg" for="merchantStoreName">Store / Brand Name <span class="text-danger">*</span></label>
-                {{ form.store_name }}
-                <div id="storeNameCollisionAlert" class="small mt-1.5 p-2 rounded-2" style="display:none; background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:0.8rem; line-height:1.4;"></div>
-                {% if form.store_name.errors %}<div class="text-danger small mt-1">{{ form.store_name.errors }}</div>{% endif %}
-              </div>
-              <div class="col-md-5">
-                <label class="form-label-lg" for="merchantStoreSlug">Store Handle / Bio Link <span class="text-danger">*</span></label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light text-muted" style="font-size:0.9rem;">verifyng.com/trust-seal/v/</span>
-                  {{ form.store_slug }}
-                </div>
-                <div id="slugFeedbackArea" class="mt-1.5" style="display:none;"></div>
-                {% if form.store_slug.errors %}<div class="text-danger small mt-1">{{ form.store_slug.errors }}</div>{% endif %}
-              </div>
-            </div>
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
-                <label class="form-label-lg" for="merchantCategory">Business Category <span class="text-danger">*</span></label>
-                {{ form.category }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-lg" for="merchantWhatsapp">Official WhatsApp Line <span class="text-danger">*</span></label>
-                {{ form.whatsapp_number }}
-                {% if form.whatsapp_number.errors %}<div class="text-danger small mt-1">{{ form.whatsapp_number.errors }}</div>{% endif %}
-              </div>
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label-lg">Store Description</label>
-              {{ form.description }}
-            </div>
-
-            <!-- Store Logo Dropzone -->
-            <div class="mb-4">
-              <label class="form-label-lg mb-2">Store Logo / Profile Photo</label>
-              <div class="vng-dropzone" id="logoDropzone" onclick="document.getElementById('id_logo_image').click();" role="button" tabindex="0">
-                <i class="bi bi-cloud-arrow-up fs-1 text-primary d-block mb-2"></i>
-                <div class="fw-bold text-dark fs-5">Click to upload store logo or drag &amp; drop here</div>
-                <div class="text-muted mt-1" style="font-size:0.95rem;">PNG, JPG, or WEBP (Max 5MB)</div>
-                <div id="logoFileName" class="alert alert-success d-inline-block fw-bold mt-3 mb-0 py-1.5 px-3" style="display:none;"></div>
-              </div>
-              <input type="file" name="logo_image" id="id_logo_image" accept="image/*" style="display:none;" onchange="handleFileSelected(this, 'logoFileName')">
-              {% if form.instance.logo_image %}
-                <div class="mt-2 text-muted" style="font-size:0.95rem;">
-                  Current logo: <a href="{{ form.instance.logo_image.url }}" target="_blank" class="fw-semibold text-decoration-underline text-dark">{{ form.instance.logo_image.name }}</a>
-                </div>
-              {% endif %}
-            </div>
-
-            <!-- Business Location & Address Toggle Section -->
-            <div class="rounded-4 mb-4 border bg-white shadow-sm overflow-hidden" style="border-color:#e2e8f0!important;">
-              <!-- Toggle Header Card -->
-              <div class="p-4" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
-                <div class="form-check form-switch mb-2 d-flex align-items-center gap-3">
-                  <input class="form-check-input m-0 flex-shrink-0" type="checkbox" role="switch" name="display_location" id="id_display_location" {% if form.display_location.value or form.instance.display_location %}checked{% endif %} onchange="toggleLocationFields(this.checked)" style="cursor:pointer;width:2.8rem;height:1.5rem;">
-                  <label class="form-check-label fw-bold text-dark mb-0" for="id_display_location" style="font-size:1.05rem;cursor:pointer;">
-                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> Display Business Operating Location on Public Seal
-                  </label>
-                </div>
-                <div class="text-muted" style="font-size:0.92rem;line-height:1.6;margin-top:0.6rem;padding-left:0.25rem;">
-                  By checking, you agree to display your operating state, city, and physical address on your public trust badge to build transparency and reassure customers of your dispatch and service location. Uncheck to keep your location off your badge.
-                </div>
-              </div>
-
-              <!-- Collapsible Location Input Fields -->
-              <div id="locationFieldsContainer" style="display:none;" class="p-4 bg-white">
-                <div class="row g-4 mb-3">
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- STEP 1: Registration Category & Store Basics                  -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <div x-show="currentStep === 1" x-transition>
+              <!-- Merchant Type Selection -->
+              <div class="mb-4">
+                <label class="form-label-lg mb-2">Merchant Registration Category <span class="text-danger">*</span></label>
+                <div class="row g-3">
                   <div class="col-md-6">
-                    <label class="form-label-lg fw-semibold text-dark mb-2 d-block" for="merchantOperatingState">
-                      Operating State <span class="text-muted small fw-normal">(in Nigeria)</span>
-                    </label>
-                    {{ form.operating_state }}
-                    {% if form.operating_state.errors %}<div class="text-danger small mt-1.5">{{ form.operating_state.errors }}</div>{% endif %}
+                    <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('individual')">
+                      <input class="form-check-input" type="radio" name="merchant_type" id="typeIndividual" value="individual" {% if not form.instance.merchant_type or form.instance.merchant_type == 'individual' %}checked{% endif %}>
+                      <label class="form-check-label fw-bold text-dark ms-2" for="typeIndividual" style="cursor:pointer;font-size:0.98rem;">
+                        Individual Hustler / Social Seller
+                      </label>
+                      <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
+                        For solopreneurs, Instagram/WhatsApp vendors, and independent merchants without CAC registration.
+                      </div>
+                    </div>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label-lg fw-semibold text-dark mb-2 d-block" for="merchantCityTown">
-                      City / Town
-                    </label>
-                    {{ form.city_town }}
-                    {% if form.city_town.errors %}<div class="text-danger small mt-1.5">{{ form.city_town.errors }}</div>{% endif %}
-                  </div>
-                  <div class="col-12">
-                    <label class="form-label-lg fw-semibold text-dark mb-2 d-block" for="merchantPhysicalAddress">
-                      Physical Store, Studio, or Office Address <span class="text-muted small fw-normal">(Optional — for walk-in retail locations)</span>
-                    </label>
-                    {{ form.physical_address }}
-                    <div class="text-muted small mt-2" style="font-size:0.875rem;">
-                      <i class="bi bi-info-circle me-1 text-primary"></i> Leave blank if you operate online or home-delivery only.
+                    <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('cac_business')">
+                      <input class="form-check-input" type="radio" name="merchant_type" id="typeCAC" value="cac_business" {% if form.instance.merchant_type == 'cac_business' or form.instance.merchant_type == 'business' %}checked{% endif %}>
+                      <label class="form-check-label fw-bold text-dark ms-2" for="typeCAC" style="cursor:pointer;font-size:0.98rem;">
+                        Registered Business (CAC)
+                      </label>
+                      <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
+                        For registered Nigerian Enterprises or Limited Companies. Displays your official RC/BN number.
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <hr class="my-4">
-
-            <!-- Social Media Handles (Anti-Clone Protection) -->
-            <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2" style="font-size:1.2rem;">
-              <i class="bi bi-share text-primary"></i> Anti-Clone Social Media Handles
-            </h5>
-            <p class="vng-instruction-text mb-3">
-              Provide all accounts you sell from. We verify and display them on your trust seal so imposters cannot steal your customers.
-            </p>
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
-                <label class="form-label-lg"><i class="bi bi-instagram text-danger me-1"></i> Instagram Handle</label>
-                {{ form.instagram_handle }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-lg"><i class="bi bi-tiktok text-dark me-1"></i> TikTok Handle</label>
-                {{ form.tiktok_handle }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-lg"><i class="bi bi-facebook text-primary me-1"></i> Facebook Page / Handle</label>
-                {{ form.facebook_handle }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-lg"><i class="bi bi-twitter-x me-1"></i> X / Twitter Handle</label>
-                {{ form.twitter_handle }}
-              </div>
-              <div class="col-md-12">
-                <label class="form-label-lg"><i class="bi bi-globe me-1 text-secondary"></i> Website or Linktree URL</label>
-                {{ form.website_or_linktree }}
-              </div>
-            </div>
-
-            <hr class="my-4">
-
-            <!-- Settlement Bank Account -->
-            <div class="mb-2">
-              <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style="font-size:1.2rem;">
-                <i class="bi bi-bank text-primary"></i> Settlement Bank Account
-              </h5>
-            </div>
-            <p class="vng-instruction-text mb-3">
-              The bank account where your customers send money. Must match your verified identity records.
-            </p>
-
-            {% if profile and profile.has_pending_bank_change %}
-              <div class="alert alert-warning rounded-3 border-warning d-flex align-items-start gap-3 p-3.5 mb-4 shadow-sm">
-                <i class="bi bi-hourglass-split text-warning fs-4 flex-shrink-0 mt-0.5"></i>
-                <div class="flex-grow-1">
-                  <div class="fw-bold text-dark" style="font-size:0.98rem;">Settlement Bank Update Under Compliance Review</div>
-                  <div class="small text-secondary mt-1">
-                    You submitted a request on <strong>{{ profile.pending_bank_requested_at|date:'M d, Y H:i' }}</strong> to update your payout account to:
-                    <strong>{{ profile.pending_bank_name }}</strong> (<code>{{ profile.masked_pending_bank_account }}</code> — <em>{{ profile.pending_bank_account_name }}</em>).
+              <!-- CAC Business Banner -->
+              <div id="cacBusinessSection" class="p-3 rounded-3 mb-4 border" style="background:#f0f9ff;border-color:#bae6fd!important;display:none;">
+                <div class="d-flex align-items-start gap-3">
+                  <div class="rounded-circle p-2 bg-primary text-white d-inline-flex flex-shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                   </div>
-                  <div class="small text-muted mt-1">
-                    🔒 To protect your buyers, your existing verified bank account remains live on your public badge until this new account is verified and approved by compliance officers.
+                  <div class="flex-grow-1">
+                    <h6 class="fw-bold text-dark mb-1" style="font-size:0.95rem;">Corporate CAC Business Registration Mode</h6>
+                    <p class="text-muted mb-2 small">
+                      Your seal will feature a <strong>CAC Verified Corporate Badge</strong> and verified RC/BN registration credentials.
+                    </p>
+                    {% if employer_prof and employer_prof.company_rc_number %}
+                      <div class="bg-white p-2 rounded-2 border d-inline-flex align-items-center gap-2">
+                        <span class="text-muted small">Registered Entity:</span>
+                        <strong class="text-dark small">{{ employer_prof.company_name|default:request.user.get_full_name }}</strong>
+                        <span class="badge bg-primary-subtle text-primary fw-bold font-monospace">RC/BN: {{ employer_prof.company_rc_number }}</span>
+                      </div>
+                    {% endif %}
                   </div>
                 </div>
               </div>
-            {% elif profile and profile.pending_bank_rejection_reason %}
-              <div class="alert alert-danger rounded-3 border-danger d-flex align-items-start gap-3 p-3.5 mb-4 shadow-sm">
-                <i class="bi bi-x-circle text-danger fs-4 flex-shrink-0 mt-0.5"></i>
-                <div>
-                  <div class="fw-bold text-danger" style="font-size:0.98rem;">Recent Bank Update Request Declined</div>
-                  <div class="small text-danger mt-1"><strong>Reason:</strong> {{ profile.pending_bank_rejection_reason }}</div>
-                  <div class="small text-muted mt-1">Your previous verified bank remains active. You may submit a corrected bank change request anytime.</div>
-                </div>
-              </div>
-            {% endif %}
 
-            {% if profile and profile.status == 'active' %}
-              <!-- Locked Verified Bank Card with Clean Mobile Spacing & Padding -->
-              <div class="p-3 p-sm-4 bg-light rounded-4 border mb-4 shadow-sm" style="border-color:#e2e8f0!important;">
-                <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
-                  <div>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle mb-2 px-2.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5">
-                      <i class="bi bi-lock-fill"></i> Verified &amp; Locked Payout Account
-                    </span>
-                    <div class="fw-bold text-dark fs-4 mb-0.5">{{ profile.bank_name }}</div>
-                    <div class="font-monospace text-secondary fw-semibold mb-1" style="font-size:1.05rem;letter-spacing:0.5px;">{{ profile.masked_bank_account }}</div>
-                    <div class="text-success fw-bold small">
-                      <i class="bi bi-check2-circle me-1"></i>NIBSS Account Name: <span class="text-dark">{{ profile.bank_account_name }}</span>
-                    </div>
+              <!-- Store Basics -->
+              <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                  <label class="form-label-lg" for="merchantStoreName">Store / Brand Name <span class="text-danger">*</span></label>
+                  {{ form.store_name }}
+                  <div id="storeNameCollisionAlert" class="small mt-1.5 p-2 rounded-2" style="display:none; background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:0.8rem; line-height:1.4;"></div>
+                  {% if form.store_name.errors %}<div class="text-danger small mt-1">{{ form.store_name.errors }}</div>{% endif %}
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label-lg" for="merchantStoreSlug">Store Handle / Bio Link <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light text-muted small">verifyng.com/trust-seal/v/</span>
+                    {{ form.store_slug }}
                   </div>
-                  <div class="w-100 w-sm-auto mt-2 mt-sm-0">
-                    <button type="button" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold w-100 w-sm-auto shadow-sm" data-bs-toggle="modal" data-bs-target="#requestBankChangeModal" style="font-size:0.92rem;">
-                      Change Bank Account
-                    </button>
-                  </div>
+                  <div id="slugFeedbackArea" class="mt-1.5" style="display:none;"></div>
+                  {% if form.store_slug.errors %}<div class="text-danger small mt-1">{{ form.store_slug.errors }}</div>{% endif %}
                 </div>
               </div>
-              <input type="hidden" name="bank_name" value="{{ profile.bank_name }}">
-              <input type="hidden" name="bank_account" value="{{ profile.bank_account }}">
-            {% else %}
+
               <div class="row g-3 mb-3">
                 <div class="col-md-6">
-                  <label class="form-label-lg" for="merchantBankName">Bank Name <span class="text-danger">*</span></label>
-                  <input list="bankList" name="bank_name" id="merchantBankName" class="form-control" placeholder="Type or select bank" value="{{ form.bank_name.value|default:'' }}" required style="font-size:1rem;">
-                  <datalist id="bankList">
-                    {% for b in nigerian_banks %}
-                      <option value="{{ b.name }}">{{ b.name }}</option>
-                    {% endfor %}
-                  </datalist>
-                  {% if form.bank_name.errors %}<div class="text-danger small mt-1">{{ form.bank_name.errors }}</div>{% endif %}
+                  <label class="form-label-lg" for="merchantCategory">Business Category <span class="text-danger">*</span></label>
+                  {{ form.category }}
                 </div>
-
                 <div class="col-md-6">
-                  <label class="form-label-lg" for="merchantBankAccount">10-Digit NUBAN Account <span class="text-danger">*</span></label>
-                  <div class="input-group">
-                    {{ form.bank_account }}
-                    <button type="button" class="btn btn-outline-secondary fw-semibold px-3" id="btnVerifyBank" onclick="verifyBankLive()">
-                      <span id="bankVerifySpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
-                      Verify Name
-                    </button>
-                  </div>
-                  {% if form.bank_account.errors %}<div class="text-danger small mt-1">{{ form.bank_account.errors }}</div>{% endif %}
-                </div>
-
-                <div class="col-12" id="bankResolveResult" style="display:none;">
-                  <div class="alert alert-success d-flex align-items-center gap-2 mb-0 py-2.5">
-                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                    <div style="font-size:1rem;">NIBSS Account Name: <strong id="resolvedAccountName"></strong></div>
-                  </div>
+                  <label class="form-label-lg" for="merchantWhatsapp">Official WhatsApp Line <span class="text-danger">*</span></label>
+                  {{ form.whatsapp_number }}
+                  {% if form.whatsapp_number.errors %}<div class="text-danger small mt-1">{{ form.whatsapp_number.errors }}</div>{% endif %}
                 </div>
               </div>
-            {% endif %}
 
-            <!-- Merchant Display Preference & Compliance Consent Notice -->
-              <div class="col-12 mt-2">
-                <div class="p-3 rounded-3 border bg-light">
-                  <div class="form-check form-switch mb-2">
-                    <input class="form-check-input" type="checkbox" role="switch" name="display_bank_on_seal" id="id_display_bank_on_seal" {% if form.display_bank_on_seal.value != False %}checked{% endif %}>
-                    <label class="form-check-label fw-bold text-dark" for="id_display_bank_on_seal" style="font-size:0.95rem;">
-                      Display verified settlement account name &amp; masked NUBAN on public seal
+              <div class="mb-4">
+                <label class="form-label-lg">Store Description</label>
+                {{ form.description }}
+              </div>
+
+              <!-- Store Logo Dropzone -->
+              <div class="mb-3">
+                <label class="form-label-lg mb-2">Store Logo / Profile Photo</label>
+                <div class="vng-dropzone" id="logoDropzone" onclick="document.getElementById('id_logo_image').click();" role="button" tabindex="0">
+                  <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
+                  <div class="fw-bold text-dark">Click to upload store logo or drag &amp; drop here</div>
+                  <div class="text-muted small mt-1">PNG, JPG, or WEBP (Max 5MB)</div>
+                  <div id="logoFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1 px-3 small" style="display:none;"></div>
+                </div>
+                <input type="file" name="logo_image" id="id_logo_image" accept="image/*" style="display:none;" onchange="handleFileSelected(this, 'logoFileName')">
+                {% if form.instance.logo_image %}
+                  <div class="mt-2 text-muted small">
+                    Current logo: <a href="{{ form.instance.logo_image.url }}" target="_blank" class="fw-semibold text-decoration-underline text-dark">{{ form.instance.logo_image.name }}</a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- STEP 2: Operating Location & Social Media Protection           -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <div x-show="currentStep === 2" x-transition x-cloak>
+              <!-- Business Location & Address Toggle Section -->
+              <div class="card border rounded-4 mb-4 shadow-sm overflow-hidden" style="border-color:#e2e8f0!important;">
+                <div style="padding: 1.25rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                  <div class="form-check form-switch mb-2 d-flex align-items-center gap-3 ps-0">
+                    <input class="form-check-input m-0 flex-shrink-0" type="checkbox" role="switch" name="display_location" id="id_display_location" {% if form.display_location.value or form.instance.display_location %}checked{% endif %} onchange="toggleLocationFields(this.checked)" style="cursor:pointer;width:2.8rem;height:1.45rem;">
+                    <label class="form-check-label fw-bold text-dark mb-0" for="id_display_location" style="font-size:0.98rem;cursor:pointer;">
+                      <i class="bi bi-geo-alt-fill text-danger me-1"></i> Display Business Operating Location on Public Seal
                     </label>
                   </div>
-                  <div class="text-muted small" style="font-size:0.85rem;line-height:1.5;">
-                    <i class="bi bi-shield-check text-primary me-1"></i>
-                    <strong>NDPA 2023 Consent Notice:</strong> By submitting, you authorize VerifyNG to display your verified settlement account name, bank name, and masked account number on your public trust badge to authenticate commercial transactions for buyers under Nigeria Data Protection Act 2023 guidelines.
+                  <div class="text-muted small ps-1 pe-2" style="line-height:1.6;margin-top:0.4rem;font-size:0.875rem;">
+                    Displays your operating state, city, and physical address on your public trust badge to reassure customers of your dispatch point.
+                  </div>
+                </div>
+
+                <!-- Location Input Fields -->
+                <div id="locationFieldsContainer" style="display:none; padding: 1.25rem 1.5rem;" class="bg-white">
+                  <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                      <label class="form-label-lg" for="merchantOperatingState">Operating State <span class="text-muted small fw-normal">(Nigeria)</span></label>
+                      {{ form.operating_state }}
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label-lg" for="merchantCityTown">City / Town</label>
+                      {{ form.city_town }}
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label-lg" for="merchantPhysicalAddress">Physical Store, Studio, or Office Address <span class="text-muted small fw-normal">(Optional)</span></label>
+                      {{ form.physical_address }}
+                    </div>
                   </div>
                 </div>
               </div>
 
-            <!-- Individual Liveness / Selfie Capture -->
-            <div id="selfieSection" class="mt-5 pt-5 border-top">
-              <div class="mb-4">
-                <h5 class="fw-bold text-dark mb-2.5 d-flex align-items-center gap-2" style="font-size:1.25rem;">
-                  <i class="bi bi-camera-fill text-primary"></i> Identity Verification (Live Webcam or Selfie Holding ID)
+              <!-- Social Media Handles (Anti-Clone Protection) -->
+              <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2" style="font-size:1.1rem;">
+                <i class="bi bi-share text-primary"></i> Anti-Clone Social Media Accounts
+              </h5>
+              <p class="vng-instruction-text mb-3 small">
+                Provide the accounts you sell from so imposters cannot impersonate your business.
+              </p>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label-lg"><i class="bi bi-instagram text-danger me-1"></i> Instagram Handle</label>
+                  {{ form.instagram_handle }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label-lg"><i class="bi bi-tiktok text-dark me-1"></i> TikTok Handle</label>
+                  {{ form.tiktok_handle }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label-lg"><i class="bi bi-facebook text-primary me-1"></i> Facebook Page / Handle</label>
+                  {{ form.facebook_handle }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label-lg"><i class="bi bi-twitter-x me-1"></i> X / Twitter Handle</label>
+                  {{ form.twitter_handle }}
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label-lg"><i class="bi bi-globe me-1 text-secondary"></i> Website or Linktree URL</label>
+                  {{ form.website_or_linktree }}
+                </div>
+              </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- STEP 3: Settlement Bank Account                               -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <div x-show="currentStep === 3" x-transition x-cloak>
+              <div class="mb-2">
+                <h5 class="fw-bold text-dark mb-0.5 d-flex align-items-center gap-2" style="font-size:1.15rem;">
+                  <i class="bi bi-bank text-primary"></i> Settlement Bank Account
                 </h5>
-                <p class="vng-instruction-text mb-0" style="line-height:1.7;">
-                  Required for individual sellers to prevent stolen identity impersonation. Take a live webcam photo or upload a crisp selfie holding your ID.
+                <p class="vng-instruction-text mb-3 small">
+                  The bank account where your customers send money. Must match your verified identity records.
                 </p>
               </div>
 
-              {% if profile and profile.status == 'active' and profile.selfie_image %}
-                <!-- Active Verified Merchant Selfie State -->
-                <div class="p-3 p-sm-4 bg-light rounded-4 border mb-4 shadow-sm" style="border-color:#e2e8f0!important;max-width:100%;box-sizing:border-box;">
-                  <div class="d-flex flex-column gap-3 w-100">
-                    <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-3 w-100">
-                      <!-- 2: Image Profile with proper margin/spacing -->
-                      <div class="position-relative flex-shrink-0">
-                        <img src="{{ profile.selfie_image.url }}" alt="Verified Identity" class="rounded-3 border object-fit-cover shadow-sm d-block" style="width:62px;height:62px;">
-                        <span class="position-absolute bottom-0 end-0 bg-success text-white rounded-circle p-0 d-flex align-items-center justify-content-center shadow" style="width:18px;height:18px;font-size:10px;transform:translate(20%, 20%);">
-                          <i class="bi bi-check-lg"></i>
-                        </span>
-                      </div>
-                      
-                      <!-- 1 & Content: Badge, heading and NDPA notice with strict word-break -->
-                      <div class="flex-grow-1 w-100" style="min-width:0;overflow-wrap:break-word;word-break:break-word;">
-                        <div class="mb-1.5">
-                          <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5 text-wrap" style="font-size:0.75rem;line-height:1.35;max-width:100%;">
-                            <i class="bi bi-shield-check flex-shrink-0"></i> <span>Identity Photo Verified &amp; On File</span>
-                          </span>
-                        </div>
-                        <div class="fw-bold text-dark" style="font-size:0.98rem;line-height:1.35;">Government ID Match Confirmed</div>
-                        <div class="text-muted mt-1" style="font-size:0.82rem;line-height:1.45;">Your biometric photo is encrypted and safely archived in compliance with NDPA 2023.</div>
+              {% if profile and profile.status == 'active' %}
+                <!-- Locked Verified Bank Card -->
+                <div class="p-3.5 bg-light rounded-4 border mb-4 shadow-sm" style="border-color:#e2e8f0!important;">
+                  <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
+                    <div>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle mb-1.5 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5 small">
+                        <i class="bi bi-lock-fill"></i> Verified Payout Account
+                      </span>
+                      <div class="fw-bold text-dark fs-5">{{ profile.bank_name }}</div>
+                      <div class="font-monospace text-secondary fw-semibold mb-1">{{ profile.masked_bank_account }}</div>
+                      <div class="text-success fw-bold small">
+                        <i class="bi bi-check2-circle me-1"></i>Account Name: <span class="text-dark">{{ profile.bank_account_name }}</span>
                       </div>
                     </div>
-
-                    <!-- 3: Button inside card bounds without overflow -->
-                    <div class="pt-2 border-top border-light-subtle w-100 d-flex justify-content-sm-end">
-                      <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold w-100 w-sm-auto shadow-sm" onclick="document.getElementById('selfieUpdateBox').style.display='block';this.style.display='none';" style="font-size:0.85rem;max-width:100%;">
-                        <i class="bi bi-arrow-repeat me-1"></i> Update Photo
+                    <div>
+                      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1.5 fw-semibold" data-bs-toggle="modal" data-bs-target="#requestBankChangeModal">
+                        Change Bank Account
                       </button>
                     </div>
                   </div>
                 </div>
+                <input type="hidden" name="bank_name" value="{{ profile.bank_name }}">
+                <input type="hidden" name="bank_account" value="{{ profile.bank_account }}">
+              {% else %}
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label-lg" for="merchantBankName">Bank Name <span class="text-danger">*</span></label>
+                    <input list="bankList" name="bank_name" id="merchantBankName" class="form-control" placeholder="Type or select bank" value="{{ form.bank_name.value|default:'' }}" required>
+                    <datalist id="bankList">
+                      {% for b in nigerian_banks %}
+                        <option value="{{ b.name }}">{{ b.name }}</option>
+                      {% endfor %}
+                    </datalist>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label-lg" for="merchantBankAccount">10-Digit NUBAN Account <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <input type="text" name="bank_account" id="merchantBankAccount" class="form-control font-monospace" placeholder="10-digit account" maxlength="10" value="{{ form.bank_account.value|default:'' }}" required>
+                      <button type="button" class="btn btn-outline-primary fw-semibold px-3" id="btnVerifyBank" onclick="verifyBankLive()">
+                        <span id="bankVerifySpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
+                        Verify
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-12" id="bankResolveResult" style="display:none;">
+                    <div class="alert alert-success d-flex align-items-center gap-2 mb-0 py-2.5 small">
+                      <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                      <div>NIBSS Account Name: <strong id="resolvedAccountName"></strong></div>
+                    </div>
+                  </div>
+                </div>
               {% endif %}
 
-              <div id="selfieUpdateBox" {% if profile and profile.status == 'active' and profile.selfie_image %}style="display:none;"{% endif %}>
-                <div class="row g-4 align-items-stretch">
-                  <!-- Option A: Webcam Capture -->
-                  <div class="col-md-6">
-                    <div class="vng-selfie-card">
-                      <div>
-                        <div class="fw-semibold text-dark mb-3 d-flex align-items-center gap-2" style="font-size:0.98rem;">
-                          <span class="badge bg-primary text-white rounded-circle" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;">1</span>
-                          <span>Take live webcam photo:</span>
-                        </div>
-                        <div class="vng-webcam-box shadow-sm mb-3" id="webcamContainer">
-                          <video id="webcamVideo" autoplay playsinline style="display:none;"></video>
-                          <canvas id="webcamCanvas" style="display:none;"></canvas>
-                          <img id="webcamPreview" style="display:none;" alt="Captured Selfie">
-                          <div id="webcamPlaceholder" class="text-center text-white-50 p-3">
-                            <i class="bi bi-camera-video fs-1 d-block mb-2 text-white-50"></i>
-                            <span class="d-block fw-semibold text-white mb-1" style="font-size:0.98rem;">Camera inactive</span>
-                            <small class="text-white-50" style="font-size:0.83rem;">Tap "Open Webcam" below</small>
-                          </div>
-                        </div>
-                      </div>
+              <!-- NDPA Consent Notice -->
+              <div class="p-3 rounded-3 border bg-light mb-2">
+                <div class="form-check form-switch mb-2">
+                  <input class="form-check-input" type="checkbox" role="switch" name="display_bank_on_seal" id="id_display_bank_on_seal" {% if form.display_bank_on_seal.value != False %}checked{% endif %}>
+                  <label class="form-check-label fw-bold text-dark small" for="id_display_bank_on_seal">
+                    Display verified settlement account name &amp; masked NUBAN on public seal
+                  </label>
+                </div>
+                <div class="text-muted small" style="font-size:0.8rem;line-height:1.5;">
+                  <i class="bi bi-shield-check text-primary me-1"></i>
+                  <strong>NDPA 2023 Consent Notice:</strong> By submitting, you authorize VerifyNG to display your verified settlement account name, bank name, and masked account number on your public trust badge to authenticate commercial transactions for buyers.
+                </div>
+              </div>
+            </div>
 
-                      <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mt-2 pt-1">
-                        <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm w-100" id="btnStartCamera" onclick="startCamera()">
-                          <i class="bi bi-camera-video me-1.5"></i> Open Webcam
-                        </button>
-                        <button type="button" class="btn btn-success rounded-pill px-4 py-2 fw-semibold shadow-sm w-100" id="btnCapturePhoto" onclick="capturePhoto()" style="display:none;">
-                          <i class="bi bi-camera me-1.5"></i> Capture Photo
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold w-100" id="btnRetakePhoto" onclick="retakePhoto()" style="display:none;">
-                          <i class="bi bi-arrow-repeat me-1.5"></i> Retake
-                        </button>
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- STEP 4: Live Selfie / Webcam Capture (100% Mobile Ready)      -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <div x-show="currentStep === 4" x-transition x-cloak>
+              <div id="selfieSection" class="col-lg-10 col-xl-9 mx-auto">
+                <div class="text-center mb-4">
+                  <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle p-3 mb-2 shadow-sm">
+                    <i class="bi bi-camera-fill fs-3"></i>
+                  </div>
+                  <h5 class="fw-bold text-dark mb-1" style="font-size:1.25rem;">
+                    Live Selfie &amp; Biometric Verification
+                  </h5>
+                  <p class="vng-instruction-text mb-0 small mx-auto" style="max-width: 480px;">
+                    Position your face inside the oval frame. Look directly at your camera in good lighting. Front camera is selected automatically on mobile devices.
+                  </p>
+                </div>
+
+                {% if profile and profile.status == 'active' and profile.selfie_image %}
+                  <div class="p-3 bg-light rounded-4 border mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="{{ profile.selfie_image.url }}" alt="Verified" class="rounded-3 border object-fit-cover" style="width:58px;height:58px;">
+                      <div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 small">✓ Photo Verified &amp; On File</span>
+                        <div class="fw-bold text-dark small">Biometric Photo Encrypted</div>
                       </div>
                     </div>
                   </div>
+                {% endif %}
 
-                  <!-- Option B: Upload Selfie Photo Dropzone -->
-                  <div class="col-md-6">
-                    <div class="vng-selfie-card">
-                      <div>
-                        <div class="fw-semibold text-dark mb-3 d-flex align-items-center gap-2" style="font-size:0.98rem;">
-                          <span class="badge bg-secondary text-white rounded-circle" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;">2</span>
-                          <span>Or upload a clear selfie photo holding your ID:</span>
-                        </div>
-                        <div class="vng-dropzone" id="selfieDropzone" onclick="document.getElementById('id_selfie_image').click();" role="button" tabindex="0" style="height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-                          <i class="bi bi-person-bounding-box fs-1 text-primary d-block mb-2"></i>
-                          <div class="fw-bold text-dark" style="font-size:1.05rem;">Upload selfie photo</div>
-                          <div class="text-muted mt-1" style="font-size:0.88rem;">Max 5MB (JPG, PNG)</div>
-                          <div id="selfieFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1.5 px-3" style="display:none;font-size:0.85rem;"></div>
-                        </div>
-                        <input type="file" name="selfie_image" id="id_selfie_image" accept="image/*" style="display:none;" onchange="handleFileSelected(this, 'selfieFileName')">
-                        {% if form.selfie_image.errors %}<div class="text-danger small mt-2">{{ form.selfie_image.errors }}</div>{% endif %}
-                      </div>
-                      <div class="text-muted small text-center mt-3 pt-1" style="font-size:0.84rem;">
-                        Ensure your face and ID details are crisp and legible.
-                      </div>
+                <!-- Centered Responsive Mobile Camera Card -->
+                <div class="vng-selfie-card shadow-sm p-3.5 p-sm-4 bg-white border rounded-4 mb-3">
+                  <!-- Responsive 100% Mobile-Friendly Camera Box -->
+                  <div class="vng-webcam-box shadow-sm mb-3" id="webcamContainer" style="max-width:440px; height:340px; margin:0 auto; position:relative; background:#020617; border-radius:18px; overflow:hidden; border:2px dashed #475569; display:flex; align-items:center; justify-content:center;">
+                    <video id="webcamVideo" autoplay playsinline muted style="display:none; width:100%; height:100%; object-fit:cover;"></video>
+                    <canvas id="webcamCanvas" style="display:none; width:100%; height:100%; object-fit:cover;"></canvas>
+                    <img id="webcamPreview" style="display:none; width:100%; height:100%; object-fit:cover;" alt="Captured Selfie">
+                    <div class="vng-face-guide" id="faceGuide" style="display:none;"></div>
+                    <div id="webcamPlaceholder" class="text-center text-white-50 p-4">
+                      <i class="bi bi-camera-video fs-1 d-block mb-2 text-white-50"></i>
+                      <span class="d-block fw-bold text-white small mb-1">Camera is Currently Inactive</span>
+                      <small class="text-white-50 d-block" style="font-size:0.8rem;">Tap the button below to turn on your camera</small>
                     </div>
+                  </div>
+
+                  <!-- Live Feedback Banner -->
+                  <div id="selfieSuccessAlert" class="alert alert-success d-flex align-items-center justify-content-center gap-2 py-2 px-3 mx-auto mb-3 rounded-pill small fw-semibold" style="display:none; max-width:380px;">
+                    <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                    <span>Live Biometric Selfie Snapped Successfully!</span>
+                  </div>
+
+                  <!-- Control Buttons -->
+                  <div class="d-flex flex-column align-items-center gap-2.5 mx-auto" style="max-width:380px;">
+                    <button type="button" class="btn btn-primary rounded-pill py-2.5 px-4 fw-bold shadow-sm w-100" id="btnStartCamera" onclick="startCamera()">
+                      <i class="bi bi-camera-video me-1.5"></i> Open Front Camera
+                    </button>
+                    <button type="button" class="btn btn-success rounded-pill py-2.5 px-4 fw-bold shadow-sm w-100" id="btnCapturePhoto" onclick="capturePhoto()" style="display:none;">
+                      <i class="bi bi-camera-fill me-1.5"></i> Take Snapshot
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill py-2 px-3 fw-semibold w-100 btn-sm" id="btnRetakePhoto" onclick="retakePhoto()" style="display:none;">
+                      <i class="bi bi-arrow-repeat me-1.5"></i> Retake Selfie
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Helpful Tips -->
+                <div class="p-3 bg-light rounded-4 border d-flex align-items-start gap-3">
+                  <div class="rounded-circle bg-white p-2 text-primary shadow-sm flex-shrink-0">
+                    <i class="bi bi-shield-check"></i>
+                  </div>
+                  <div class="small text-muted" style="line-height:1.5;">
+                    <strong class="text-dark d-block mb-0.5">Instant Verification Guidance:</strong>
+                    Ensure your face is well lit and centered within the oval frame. Please remove sunglasses, hats, or masks before taking the snapshot.
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Submit Button with Spinner -->
-            <div class="mt-5 pt-4 border-top d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-3 pb-2">
-              <a href="{% url 'merchant_landing' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2.5 fw-semibold text-center order-2 order-sm-1">
-                &larr; Back
-              </a>
-              <button type="submit" class="btn btn-primary rounded-pill px-5 py-2.5 fw-bold shadow-sm text-center order-1 order-sm-2" id="btnSubmitApplication" style="font-size:1.05rem;">
-                <span id="submitSpinner" class="spinner-border spinner-border-sm me-2" style="display:none;"></span>
-                Submit Merchant Application
-              </button>
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- STEP 5: Final Review & Overview Before Submission             -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <div x-show="currentStep === 5" x-transition x-cloak>
+              <div class="mb-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                  <div>
+                    <h5 class="fw-bold text-dark mb-0.5" style="font-size:1.25rem;">
+                      <i class="bi bi-clipboard2-check text-success me-1"></i> Review Application Overview
+                    </h5>
+                    <p class="text-muted small mb-0">
+                      Please confirm all store identity details, social channels, settlement bank, and captured selfie before final submission.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- 1. Store Identity Recap -->
+                <div class="card border rounded-4 shadow-sm mb-3 overflow-hidden" style="border-color:#e2e8f0!important;">
+                  <div class="card-header bg-light py-2.5 px-3.5 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="fw-bold text-dark small text-uppercase font-monospace">
+                      <i class="bi bi-shop text-primary me-1"></i> 1. Store Identity &amp; Category
+                    </span>
+                    <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0" @click="goToStep(1)">
+                      <i class="bi bi-pencil me-1"></i> Edit
+                    </button>
+                  </div>
+                  <div class="card-body p-3.5">
+                    <div class="row g-3 align-items-center">
+                      <div class="col-sm-8">
+                        <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
+                          <h5 class="fw-bold text-dark mb-0" x-text="overview.storeName || 'Store Name'"></h5>
+                          <span class="badge bg-primary-subtle text-primary rounded-pill font-monospace small" x-text="'@' + (overview.storeSlug || 'handle')"></span>
+                        </div>
+                        <div class="text-muted small mb-2" x-text="overview.category || 'General Store'"></div>
+                        <div class="small text-dark mb-2">
+                          <i class="bi bi-whatsapp text-success me-1"></i>
+                          <strong>WhatsApp:</strong> <span x-text="overview.whatsapp || 'Not set'"></span>
+                        </div>
+                        <div class="small text-muted" x-show="overview.description">
+                          <i class="bi bi-card-text me-1"></i> <span x-text="overview.description"></span>
+                        </div>
+                      </div>
+                      <div class="col-sm-4 text-sm-end">
+                        <span class="badge rounded-pill px-3 py-1.5 fw-semibold" :class="overview.merchantType === 'cac_business' ? 'bg-primary' : 'bg-secondary'">
+                          <i class="bi" :class="overview.merchantType === 'cac_business' ? 'bi-building-check' : 'bi-person-badge'"></i>
+                          <span x-text="overview.merchantType === 'cac_business' ? 'CAC Registered Business' : 'Individual Hustler'"></span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. Channels & Location Recap -->
+                <div class="card border rounded-4 shadow-sm mb-3 overflow-hidden" style="border-color:#e2e8f0!important;">
+                  <div class="card-header bg-light py-2.5 px-3.5 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="fw-bold text-dark small text-uppercase font-monospace">
+                      <i class="bi bi-share text-primary me-1"></i> 2. Channels &amp; Operating Location
+                    </span>
+                    <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0" @click="goToStep(2)">
+                      <i class="bi bi-pencil me-1"></i> Edit
+                    </button>
+                  </div>
+                  <div class="card-body p-3.5">
+                    <!-- Location -->
+                    <div class="mb-3 pb-3 border-bottom">
+                      <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="fw-semibold text-dark small"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Operating Dispatch Location:</span>
+                        <template x-if="overview.displayLocation">
+                          <span class="badge bg-success-subtle text-success rounded-pill fw-semibold small">Visible on Public Seal</span>
+                        </template>
+                        <template x-if="!overview.displayLocation">
+                          <span class="badge bg-secondary-subtle text-secondary rounded-pill fw-semibold small">Private (Not displayed)</span>
+                        </template>
+                      </div>
+                      <template x-if="overview.displayLocation">
+                        <div class="small text-muted ps-3 mt-1">
+                          <span class="fw-medium text-dark" x-text="overview.cityTown ? (overview.cityTown + ', ' + overview.operatingState) : overview.operatingState"></span>
+                          <span class="d-block" x-show="overview.physicalAddress" x-text="overview.physicalAddress"></span>
+                        </div>
+                      </template>
+                    </div>
+
+                    <!-- Social Channels -->
+                    <div>
+                      <span class="fw-semibold text-dark small d-block mb-2">Anti-Clone Social Accounts:</span>
+                      <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-light text-dark border py-1.5 px-2.5" x-show="overview.instagram">
+                          <i class="bi bi-instagram text-danger me-1"></i> <span x-text="overview.instagram"></span>
+                        </span>
+                        <span class="badge bg-light text-dark border py-1.5 px-2.5" x-show="overview.tiktok">
+                          <i class="bi bi-tiktok text-dark me-1"></i> <span x-text="overview.tiktok"></span>
+                        </span>
+                        <span class="badge bg-light text-dark border py-1.5 px-2.5" x-show="overview.facebook">
+                          <i class="bi bi-facebook text-primary me-1"></i> <span x-text="overview.facebook"></span>
+                        </span>
+                        <span class="badge bg-light text-dark border py-1.5 px-2.5" x-show="overview.twitter">
+                          <i class="bi bi-twitter-x me-1"></i> <span x-text="overview.twitter"></span>
+                        </span>
+                        <span class="badge bg-light text-dark border py-1.5 px-2.5" x-show="overview.website">
+                          <i class="bi bi-globe me-1 text-secondary"></i> <span x-text="overview.website"></span>
+                        </span>
+                        <span class="text-muted small" x-show="!overview.instagram && !overview.tiktok && !overview.facebook && !overview.twitter && !overview.website">
+                          No social media handles specified.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Settlement Bank Account Recap -->
+                <div class="card border rounded-4 shadow-sm mb-3 overflow-hidden" style="border-color:#e2e8f0!important;">
+                  <div class="card-header bg-light py-2.5 px-3.5 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="fw-bold text-dark small text-uppercase font-monospace">
+                      <i class="bi bi-bank text-primary me-1"></i> 3. Settlement Payout Bank
+                    </span>
+                    <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0" @click="goToStep(3)">
+                      <i class="bi bi-pencil me-1"></i> Edit
+                    </button>
+                  </div>
+                  <div class="card-body p-3.5">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <div>
+                        <div class="fw-bold text-dark fs-6" x-text="overview.bankName || 'Bank Name'"></div>
+                        <div class="font-monospace text-secondary fw-semibold small" x-text="overview.bankAccount ? overview.bankAccount.replace(/^(\d{3})\d{4}(\d{3})$/, '$1****$2') : '••••••••••'"></div>
+                        <div class="text-success small fw-semibold mt-1" x-show="overview.bankAccountName">
+                          <i class="bi bi-check-circle-fill me-1"></i> <span x-text="overview.bankAccountName"></span>
+                        </div>
+                      </div>
+                      <div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 small">
+                          <i class="bi bi-shield-check me-1"></i> NDPA Authorized
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. Live Biometric Selfie Recap -->
+                <div class="card border rounded-4 shadow-sm mb-4 overflow-hidden" style="border-color:#e2e8f0!important;">
+                  <div class="card-header bg-light py-2.5 px-3.5 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="fw-bold text-dark small text-uppercase font-monospace">
+                      <i class="bi bi-camera-fill text-primary me-1"></i> 4. Live Biometric Selfie
+                    </span>
+                    <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0" @click="goToStep(4)">
+                      <i class="bi bi-arrow-repeat me-1"></i> Retake Photo
+                    </button>
+                  </div>
+                  <div class="card-body p-3.5">
+                    <div class="d-flex align-items-center gap-3">
+                      <template x-if="overview.selfiePreviewUrl">
+                        <img :src="overview.selfiePreviewUrl" alt="Selfie Preview" class="rounded-3 border shadow-sm object-fit-cover" style="width:72px;height:72px;">
+                      </template>
+                      <template x-if="!overview.selfiePreviewUrl">
+                        <div class="rounded-3 border bg-light d-flex align-items-center justify-content-center text-muted" style="width:72px;height:72px;">
+                          <i class="bi bi-person fs-3"></i>
+                        </div>
+                      </template>
+                      <div>
+                        <template x-if="overview.selfiePreviewUrl">
+                          <div>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 fw-semibold small">✓ Live Selfie Attached</span>
+                            <div class="small text-muted">Facial biometric photo captured from front camera.</div>
+                          </div>
+                        </template>
+                        <template x-if="!overview.selfiePreviewUrl">
+                          <div>
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle mb-1 fw-semibold small">⚠️ No Selfie Captured</span>
+                            <div class="small text-danger">Please return to Step 4 to capture your front-camera selfie.</div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Declarations & Accuracy Confirmation -->
+                <div class="p-3.5 rounded-4 border bg-light mb-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="confirmAccuracyCheck" x-model="confirmedAccuracy" style="cursor:pointer;width:1.25rem;height:1.25rem;">
+                    <label class="form-check-label small fw-semibold text-dark ms-2" for="confirmAccuracyCheck" style="cursor:pointer;line-height:1.5;">
+                      I confirm that all submitted business details, anti-clone social handles, payout account number, and live selfie are genuine and represent my legitimate enterprise under the Nigeria Data Protection Act (NDPA) 2023.
+                    </label>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <!-- ── Stepper Navigation Buttons ── -->
+            <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+              <div>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3.5 py-2 fw-semibold" x-show="currentStep > 1" @click="prevStep()">
+                  &larr; Previous
+                </button>
+                <a href="{% url 'merchant_landing' %}" class="btn btn-outline-secondary rounded-pill px-3.5 py-2 fw-semibold" x-show="currentStep === 1">
+                  Cancel
+                </a>
+              </div>
+
+              <div>
+                <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep < 5" @click="nextStep()">
+                  Next Step &rarr;
+                </button>
+                <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep === 5" id="btnSubmitApplication" :disabled="!confirmedAccuracy">
+                  <span id="submitSpinner" class="spinner-border spinner-border-sm me-1.5" style="display:none;"></span>
+                  <i class="bi bi-shield-check me-1.5"></i> Submit Application
+                </button>
+              </div>
+            </div>
+
           </form>
         </div>
       </div>
@@ -623,97 +905,262 @@
 <script>
   let localStream = null;
 
+  // Alpine Stepper Controller
+  function merchantStepperApp() {
+    return {
+      currentStep: 1,
+      confirmedAccuracy: true,
+      stepTitles: {
+        1: "Store Identity & Category",
+        2: "Operating Channels & Location",
+        3: "Settlement Bank Verification",
+        4: "Live Biometric Selfie",
+        5: "Application Overview & Submission"
+      },
+      stepSubtitles: {
+        1: "Choose registration category and establish public store name.",
+        2: "Set your dispatch location and anti-clone social media accounts.",
+        3: "Verify the payout account where buyers send payments.",
+        4: "Complete a quick live front-camera selfie.",
+        5: "Carefully review all details before submitting your application."
+      },
+      overview: {
+        merchantType: 'individual',
+        storeName: '',
+        storeSlug: '',
+        category: '',
+        whatsapp: '',
+        description: '',
+        displayLocation: false,
+        operatingState: '',
+        cityTown: '',
+        physicalAddress: '',
+        instagram: '',
+        tiktok: '',
+        facebook: '',
+        twitter: '',
+        website: '',
+        bankName: '',
+        bankAccount: '',
+        bankAccountName: '',
+        selfiePreviewUrl: ''
+      },
+      init() {
+        window.__stepperApp = this;
+      },
+      updateOverview() {
+        const typeInd = document.getElementById('typeIndividual');
+        this.overview.merchantType = (typeInd && typeInd.checked) ? 'individual' : 'cac_business';
+
+        const nameEl = document.getElementById('merchantStoreName');
+        this.overview.storeName = nameEl ? nameEl.value.trim() : '';
+
+        const slugEl = document.getElementById('merchantStoreSlug');
+        this.overview.storeSlug = slugEl ? slugEl.value.trim() : '';
+
+        const catEl = document.getElementById('merchantCategory');
+        if (catEl && catEl.selectedIndex >= 0) {
+          this.overview.category = catEl.options[catEl.selectedIndex].text;
+        }
+
+        const waEl = document.getElementById('merchantWhatsapp');
+        this.overview.whatsapp = waEl ? waEl.value.trim() : '';
+
+        const descEl = document.querySelector('textarea[name="description"]');
+        this.overview.description = descEl ? descEl.value.trim() : '';
+
+        const locEl = document.getElementById('id_display_location');
+        this.overview.displayLocation = locEl ? locEl.checked : false;
+
+        const stateEl = document.getElementById('merchantOperatingState');
+        this.overview.operatingState = stateEl ? stateEl.value.trim() : '';
+
+        const cityEl = document.getElementById('merchantCityTown');
+        this.overview.cityTown = cityEl ? cityEl.value.trim() : '';
+
+        const addrEl = document.getElementById('merchantPhysicalAddress');
+        this.overview.physicalAddress = addrEl ? addrEl.value.trim() : '';
+
+        const igEl = document.querySelector('input[name="instagram_handle"]');
+        this.overview.instagram = igEl ? igEl.value.trim() : '';
+
+        const ttEl = document.querySelector('input[name="tiktok_handle"]');
+        this.overview.tiktok = ttEl ? ttEl.value.trim() : '';
+
+        const fbEl = document.querySelector('input[name="facebook_handle"]');
+        this.overview.facebook = fbEl ? fbEl.value.trim() : '';
+
+        const twEl = document.querySelector('input[name="twitter_handle"]');
+        this.overview.twitter = twEl ? twEl.value.trim() : '';
+
+        const webEl = document.querySelector('input[name="website_or_linktree"]');
+        this.overview.website = webEl ? webEl.value.trim() : '';
+
+        const bankEl = document.getElementById('merchantBankName');
+        this.overview.bankName = bankEl ? bankEl.value.trim() : '';
+
+        const acctEl = document.getElementById('merchantBankAccount');
+        this.overview.bankAccount = acctEl ? acctEl.value.trim() : '';
+
+        const resEl = document.getElementById('resolvedAccountName');
+        this.overview.bankAccountName = resEl ? resEl.textContent.trim() : '';
+
+        const selfieInput = document.getElementById('webcamSelfieData');
+        if (selfieInput && selfieInput.value) {
+          this.overview.selfiePreviewUrl = selfieInput.value;
+        }
+      },
+      goToStep(step) {
+        if (step >= 1 && step <= 5) {
+          if (step === 5) this.updateOverview();
+          this.currentStep = step;
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+      },
+      nextStep() {
+        if (this.currentStep === 1) {
+          const storeName = document.getElementById('merchantStoreName')?.value.trim();
+          const storeSlug = document.getElementById('merchantStoreSlug')?.value.trim();
+          const category = document.getElementById('merchantCategory')?.value;
+          const whatsapp = document.getElementById('merchantWhatsapp')?.value.trim();
+          if (!storeName) {
+            alert("Please enter your Store / Brand Name.");
+            document.getElementById('merchantStoreName')?.focus();
+            return;
+          }
+          if (!storeSlug || storeSlug.length < 3) {
+            alert("Please provide a valid Store Handle (minimum 3 characters).");
+            document.getElementById('merchantStoreSlug')?.focus();
+            return;
+          }
+          if (!category) {
+            alert("Please select a Business Category.");
+            document.getElementById('merchantCategory')?.focus();
+            return;
+          }
+          if (!whatsapp) {
+            alert("Please enter your Official WhatsApp Line.");
+            document.getElementById('merchantWhatsapp')?.focus();
+            return;
+          }
+        } else if (this.currentStep === 3) {
+          const bankName = document.getElementById('merchantBankName')?.value.trim();
+          const bankAccount = document.getElementById('merchantBankAccount')?.value.trim();
+          {% if not profile or profile.status != 'active' %}
+          if (!bankName) {
+            alert("Please select or enter your Settlement Bank Name.");
+            document.getElementById('merchantBankName')?.focus();
+            return;
+          }
+          if (!bankAccount || bankAccount.length !== 10) {
+            alert("Please enter a valid 10-digit NUBAN account number.");
+            document.getElementById('merchantBankAccount')?.focus();
+            return;
+          }
+          {% endif %}
+        } else if (this.currentStep === 4) {
+          const isIndividual = document.getElementById('typeIndividual')?.checked;
+          const selfieData = document.getElementById('webcamSelfieData')?.value;
+          const hasExistingSelfie = {% if profile and profile.selfie_image %}true{% else %}false{% endif %};
+          if (isIndividual && !selfieData && !hasExistingSelfie) {
+            alert("Please open your front camera and take a quick selfie to verify your store before proceeding.");
+            return;
+          }
+        }
+
+        if (this.currentStep < 5) {
+          this.currentStep++;
+          if (this.currentStep === 5) {
+            this.updateOverview();
+          }
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+      },
+      prevStep() {
+        if (this.currentStep > 1) {
+          this.currentStep--;
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+      }
+    };
+  }
+
   function selectType(val) {
-    if (val === 'individual') {
-      document.getElementById('typeIndividual').checked = true;
-      document.getElementById('selfieSection').style.display = 'block';
-      document.getElementById('cacBusinessSection').style.display = 'none';
-    } else {
-      document.getElementById('typeCAC').checked = true;
-      document.getElementById('selfieSection').style.display = 'none';
-      document.getElementById('cacBusinessSection').style.display = 'block';
-    }
+    const isInd = val === 'individual';
+    const typeInd = document.getElementById('typeIndividual');
+    const typeCac = document.getElementById('typeCAC');
+    const cacSection = document.getElementById('cacBusinessSection');
+    if (typeInd) typeInd.checked = isInd;
+    if (typeCac) typeCac.checked = !isInd;
+    if (cacSection) cacSection.style.display = isInd ? 'none' : 'block';
   }
 
   function toggleLocationFields(show) {
     const container = document.getElementById('locationFieldsContainer');
-    if (container) {
-      container.style.display = show ? 'block' : 'none';
-    }
+    if (container) container.style.display = show ? 'block' : 'none';
   }
 
-  // Auto initialize correct view on load
   document.addEventListener('DOMContentLoaded', function() {
-    const isCAC = document.getElementById('typeCAC').checked;
-    if (isCAC) {
-      selectType('cac_business');
-    } else {
-      selectType('individual');
-    }
-
     const locCheckbox = document.getElementById('id_display_location');
-    if (locCheckbox) {
-      toggleLocationFields(locCheckbox.checked);
-    }
+    if (locCheckbox) toggleLocationFields(locCheckbox.checked);
+
+    const typeCac = document.getElementById('typeCAC');
+    if (typeCac && typeCac.checked) selectType('cac_business');
   });
 
   function handleFileSelected(input, displayId) {
     if (input.files && input.files[0]) {
       const display = document.getElementById(displayId);
-      display.textContent = 'Selected: ' + input.files[0].name;
-      display.style.display = 'inline-block';
+      if (display) {
+        display.textContent = 'Selected: ' + input.files[0].name;
+        display.style.display = 'inline-block';
+      }
     }
   }
 
-  // Setup Drag & Drop Handlers for both Dropzones
   function setupDropzone(dropzoneId, inputId, displayId) {
     const dropzone = document.getElementById(dropzoneId);
     const input = document.getElementById(inputId);
     if (!dropzone || !input) return;
 
-    ['dragenter', 'dragover'].forEach(eventName => {
-      dropzone.addEventListener(eventName, (e) => {
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
         e.preventDefault();
-        e.stopPropagation();
         dropzone.classList.add('dragover');
       }, false);
     });
 
-    ['dragleave', 'drop'].forEach(eventName => {
-      dropzone.addEventListener(eventName, (e) => {
+    ['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
         e.preventDefault();
-        e.stopPropagation();
         dropzone.classList.remove('dragover');
       }, false);
     });
 
     dropzone.addEventListener('drop', (e) => {
-      const dt = e.dataTransfer;
-      const files = dt.files;
-      if (files && files.length > 0) {
-        input.files = files;
+      if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+        input.files = e.dataTransfer.files;
         handleFileSelected(input, displayId);
       }
     }, false);
   }
 
   setupDropzone('logoDropzone', 'id_logo_image', 'logoFileName');
-  setupDropzone('selfieDropzone', 'id_selfie_image', 'selfieFileName');
 
-  // Robust Webcam Handler with Mobile Camera Support
+  // 100% Accurate Mobile & Desktop Camera System
   async function startCamera() {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert("Camera access is not supported by your browser or environment. Please use the selfie upload dropzone on the right.");
+        alert("Camera access is not supported by your browser. Please ensure you are on a secure connection (HTTPS) or update your browser.");
         return;
       }
 
-      // Constraints with front-facing camera fallback for iOS & Android
+      // Constraints optimized for mobile front-camera
       const constraints = {
         video: {
           facingMode: { ideal: "user" },
-          width: { ideal: 640 },
-          height: { ideal: 480 }
+          width: { ideal: 720 },
+          height: { ideal: 720 }
         },
         audio: false
       };
@@ -721,8 +1168,7 @@
       try {
         localStream = await navigator.mediaDevices.getUserMedia(constraints);
       } catch (errFallback) {
-        // Fallback to simple video: true if specific constraints failed on some mobile browsers
-        console.warn("Attempting basic camera fallback:", errFallback);
+        console.warn("Retrying standard video constraint fallback:", errFallback);
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
 
@@ -732,21 +1178,22 @@
       video.setAttribute('webkit-playsinline', '');
       video.muted = true;
       video.style.display = 'block';
-      await video.play().catch(e => console.log('play error handled:', e));
+      await video.play().catch(e => console.log('Video play resolved:', e));
 
       document.getElementById('webcamPlaceholder').style.display = 'none';
       document.getElementById('webcamPreview').style.display = 'none';
+      document.getElementById('faceGuide').style.display = 'block';
       document.getElementById('btnStartCamera').style.display = 'none';
       document.getElementById('btnCapturePhoto').style.display = 'inline-block';
+      const alertBox = document.getElementById('selfieSuccessAlert');
+      if (alertBox) alertBox.style.display = 'none';
     } catch (err) {
-      console.error("Camera error:", err);
-      let errMsg = err.message || "";
+      console.error("Camera access error:", err);
+      let errMsg = "Unable to access camera.";
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        errMsg = "Permission to access camera was denied. Please allow camera permissions in your mobile/browser settings or upload your selfie directly.";
-      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-        errMsg = "No camera found on this device. Please upload your selfie photo directly.";
+        errMsg = "Camera permission was denied. Please allow camera permissions in your browser or device settings.";
       }
-      alert("Unable to open camera: " + errMsg);
+      alert(errMsg);
     }
   }
 
@@ -755,200 +1202,61 @@
     const canvas = document.getElementById('webcamCanvas');
     const preview = document.getElementById('webcamPreview');
     const hiddenInput = document.getElementById('webcamSelfieData');
+    const alertBox = document.getElementById('selfieSuccessAlert');
 
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
     const ctx = canvas.getContext('2d');
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
     hiddenInput.value = dataUrl;
     preview.src = dataUrl;
     preview.style.display = 'block';
     video.style.display = 'none';
+    document.getElementById('faceGuide').style.display = 'none';
 
-    // Stop camera tracks
+    if (alertBox) alertBox.style.display = 'flex';
+
     if (localStream) {
       localStream.getTracks().forEach(t => t.stop());
     }
 
     document.getElementById('btnCapturePhoto').style.display = 'none';
     document.getElementById('btnRetakePhoto').style.display = 'inline-block';
+
+    if (window.__stepperApp) {
+      window.__stepperApp.overview.selfiePreviewUrl = dataUrl;
+    }
   }
 
   function retakePhoto() {
     document.getElementById('webcamSelfieData').value = '';
     document.getElementById('webcamPreview').style.display = 'none';
     document.getElementById('btnRetakePhoto').style.display = 'none';
+    const alertBox = document.getElementById('selfieSuccessAlert');
+    if (alertBox) alertBox.style.display = 'none';
+    if (window.__stepperApp) {
+      window.__stepperApp.overview.selfiePreviewUrl = '';
+    }
     startCamera();
   }
 
-  function copyBioLink(url) {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url).then(showCopyFeedback).catch(() => fallbackCopy(url));
-    } else {
-      fallbackCopy(url);
-    }
-  }
-
-  function fallbackCopy(text) {
-    const tempInput = document.createElement('input');
-    tempInput.value = text;
-    document.body.appendChild(tempInput);
-    tempInput.select();
-    try {
-      document.execCommand('copy');
-      showCopyFeedback();
-    } catch (e) {
-      alert("Bio link: " + text);
-    }
-    document.body.removeChild(tempInput);
-  }
-
-  function showCopyFeedback() {
-    const btnText = document.getElementById('copyBioBtnText');
-    const toast = document.getElementById('copyBioToast');
-    if (btnText) btnText.textContent = "Copied!";
-    if (toast) {
-      toast.style.display = 'inline-block';
-      setTimeout(() => {
-        toast.style.display = 'none';
-        if (btnText) btnText.textContent = "Copy Bio Link";
-      }, 2500);
-    }
-  }
-
   // Handle form submit spinner
-  document.getElementById('merchantAppForm').addEventListener('submit', function() {
-    document.getElementById('submitSpinner').style.display = 'inline-block';
-    document.getElementById('btnSubmitApplication').setAttribute('disabled', 'disabled');
-  });
-
-// Real-time Store Name & Handle Collision Check with Smart 2-3 Suggestions
-  (function() {
-    const nameInput = document.getElementById('merchantStoreName');
-    const slugInput = document.getElementById('merchantStoreSlug');
-    const nameAlert = document.getElementById('storeNameCollisionAlert');
-    const slugArea = document.getElementById('slugFeedbackArea');
-    if (!nameInput || !slugInput) return;
-
-    let manualSlugEdited = slugInput.value.trim().length > 0;
-    let checkTimeout = null;
-
-    slugInput.addEventListener('input', function() {
-      manualSlugEdited = true;
-      scheduleHandleCheck();
+  const appForm = document.getElementById('merchantAppForm');
+  if (appForm) {
+    appForm.addEventListener('submit', function() {
+      const spinner = document.getElementById('submitSpinner');
+      const submitBtn = document.getElementById('btnSubmitApplication');
+      if (spinner) spinner.style.display = 'inline-block';
+      if (submitBtn) submitBtn.setAttribute('disabled', 'disabled');
     });
-
-    nameInput.addEventListener('input', function() {
-      if (!manualSlugEdited) {
-        const generated = slugifyStr(nameInput.value);
-        slugInput.value = generated;
-      }
-      scheduleHandleCheck();
+  }
+      const submitBtn = document.getElementById('btnSubmitApplication');
+      if (spinner) spinner.style.display = 'inline-block';
+      if (submitBtn) submitBtn.setAttribute('disabled', 'disabled');
     });
-
-    nameInput.addEventListener('blur', scheduleHandleCheck);
-    slugInput.addEventListener('blur', scheduleHandleCheck);
-
-    function slugifyStr(text) {
-      return text.toString().toLowerCase().trim()
-        .replace(/\s+/g, '_')
-        .replace(/[^\w\-]+/g, '')
-        .replace(/\-\-+/g, '_');
-    }
-
-    function scheduleHandleCheck() {
-      clearTimeout(checkTimeout);
-      checkTimeout = setTimeout(performHandleCheck, 350);
-    }
-
-    window.applySuggestedSlug = function(sug) {
-      slugInput.value = sug;
-      manualSlugEdited = true;
-      performHandleCheck();
-    };
-
-    async function performHandleCheck() {
-      const storeName = nameInput.value.trim();
-      const slugVal = slugInput.value.trim();
-
-      if (!slugVal && !storeName) {
-        if (nameAlert) nameAlert.style.display = 'none';
-        if (slugArea) slugArea.style.display = 'none';
-        return;
-      }
-
-      try {
-        const resp = await fetch(`/api/check-merchant-handle/?store_name=${encodeURIComponent(storeName)}&slug=${encodeURIComponent(slugVal)}`);
-        if (!resp.ok) return;
-        const data = await resp.json();
-
-        // 1. Store Name collision alert
-        if (nameAlert) {
-          if (data.name_collision && data.name_warning) {
-            nameAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1 text-warning"></i> <strong>Brand Notice:</strong> ${data.name_warning}`;
-            nameAlert.style.display = 'block';
-          } else {
-            nameAlert.style.display = 'none';
-          }
-        }
-
-        // 2. Slug / Handle feedback & suggestions
-        if (slugArea) {
-          if (!slugVal || slugVal.length < 3) {
-            slugArea.style.display = 'none';
-            return;
-          }
-
-          if (data.available) {
-            slugArea.innerHTML = `
-              <div class="small fw-semibold text-success d-flex align-items-center gap-1 mt-1">
-                <i class="bi bi-check-circle-fill"></i>
-                <span>@${data.slug} is available for your store!</span>
-              </div>
-            `;
-            slugArea.style.display = 'block';
-          } else {
-            let sugsHtml = '';
-            if (data.suggestions && data.suggestions.length > 0) {
-              sugsHtml = `
-                <div class="mt-2">
-                  <span class="d-block small text-muted mb-1" style="font-size:0.75rem;">Click a recommended handle to use:</span>
-                  <div class="d-flex flex-wrap gap-1">
-                    ${data.suggestions.map(s => `
-                      <button type="button" class="btn btn-sm py-0.5 px-2 fw-semibold d-inline-flex align-items-center gap-1"
-                              style="background:#EAF6FC; border:1px solid #BCDFF4; color:#011B33; border-radius:14px; font-size:0.76rem; cursor:pointer;"
-                              onclick="applySuggestedSlug('${s}')">
-                        <i class="bi bi-plus-circle-dotted"></i> @${s}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-              `;
-            }
-
-            slugArea.innerHTML = `
-              <div class="p-2.5 rounded-2 mt-1" style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:0.8rem; line-height:1.4;">
-                <div class="fw-bold d-flex align-items-center gap-1">
-                  <i class="bi bi-exclamation-circle-fill text-warning"></i>
-                  <span>${data.message || `@${slugVal} is unavailable.`}</span>
-                </div>
-                ${sugsHtml}
-              </div>
-            `;
-            slugArea.style.display = 'block';
-          }
-        }
-      } catch (err) {
-        console.error("Handle check error:", err);
-      }
-    }
-
-    if (slugInput.value.trim() || nameInput.value.trim()) {
-      scheduleHandleCheck();
-    }
-  })();
+  }
 
   // Real-time Bank Name Verification AJAX
   async function verifyBankLive() {
@@ -978,6 +1286,82 @@
       alert("Bank verification request error. Please try again.");
     }
   }
+
+  // Handle availability checker
+  (function() {
+    const nameInput = document.getElementById('merchantStoreName');
+    const slugInput = document.getElementById('merchantStoreSlug');
+    const nameAlert = document.getElementById('storeNameCollisionAlert');
+    const slugArea = document.getElementById('slugFeedbackArea');
+    if (!nameInput || !slugInput) return;
+
+    let manualSlugEdited = slugInput.value.trim().length > 0;
+    let checkTimeout = null;
+
+    slugInput.addEventListener('input', function() {
+      manualSlugEdited = true;
+      scheduleHandleCheck();
+    });
+
+    nameInput.addEventListener('input', function() {
+      if (!manualSlugEdited) {
+        slugInput.value = nameInput.value.toLowerCase().trim().replace(/\s+/g, '_').replace(/[^\w\-]+/g, '');
+      }
+      scheduleHandleCheck();
+    });
+
+    function scheduleHandleCheck() {
+      clearTimeout(checkTimeout);
+      checkTimeout = setTimeout(performHandleCheck, 350);
+    }
+
+    window.applySuggestedSlug = function(sug) {
+      slugInput.value = sug;
+      manualSlugEdited = true;
+      performHandleCheck();
+    };
+
+    async function performHandleCheck() {
+      const storeName = nameInput.value.trim();
+      const slugVal = slugInput.value.trim();
+      if (!slugVal && !storeName) return;
+
+      try {
+        const resp = await fetch(`/api/check-merchant-handle/?store_name=${encodeURIComponent(storeName)}&slug=${encodeURIComponent(slugVal)}`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        if (nameAlert) {
+          if (data.name_collision && data.name_warning) {
+            nameAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1 text-warning"></i> <strong>Brand Notice:</strong> ${data.name_warning}`;
+            nameAlert.style.display = 'block';
+          } else {
+            nameAlert.style.display = 'none';
+          }
+        }
+
+        if (slugArea) {
+          if (!slugVal || slugVal.length < 3) {
+            slugArea.style.display = 'none';
+            return;
+          }
+          if (data.available) {
+            slugArea.innerHTML = `<div class="small fw-semibold text-success mt-1"><i class="bi bi-check-circle-fill"></i> @${data.slug} is available!</div>`;
+            slugArea.style.display = 'block';
+          } else {
+            let sugsHtml = '';
+            if (data.suggestions && data.suggestions.length > 0) {
+              sugsHtml = `<div class="mt-1 d-flex flex-wrap gap-1">${data.suggestions.map(s => `<button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 rounded-pill small" onclick="applySuggestedSlug('${s}')">@${s}</button>`).join('')}</div>`;
+            }
+            slugArea.innerHTML = `<div class="p-2 rounded-2 mt-1 small" style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E;">@${slugVal} is unavailable. ${sugsHtml}</div>`;
+            slugArea.style.display = 'block';
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  })();
 </script>
 
 <!-- Modal: Request Settlement Bank Change -->
@@ -993,10 +1377,10 @@
       <form method="post" action="{% url 'merchant_request_bank_change' %}" id="modalBankChangeForm">
         {% csrf_token %}
         <div class="modal-body p-4">
-          <div class="alert alert-info rounded-3 d-flex align-items-start gap-2.5 p-3 mb-3 border-0 bg-primary-subtle text-dark" style="font-size:0.9rem;">
+          <div class="alert alert-info rounded-3 d-flex align-items-start gap-2.5 p-3 mb-3 border-0 bg-primary-subtle text-dark small">
             <i class="bi bi-shield-check text-primary fs-5 flex-shrink-0 mt-0.5"></i>
             <div>
-              <strong>Buyer Safety Protocol:</strong> To protect your store reputation and buyers, your current verified bank account stays live on your public badge until this new account is verified and approved by compliance officers.
+              <strong>Buyer Safety Protocol:</strong> Your existing verified bank account remains active on your public badge until this new account is verified and approved.
             </div>
           </div>
 
@@ -1016,13 +1400,13 @@
               <input type="text" name="new_bank_account" id="modalBankAccount" class="form-control font-monospace" placeholder="10-digit NUBAN" maxlength="10" required>
               <button type="button" class="btn btn-outline-secondary fw-semibold px-3" id="btnModalVerifyBank" onclick="verifyModalBankLive()">
                 <span id="modalBankVerifySpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
-                Verify Name
+                Verify
               </button>
             </div>
           </div>
 
           <div id="modalBankResolveResult" style="display:none;" class="mb-2">
-            <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-0" style="font-size:0.92rem;">
+            <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-0 small">
               <i class="bi bi-check-circle-fill text-success"></i>
               <div>NIBSS Account Name: <strong id="modalResolvedAccountName"></strong></div>
             </div>
