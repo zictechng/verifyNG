@@ -144,6 +144,7 @@
       errorMessage: '',
       errorField: '',
       confirmedAccuracy: true,
+      isSubmitting: false,
       merchantType: '{% if form.instance.merchant_type %}{{ form.instance.merchant_type }}{% else %}individual{% endif %}',
       useVerifiedBusiness: {% if form.instance.use_verified_business or form.use_verified_business.value %}true{% elif has_cac %}true{% else %}false{% endif %},
       businessCountry: '{{ form.instance.business_country|default:"NG" }}',
@@ -197,8 +198,16 @@
       init() {
         window.__stepperApp = this;
       },
+      resetSubmitSpinner() {
+        this.isSubmitting = false;
+        const spinner = document.getElementById('submitSpinner');
+        const submitBtn = document.getElementById('btnSubmitApplication');
+        if (spinner) spinner.style.display = 'none';
+        if (submitBtn) submitBtn.removeAttribute('disabled');
+      },
       clearError() {
         this.errorMessage = '';
+        this.resetSubmitSpinner();
         if (this.errorField) {
           const el = document.getElementById(this.errorField);
           if (el) el.classList.remove('is-invalid');
@@ -207,6 +216,7 @@
       },
       setStepError(msg, fieldId) {
         this.clearError();
+        this.resetSubmitSpinner();
         this.errorMessage = msg;
         if (fieldId) {
           this.errorField = fieldId;
@@ -217,6 +227,7 @@
             const onInput = () => {
               el.classList.remove('is-invalid');
               this.errorMessage = '';
+              this.resetSubmitSpinner();
               el.removeEventListener('input', onInput);
               el.removeEventListener('change', onInput);
             };
@@ -494,6 +505,8 @@
       },
       submitApplication(event) {
         this.clearError();
+        this.resetSubmitSpinner();
+
         const storeName = document.getElementById('merchantStoreName')?.value.trim();
         const whatsapp = document.getElementById('merchantWhatsapp')?.value.trim();
         const category = document.getElementById('merchantCategory')?.value;
@@ -505,42 +518,60 @@
         // 1. Check Store / Brand Name
         if (!storeName) {
           if (event) event.preventDefault();
+          this.resetSubmitSpinner();
           this.goToStep(1);
-          this.setStepError("Store / Brand Name is required before submission can go through.", "merchantStoreName");
+          this.setStepError("Please enter your Store / Brand Name.", "merchantStoreName");
           return false;
         }
 
         // 2. Check Official WhatsApp Line & OTP Verified
         if (!whatsapp) {
           if (event) event.preventDefault();
+          this.resetSubmitSpinner();
           this.goToStep(1);
-          this.setStepError("Official WhatsApp Line is required before submission can go through.", "merchantWhatsapp");
+          this.setStepError("Please enter your Official WhatsApp Line.", "merchantWhatsapp");
           return false;
         }
         if (!this.isWhatsappVerified) {
           if (event) event.preventDefault();
+          this.resetSubmitSpinner();
           this.goToStep(1);
-          this.setStepError("Official WhatsApp Line must be verified via OTP before submission can go through.", "merchantWhatsapp");
+          this.setStepError("Please verify your Official WhatsApp Line via OTP before proceeding.", "merchantWhatsapp");
           return false;
         }
 
         // 3. Check Business Category
         if (!category) {
           if (event) event.preventDefault();
+          this.resetSubmitSpinner();
           this.goToStep(1);
-          this.setStepError("Please select a Business Category before submission can go through.", "merchantCategory");
+          this.setStepError("Please select a Business Category.", "merchantCategory");
           return false;
         }
 
         // 4. Check Live Selfie (for individual sellers or when required)
         if (isIndividual && !selfieData && !hasExistingSelfie) {
           if (event) event.preventDefault();
+          this.resetSubmitSpinner();
           this.goToStep(4);
           this.setStepError("Live Selfie & Biometric Verification is required before submission can go through.", "btnStartSelfieCamera");
           return false;
         }
 
-        // Everything valid
+        // 5. Check accuracy confirmation
+        if (!this.confirmedAccuracy) {
+          if (event) event.preventDefault();
+          this.resetSubmitSpinner();
+          this.setStepError("Please check the declaration box confirming the accuracy of your details.", "confirmAccuracyCheck");
+          return false;
+        }
+
+        // All validations passed! Activate loading spinner now:
+        this.isSubmitting = true;
+        const spinner = document.getElementById('submitSpinner');
+        const submitBtn = document.getElementById('btnSubmitApplication');
+        if (spinner) spinner.style.display = 'inline-block';
+        if (submitBtn) submitBtn.setAttribute('disabled', 'disabled');
         return true;
       }
     };
@@ -688,17 +719,16 @@
         </div>
 
         <div class="card-body p-3.5 p-md-4">
-          <!-- In-Page Reactive Alert Banner (Replaces all browser popups) -->
-          <div x-show="errorMessage" x-cloak class="alert alert-danger d-flex align-items-center justify-content-between p-3 rounded-3 shadow-sm mb-4 border-danger-subtle bg-danger-subtle text-danger-emphasis">
-            <div class="d-flex align-items-center gap-2.5">
-              <i class="bi bi-exclamation-triangle-fill fs-5 text-danger flex-shrink-0"></i>
-              <div>
-                <strong class="d-block mb-0.5" style="font-size:0.92rem;">Please review and resolve:</strong>
-                <span x-text="errorMessage" style="font-size:0.88rem;"></span>
+          <!-- In-Page Alert Banner (Replaces browser popups, clean & dismissable) -->
+          <template x-if="errorMessage">
+            <div class="alert alert-danger p-3 rounded-3 shadow-sm mb-4 border-danger-subtle bg-danger-subtle text-danger-emphasis d-flex align-items-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-2.5">
+                <i class="bi bi-exclamation-circle-fill fs-5 text-danger flex-shrink-0"></i>
+                <div class="fw-semibold" style="font-size:0.92rem;" x-text="errorMessage"></div>
               </div>
+              <button type="button" class="btn-close flex-shrink-0" @click="clearError()" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close ms-2" @click="errorMessage = ''" aria-label="Close"></button>
-          </div>
+          </template>
 
           <!-- Form Errors Summary -->
           {% if form.errors %}
@@ -720,7 +750,7 @@
             </div>
           {% endif %}
 
-          <form method="post" enctype="multipart/form-data" id="merchantAppForm" novalidate @submit="submitApplication($event)">
+          <form method="post" enctype="multipart/form-data" id="merchantAppForm" novalidate @submit="submitApplication($event)" data-no-loading="true">
             {% csrf_token %}
             <input type="hidden" name="webcam_selfie_data" id="webcamSelfieData">
 
@@ -1416,9 +1446,10 @@
                 <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep < 5" @click="nextStep()">
                   Next Step &rarr;
                 </button>
-                <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep === 5" id="btnSubmitApplication" :disabled="!confirmedAccuracy">
-                  <span id="submitSpinner" class="spinner-border spinner-border-sm me-1.5" style="display:none;"></span>
-                  <i class="bi bi-shield-check me-1.5"></i> Submit Application
+                <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep === 5" id="btnSubmitApplication" :disabled="!confirmedAccuracy || isSubmitting" data-no-loading="true">
+                  <span id="submitSpinner" class="spinner-border spinner-border-sm me-1.5" x-show="isSubmitting" style="display:none;"></span>
+                  <i class="bi bi-shield-check me-1.5" x-show="!isSubmitting"></i>
+                  <span x-text="isSubmitting ? 'Submitting Application…' : 'Submit Application'">Submit Application</span>
                 </button>
               </div>
             </div>
@@ -1608,17 +1639,6 @@
       window.__stepperApp.clearError();
     }
     startSelfieCamera();
-  }
-
-  // Handle form submit spinner
-  const appForm = document.getElementById('merchantAppForm');
-  if (appForm) {
-    appForm.addEventListener('submit', function() {
-      const spinner = document.getElementById('submitSpinner');
-      const submitBtn = document.getElementById('btnSubmitApplication');
-      if (spinner) spinner.style.display = 'inline-block';
-      if (submitBtn) submitBtn.setAttribute('disabled', 'disabled');
-    });
   }
 
   // Real-time Bank Name Verification AJAX (Clean In-Page Validation)
