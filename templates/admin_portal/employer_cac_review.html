@@ -175,31 +175,130 @@
         </div>
 
         <!-- Official Live Registry Verification Tool -->
-        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white" style="border-top: 3px solid #2563EB !important;">
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white" style="border-top: 3px solid #2563EB !important;" x-data="liveRegistryCrossCheck()">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     Live Corporate Registry Cross-Check
                 </h6>
-                <span class="badge bg-primary-subtle text-primary small">Registry Check</span>
+                <div class="d-flex align-items-center gap-1.5">
+                    {% if smile_is_live %}
+                    <span class="badge bg-success-subtle text-success small border border-success-subtle">Smile ID Live</span>
+                    {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary small border">Smile ID Engine</span>
+                    {% endif %}
+                    <span class="badge bg-primary-subtle text-primary small">{{ country_code }} Registry</span>
+                </div>
             </div>
             <p class="small text-muted mb-3" style="font-size:0.82rem;">
-                Cross-verify this company RC/BN against official databases (CAC / Registry Search) before approving.
+                Cross-verify this company registration number against official government registers (e.g. {{ reg_authority|default:"Corporate Affairs Commission" }}) via Smile ID KYB lookup before approving.
             </p>
 
             <div class="p-3 bg-light rounded-3 border mb-3">
-                <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
-                        <div class="small text-muted" style="font-size:0.75rem;">Target Registry Query</div>
+                        <div class="small text-muted" style="font-size:0.75rem;">Target Registry Query ({{ reg_authority }})</div>
                         <div class="fw-bold font-monospace text-dark fs-6">{{ profile.company_rc_number|default:"—" }}</div>
                     </div>
-                    <div class="d-flex gap-2">
-                        <a href="https://search.cac.gov.ng/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary fw-semibold px-3 d-inline-flex align-items-center gap-1.5">
+                    <div class="d-flex flex-wrap gap-2">
+                        <!-- Direct Automated Smile ID KYB Button -->
+                        <button type="button" 
+                                class="btn btn-sm btn-primary fw-semibold px-3 d-inline-flex align-items-center gap-1.5 shadow-sm"
+                                @click="runSmileCheck()"
+                                :disabled="isLoading">
+                            <span x-show="!isLoading" class="d-inline-flex align-items-center gap-1.5">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                Run Live Smile ID Check
+                            </span>
+                            <span x-show="isLoading" class="d-inline-flex align-items-center gap-1.5" style="display: none;">
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                Querying Registry...
+                            </span>
+                        </button>
+
+                        <!-- External Portal Quick Launch Link -->
+                        {% if portal_info %}
+                        <a href="{{ portal_info.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary fw-semibold px-2.5 d-inline-flex align-items-center gap-1.5" title="{{ portal_info.label }}">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                            Open Official CAC Public Search
+                            {{ portal_info.label|truncatechars:28 }}
                         </a>
+                        {% endif %}
                     </div>
                 </div>
+            </div>
+
+            <!-- ── Live Smile ID Query Results Card (Dynamic) ── -->
+            <div x-show="result !== null" x-transition class="mb-3" style="display: none;">
+                <div class="p-3 rounded-3 border" :class="result && result.is_matched ? 'bg-success-subtle border-success' : 'bg-warning-subtle border-warning'">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge" :class="result && result.is_matched ? 'bg-success text-white' : 'bg-warning text-dark'" x-text="result && result.is_matched ? '✓ Registry Match Confirmed' : '⚠ Discrepancy / Inactive'"></span>
+                            <span class="small font-monospace text-muted" x-text="'Ref: ' + (result ? result.audit_reference : '')"></span>
+                        </div>
+                        <span class="badge bg-white text-dark border small" x-text="result && result.is_live ? 'Smile ID Live API' : 'Smile ID Simulated Sandbox'"></span>
+                    </div>
+
+                    <template x-if="result && result.data">
+                        <div class="small text-dark mt-2">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="text-muted" style="font-size:0.75rem;">Official Registered Name:</div>
+                                    <div class="fw-bold" x-text="result.data.company_name"></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted" style="font-size:0.75rem;">Operating Status:</div>
+                                    <div class="fw-bold" :class="result.data.status === 'ACTIVE' ? 'text-success' : 'text-danger'" x-text="result.data.status"></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted" style="font-size:0.75rem;">Entity Registration Type:</div>
+                                    <div class="fw-semibold" x-text="result.data.company_type || '—'"></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted" style="font-size:0.75rem;">Incorporation Date:</div>
+                                    <div class="fw-semibold font-monospace" x-text="result.data.incorporation_date || '—'"></div>
+                                </div>
+                                <template x-if="result.data.tax_id">
+                                    <div class="col-12">
+                                        <div class="text-muted" style="font-size:0.75rem;">Official Tax Identifier (TIN):</div>
+                                        <div class="fw-semibold font-monospace text-dark" x-text="result.data.tax_id"></div>
+                                    </div>
+                                </template>
+                                <template x-if="result.data.registered_address">
+                                    <div class="col-12">
+                                        <div class="text-muted" style="font-size:0.75rem;">Registered Corporate Address:</div>
+                                        <div class="text-dark" x-text="result.data.registered_address"></div>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Directors / Beneficial Owners List -->
+                            <template x-if="result.data.directors && result.data.directors.length > 0">
+                                <div class="mt-2 pt-2 border-top border-dark-subtle">
+                                    <div class="text-muted mb-1" style="font-size:0.75rem;">Registered Directors / Beneficial Owners (UBO):</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <template x-for="(dir, idx) in result.data.directors" :key="idx">
+                                            <span class="badge bg-white text-dark border px-2 py-1">
+                                                <strong x-text="dir.name"></strong> (<span x-text="dir.role"></span><span x-show="dir.share" x-text="' - ' + dir.share"></span>)
+                                            </span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div class="mt-2.5 pt-2 border-top d-flex align-items-center justify-content-between">
+                        <span class="small text-muted" style="font-size:0.75rem;">Clicking below will copy audit reference to decision form:</span>
+                        <button type="button" class="btn btn-xs btn-outline-dark py-0.5 px-2" @click="applyAuditRef()">
+                            Attach to Decision Form ↓
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Banner -->
+            <div x-show="errorMessage" x-transition class="p-3 mb-3 bg-danger-subtle text-danger border border-danger-subtle rounded-3 small" style="display: none;">
+                <strong>Verification Error:</strong> <span x-text="errorMessage"></span>
             </div>
 
             <!-- Verification Decision Form -->
@@ -207,13 +306,13 @@
                 {% csrf_token %}
                 <div class="mb-3">
                     <label class="form-label small fw-semibold text-dark">Registry Verification Reference / Audit Code (Optional)</label>
-                    <input type="text" name="registry_reference" class="form-control form-control-sm font-monospace" placeholder="e.g. CAC-AUDIT-982341 or Smile ID Transaction Reference">
+                    <input type="text" name="registry_reference" x-model="auditRefInput" class="form-control form-control-sm font-monospace" placeholder="e.g. CAC-AUDIT-982341 or Smile ID Transaction Reference">
                     <div class="form-text small text-muted" style="font-size:0.75rem;">Recorded in compliance audit trail for accountability.</div>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label small fw-semibold text-dark">Compliance Officer Internal Notes</label>
-                    <textarea name="verification_notes" rows="2" class="form-control form-control-sm" placeholder="Evidence matched official CAC incorporation register..."></textarea>
+                    <textarea name="verification_notes" x-model="notesInput" rows="2" class="form-control form-control-sm" placeholder="Evidence matched official registry..."></textarea>
                 </div>
 
                 <div class="d-flex gap-2 pt-2 border-top">
@@ -234,7 +333,7 @@
                 <div class="collapse mt-3" id="declineBox">
                     <div class="p-3 bg-danger-subtle border border-danger-subtle rounded-3">
                         <label class="form-label small fw-semibold text-danger">Compliance Decline Reason <span class="text-danger">*</span></label>
-                        <textarea name="rejection_reason" rows="2" class="form-control form-control-sm border-danger" placeholder="e.g. CAC certificate number does not match registered corporate name. Please provide valid Form CAC 1.1..."></textarea>
+                        <textarea name="rejection_reason" rows="2" class="form-control form-control-sm border-danger" placeholder="e.g. Corporate registration number does not match registered corporate name. Please provide valid Certificate and Status Report..."></textarea>
                         <div class="form-text small text-muted mb-2" style="font-size:0.75rem;">This message will be emailed to {{ target_user.email }} and displayed on their profile.</div>
                         <button type="submit" name="action" value="reject_cac" class="btn btn-danger btn-sm fw-semibold w-100 py-1.5"
                                 onclick="return confirm('Confirm DECLINING this application? Direct approval will be prohibited until the applicant resubmits corrected documents.');">
@@ -356,4 +455,67 @@
     </div>
 
 </div>
+
+<script>
+function liveRegistryCrossCheck() {
+    return {
+        isLoading: false,
+        result: null,
+        errorMessage: '',
+        auditRefInput: '',
+        notesInput: '',
+
+        async runSmileCheck() {
+            this.isLoading = true;
+            this.errorMessage = '';
+            this.result = null;
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'smile_cross_check');
+                formData.append('country', '{{ country_code|default:"NG"|escapejs }}');
+                formData.append('rc_number', '{{ profile.company_rc_number|default:""|escapejs }}');
+                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    this.errorMessage = data.error || (data.result_text || 'Registry cross-check failed.');
+                } else {
+                    this.result = data;
+                    if (data.audit_reference) {
+                        this.auditRefInput = data.audit_reference;
+                    }
+                    if (data.data && data.data.company_name) {
+                        this.notesInput = `Verified via Smile ID: ${data.data.company_name} (${data.data.status || 'ACTIVE'}). Ref: ${data.audit_reference}`;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                this.errorMessage = 'Network connection failed while querying Smile ID registry.';
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        applyAuditRef() {
+            if (this.result && this.result.audit_reference) {
+                this.auditRefInput = this.result.audit_reference;
+            }
+            if (this.result && this.result.data) {
+                const d = this.result.data;
+                this.notesInput = `Cross-check matched ${d.company_name} (${d.status || 'ACTIVE'}). Reg No: ${d.registration_number}. Ref: ${this.result.audit_reference}`;
+            }
+        }
+    };
+}
+</script>
 {% endblock %}

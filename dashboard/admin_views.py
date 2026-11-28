@@ -5070,10 +5070,13 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
     def get(self, request, public_id):
         from employer.models import EmployerProfile
         from users.country_config import get_country_business_config
+        from verification.smile_id import get_registry_portal_info, SmileIDBusinessVerificationClient
         profile = get_object_or_404(EmployerProfile.objects.select_related('user'), user__public_id=public_id)
         country_code = profile.country or 'NG'
         country_cfg = get_country_business_config(country_code) or {}
         reg_authority = country_cfg.get('registration_authority', 'Corporate Affairs Commission (CAC)')
+        portal_info = get_registry_portal_info(country_code)
+        smile_client = SmileIDBusinessVerificationClient()
 
         ctx = {
             'profile': profile,
@@ -5081,14 +5084,33 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
             'country_code': country_code,
             'country_cfg': country_cfg,
             'reg_authority': reg_authority,
+            'portal_info': portal_info,
+            'smile_is_live': smile_client.is_live_configured,
         }
         return render(request, self.template_name, ctx)
 
     def post(self, request, public_id):
         from employer.models import EmployerProfile
         from employer.services import EmployerVerificationService
+        from verification.smile_id import SmileIDBusinessVerificationClient
         profile = get_object_or_404(EmployerProfile.objects.select_related('user'), user__public_id=public_id)
         action = request.POST.get('action', '').strip()
+
+        # ── Handle AJAX Live Smile ID Business Verification Cross-Check ────────
+        if action == 'smile_cross_check':
+            country_code = profile.country or request.POST.get('country', 'NG')
+            rc_number = request.POST.get('rc_number', '').strip() or profile.company_rc_number
+            if not rc_number:
+                return JsonResponse({'success': False, 'error': 'No registration number available for query.'}, status=400)
+
+            client = SmileIDBusinessVerificationClient()
+            result = client.verify_business(
+                country=country_code,
+                id_number=rc_number,
+                business_type="LIMITED_LIABILITY",
+                user_id=f"adm_chk_{request.user.id}"
+            )
+            return JsonResponse(result)
 
         if action == 'verify_cac':
             if profile.verification_status == 'rejected':
@@ -5126,5 +5148,6 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
 
         messages.error(request, "Unknown action.")
         return redirect('admin_portal:employer_cac_review', public_id=public_id)
+
 
 
