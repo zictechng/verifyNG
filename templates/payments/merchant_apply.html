@@ -79,19 +79,75 @@
     color: #16a34a;
   }
 
+  /* ── Responsive WhatsApp Dial Select & Compact Actions for Small Mobile Screens ── */
+  .whatsapp-dial-select {
+    width: 170px;
+    max-width: 170px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .vng-padded-card {
+    padding: 1.5rem 1.75rem !important;
+  }
+
   @media (max-width: 576px) {
     .vng-step-circle {
-      width: 38px;
-      height: 38px;
-      font-size: 0.85rem;
+      width: 36px;
+      height: 36px;
+      font-size: 0.82rem;
     }
     .vng-stepper-track {
-      top: 19px;
-      left: 20px;
-      right: 20px;
+      top: 18px;
+      left: 15px;
+      right: 15px;
     }
     .vng-step-label {
+      font-size: 0.68rem;
+      margin-top: 0.35rem;
+    }
+    .whatsapp-dial-select {
+      width: 105px !important;
+      max-width: 105px !important;
+      font-size: 0.82rem !important;
+      padding-left: 0.45rem !important;
+      padding-right: 1.35rem !important;
+    }
+    .whatsapp-btn-action {
+      font-size: 0.82rem !important;
+      padding-left: 0.65rem !important;
+      padding-right: 0.65rem !important;
+      white-space: nowrap !important;
+    }
+    .vng-padded-card {
+      padding: 1.15rem 1rem !important;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .vng-step-circle {
+      width: 30px;
+      height: 30px;
       font-size: 0.72rem;
+    }
+    .vng-stepper-track {
+      top: 15px;
+      left: 10px;
+      right: 10px;
+    }
+    .vng-step-label {
+      font-size: 0.62rem;
+    }
+    .whatsapp-dial-select {
+      width: 95px !important;
+      max-width: 95px !important;
+      font-size: 0.76rem !important;
+      padding-left: 0.35rem !important;
+      padding-right: 1.15rem !important;
+    }
+    .whatsapp-btn-action {
+      font-size: 0.76rem !important;
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
     }
   }
 
@@ -164,14 +220,80 @@
       isSubmitting: false,
       merchantType: '{% if form.instance.merchant_type %}{{ form.instance.merchant_type }}{% else %}individual{% endif %}',
       useVerifiedBusiness: {% if form.instance.use_verified_business or form.use_verified_business.value %}true{% elif has_cac %}true{% else %}false{% endif %},
+      useVerifiedId: false,
+      idCountry: '{{ form.instance.id_country|default:"NG" }}',
+      selectedIdType: '{{ form.instance.id_type|default:"nin" }}',
       businessCountry: '{{ form.instance.business_country|default:"NG" }}',
       bankCountry: '{{ form.instance.bank_country|default:"NG" }}',
       isWhatsappVerified: {% if form.instance.is_whatsapp_verified %}true{% else %}false{% endif %},
+      whatsappDialCode: '+234',
       whatsappOtpSent: false,
       whatsappOtpLoading: false,
       whatsappVerifyLoading: false,
       whatsappOtpCode: '',
       devWhatsappCode: '',
+      countryDocs: {
+        'NG': [
+          { val: 'nin', label: 'National Identity Number (NIN) - NIMC 🇳🇬', placeholder: 'Enter 11-digit NIN' },
+          { val: 'drivers_license', label: "Driver's License - FRSC 🇳🇬", placeholder: 'e.g. ABC123456789' },
+          { val: 'passport', label: 'International Passport - NIS 🇳🇬', placeholder: 'e.g. A12345678' },
+          { val: 'voters_card', label: "Permanent Voter's Card (PVC) - INEC 🇳🇬", placeholder: 'Enter 19-digit VIN' }
+        ],
+        'GH': [
+          { val: 'ghana_card', label: 'Ghana Card (NIA) 🇬🇭', placeholder: 'e.g. GHA-123456789-0' },
+          { val: 'passport', label: 'Ghana International Passport 🇬🇭', placeholder: 'e.g. G1234567' },
+          { val: 'drivers_license', label: "DVLA Driver's License 🇬🇭", placeholder: 'Driver License No.' }
+        ],
+        'KE': [
+          { val: 'national_id', label: 'National ID (Huduma Card) 🇰🇪', placeholder: 'Enter National ID No.' },
+          { val: 'passport', label: 'Kenya International Passport 🇰🇪', placeholder: 'e.g. AK123456' },
+          { val: 'drivers_license', label: "NTSA Driver's License 🇰🇪", placeholder: 'Driver License No.' }
+        ],
+        'ZA': [
+          { val: 'national_id', label: 'South African Smart ID / Green Book 🇿🇦', placeholder: '13-digit SA ID number' },
+          { val: 'passport', label: 'South Africa Passport 🇿🇦', placeholder: 'Passport Booklet No.' },
+          { val: 'drivers_license', label: "South Africa Driver's License 🇿🇦", placeholder: 'Driver License No.' }
+        ],
+        'RW': [
+          { val: 'national_id', label: 'National ID (Indangamuntu) 🇷🇼', placeholder: '16-digit Rwandan ID' },
+          { val: 'passport', label: 'Rwanda Passport 🇷🇼', placeholder: 'Passport Booklet No.' }
+        ],
+        'default': [
+          { val: 'national_id', label: 'National Identity Card 🌍', placeholder: 'National Citizen ID Number' },
+          { val: 'passport', label: 'International Passport 🌍', placeholder: 'Passport Booklet Number' },
+          { val: 'drivers_license', label: "Driver's License 🌍", placeholder: 'Driver License Number' },
+          { val: 'other', label: 'Other Official Government ID 🌍', placeholder: 'Official Document Number' }
+        ]
+      },
+      getAvailableIdTypes() {
+        return this.countryDocs[this.idCountry] || this.countryDocs['default'];
+      },
+      getIdPlaceholder() {
+        const types = this.getAvailableIdTypes();
+        const found = types.find(t => t.val === this.selectedIdType);
+        return found ? found.placeholder : 'Enter official government ID number';
+      },
+      onIdCountryChange() {
+        const types = this.getAvailableIdTypes();
+        if (types.length > 0 && !types.some(t => t.val === this.selectedIdType)) {
+          this.selectedIdType = types[0].val;
+        }
+      },
+      bizRegistryLabels: {
+        'NG': { name: 'Corporate Affairs Commission (CAC) 🇳🇬', placeholder: 'e.g. RC 1234567 or BN 987654' },
+        'GH': { name: 'Office of the Registrar of Companies (ORC) 🇬🇭', placeholder: 'e.g. CS123452021 or BN12345' },
+        'KE': { name: 'Business Registration Service (BRS) 🇰🇪', placeholder: 'e.g. PVT-XXXX or BN-XXXX' },
+        'ZA': { name: 'Companies & Intellectual Property Commission (CIPC) 🇿🇦', placeholder: 'e.g. 2021/123456/07' },
+        'RW': { name: 'Rwanda Development Board (RDB) 🇷🇼', placeholder: 'Company Code / Reg No.' },
+        'CI': { name: "Tribunal de Commerce / CEPICI (RCCM) 🇨🇮", placeholder: 'CI-ABJ-XXXX-B-XXXX' },
+        'SN': { name: 'Registre du Commerce / APIX (RCCM) 🇸🇳', placeholder: 'SN-DKR-XXXX-B-XXXX' },
+        'CM': { name: 'Registre du Commerce (RCCM) 🇨🇲', placeholder: 'RC / Commercial Reg No.' },
+        'BJ': { name: 'MonEntreprise / APIEx Bénin 🇧🇯', placeholder: 'RB / Commercial Reg No.' },
+        'other': { name: 'National Commercial / Company Registry 🌍', placeholder: 'Official Business Registration Number' }
+      },
+      getBizRegistry() {
+        return this.bizRegistryLabels[this.businessCountry] || this.bizRegistryLabels['other'];
+      },
       stepTitles: {
         1: "Store Identity & Category",
         2: "Operating Channels & Location",
@@ -189,6 +311,9 @@
       overview: {
         merchantType: 'individual',
         useVerifiedBusiness: false,
+        useVerifiedId: false,
+        idType: 'nin',
+        idNumber: '',
         businessRegNumber: '',
         businessCountry: 'NG',
         storeName: '',
@@ -212,8 +337,93 @@
         bankAccountName: '',
         selfiePreviewUrl: ''
       },
+      pageToken: '',
       init() {
         window.__stepperApp = this;
+
+        // 1. Detect if this page view is a Reload vs Fresh Navigation
+        const navEntries = (typeof performance !== 'undefined' && performance.getEntriesByType) ? performance.getEntriesByType('navigation') : [];
+        const isReload = (navEntries.length > 0 && navEntries[0].type === 'reload') || (typeof performance !== 'undefined' && performance.navigation && performance.navigation.type === 1);
+
+        // 2. WhatsApp OTP Session Management:
+        // OTP does NOT change on reload; generates a new code only when leaving and returning.
+        let pageToken = sessionStorage.getItem('merchant_wa_page_token');
+
+        if (isReload && pageToken) {
+          // Same visit reload: preserve the exact same OTP code
+          const cachedOtp = sessionStorage.getItem('merchant_wa_cached_otp') || '';
+          if (cachedOtp) {
+            this.devWhatsappCode = cachedOtp;
+          }
+        } else {
+          // Left the page and came back (or fresh navigation): generate fresh page session
+          pageToken = 'pg_' + Math.random().toString(36).substring(2, 11) + '_' + Date.now();
+          sessionStorage.setItem('merchant_wa_page_token', pageToken);
+          sessionStorage.removeItem('merchant_wa_cached_otp');
+          sessionStorage.removeItem('merchant_wa_cached_phone');
+          this.devWhatsappCode = '';
+        }
+        this.pageToken = pageToken;
+
+        // 3. Form Reset on Reload: "Once users has filled the form and suddenly reload the page, everything should disappear."
+        const isAlreadyActive = document.getElementById('merchantStepperContainer')?.dataset?.isActiveProfile === 'true';
+        if (isReload && !isAlreadyActive) {
+          this.currentStep = 1;
+          this.errorMessage = '';
+          this.errorField = '';
+          this.isWhatsappVerified = false;
+          this.whatsappOtpSent = false;
+          this.whatsappOtpCode = '';
+
+          // Reset all form inputs and textareas
+          const form = document.getElementById('merchantAppForm');
+          if (form) {
+            form.reset();
+            form.querySelectorAll('input:not([type="hidden"]), textarea').forEach(el => {
+              if (el.type === 'radio' || el.type === 'checkbox') {
+                el.checked = false;
+              } else {
+                el.value = '';
+              }
+            });
+          }
+
+          // Reset Alpine data model
+          this.merchantType = 'individual';
+          this.useVerifiedBusiness = false;
+          this.useVerifiedId = false;
+          this.idCountry = 'NG';
+          this.selectedIdType = 'nin';
+          this.businessCountry = 'NG';
+          this.bankCountry = 'NG';
+
+          // Reset UI type selection & dropzones
+          setTimeout(() => {
+            const typeInd = document.getElementById('typeIndividual');
+            if (typeInd) typeInd.checked = true;
+            if (typeof selectType === 'function') selectType('individual');
+
+            ['logoFileName', 'cacDocFileName', 'idDocFileName'].forEach(id => {
+              const el = document.getElementById(id);
+              if (el) { el.style.display = 'none'; el.textContent = ''; }
+            });
+            const webcamSelfieData = document.getElementById('webcamSelfieData');
+            if (webcamSelfieData) webcamSelfieData.value = '';
+          }, 50);
+        }
+        // Check existing WhatsApp number to preselect matching African dial code
+        const initWa = '{{ form.instance.whatsapp_number|default:"" }}';
+        if (initWa && initWa.startsWith('+') && !isReload) {
+          const selectEl = document.getElementById('merchantWhatsappDialCode');
+          if (selectEl) {
+            for (let opt of selectEl.options) {
+              if (opt.value && initWa.startsWith(opt.value)) {
+                this.whatsappDialCode = opt.value;
+                break;
+              }
+            }
+          }
+        }
       },
       resetSubmitSpinner() {
         this.isSubmitting = false;
@@ -254,7 +464,7 @@
         }
         window.scrollTo({ top: 120, behavior: 'smooth' });
       },
-      async sendWhatsappOtp() {
+      async sendWhatsappOtp(forceResend = false) {
         const phoneEl = document.getElementById('merchantWhatsapp');
         const phone = phoneEl ? phoneEl.value.trim() : '';
         if (!phone) {
@@ -265,8 +475,14 @@
         this.whatsappOtpLoading = true;
 
         const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+        const dialCode = this.whatsappDialCode || document.getElementById('merchantWhatsappDialCode')?.value || '+234';
         const formData = new FormData();
         formData.append('phone_number', phone);
+        formData.append('dial_code', dialCode);
+        formData.append('page_token', this.pageToken || sessionStorage.getItem('merchant_wa_page_token') || '');
+        if (forceResend || this.whatsappOtpSent) {
+          formData.append('resend', 'true');
+        }
         formData.append('csrfmiddlewaretoken', csrfToken);
 
         try {
@@ -280,8 +496,12 @@
 
           if (data.success) {
             this.whatsappOtpSent = true;
-            this.devWhatsappCode = data.dev_code || '';
-            const hint = data.dev_code ? ` (Dev Code: ${data.dev_code})` : '';
+            const code = data.dev_code || data.otp_code || '';
+            this.devWhatsappCode = code;
+            if (code) {
+              sessionStorage.setItem('merchant_wa_cached_otp', code);
+              sessionStorage.setItem('merchant_wa_cached_phone', data.clean_phone || phone);
+            }
             this.errorMessage = '';
             setTimeout(() => {
               document.getElementById('merchantWhatsappOtpInput')?.focus();
@@ -308,9 +528,12 @@
         this.whatsappVerifyLoading = true;
 
         const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+        const dialCode = this.whatsappDialCode || document.getElementById('merchantWhatsappDialCode')?.value || '+234';
         const formData = new FormData();
         formData.append('phone_number', phone);
+        formData.append('dial_code', dialCode);
         formData.append('otp_code', otpCode);
+        formData.append('page_token', this.pageToken || sessionStorage.getItem('merchant_wa_page_token') || '');
         formData.append('csrfmiddlewaretoken', csrfToken);
 
         try {
@@ -327,6 +550,8 @@
             this.whatsappOtpSent = false;
             this.whatsappOtpCode = '';
             this.devWhatsappCode = '';
+            sessionStorage.removeItem('merchant_wa_cached_otp');
+            sessionStorage.removeItem('merchant_wa_cached_phone');
             this.clearError();
           } else {
             this.setStepError(data.message || "Incorrect verification code. Please try again.", "merchantWhatsappOtpInput");
@@ -341,23 +566,33 @@
         this.whatsappOtpSent = false;
         this.whatsappOtpCode = '';
         this.devWhatsappCode = '';
+        sessionStorage.removeItem('merchant_wa_cached_otp');
+        sessionStorage.removeItem('merchant_wa_cached_phone');
         document.getElementById('merchantWhatsapp')?.focus();
       },
       onBankCountryChange() {
         this.clearError();
         const resAlert = document.getElementById('bankResolveResult');
         if (resAlert) resAlert.style.display = 'none';
+        const noticeAlert = document.getElementById('bankResolveNotice');
+        if (noticeAlert) noticeAlert.style.display = 'none';
       },
       updateOverview() {
         const typeInd = document.getElementById('typeIndividual');
         this.overview.merchantType = (typeInd && typeInd.checked) ? 'individual' : 'cac_business';
         this.overview.useVerifiedBusiness = this.useVerifiedBusiness;
+        this.overview.useVerifiedId = this.useVerifiedId;
+
+        this.overview.idCountry = this.idCountry;
+        const idTypeEl = document.getElementById('merchantIdType');
+        this.overview.idType = idTypeEl ? idTypeEl.value : 'nin';
+
+        const idNumEl = document.getElementById('merchantIdNumber');
+        this.overview.idNumber = idNumEl ? idNumEl.value.trim() : '';
 
         const regEl = document.getElementById('merchantBusinessRegNumber');
         this.overview.businessRegNumber = regEl ? regEl.value.trim() : '';
-
-        const countryEl = document.getElementById('merchantBusinessCountry');
-        this.overview.businessCountry = countryEl ? countryEl.value : 'NG';
+        this.overview.businessCountry = this.businessCountry;
 
         const nameEl = document.getElementById('merchantStoreName');
         this.overview.storeName = nameEl ? nameEl.value.trim() : '';
@@ -371,7 +606,9 @@
         }
 
         const waEl = document.getElementById('merchantWhatsapp');
-        this.overview.whatsapp = waEl ? waEl.value.trim() : '';
+        const waDial = document.getElementById('merchantWhatsappDialCode')?.value || '+234';
+        const rawWa = waEl ? waEl.value.trim() : '';
+        this.overview.whatsapp = (rawWa && !rawWa.startsWith('+') && waDial) ? `${waDial} ${rawWa}` : rawWa;
         this.overview.isWhatsappVerified = this.isWhatsappVerified;
 
         const descEl = document.querySelector('textarea[name="description"]');
@@ -458,11 +695,33 @@
           }
 
           const isCac = document.getElementById('typeCAC')?.checked;
-          if (isCac && !this.useVerifiedBusiness) {
-            const regNo = document.getElementById('merchantBusinessRegNumber')?.value.trim();
-            if (!regNo) {
-              this.setStepError("Please enter your Business Registration / CAC Number (e.g. RC or BN number).", "merchantBusinessRegNumber");
-              return;
+          if (isCac) {
+            if (!this.useVerifiedBusiness) {
+              const regNo = document.getElementById('merchantBusinessRegNumber')?.value.trim();
+              if (!regNo) {
+                this.setStepError("Please enter your Corporate Affairs Commission (CAC) Registration Number (RC or BN).", "merchantBusinessRegNumber");
+                return;
+              }
+              const cacInput = document.getElementById('id_cac_document');
+              const hasExistingCac = document.getElementById('merchantStepperContainer')?.dataset?.hasExistingCac === 'true';
+              if (!hasExistingCac && (!cacInput || !cacInput.files || cacInput.files.length === 0)) {
+                this.setStepError("Please upload your CAC Certificate or Status Report document.", "cacDropzone");
+                return;
+              }
+            }
+          } else {
+            if (!this.useVerifiedId) {
+              const idNum = document.getElementById('merchantIdNumber')?.value.trim();
+              if (!idNum) {
+                this.setStepError("Please enter your official Government ID Number (e.g. 11-digit NIN or Passport No).", "merchantIdNumber");
+                return;
+              }
+              const idInput = document.getElementById('id_id_document');
+              const hasExistingId = document.getElementById('merchantStepperContainer')?.dataset?.hasExistingId === 'true';
+              if (!hasExistingId && (!idInput || !idInput.files || idInput.files.length === 0)) {
+                this.setStepError("Please upload a clear copy of your official Government ID document/slip.", "idDocDropzone");
+                return;
+              }
             }
           }
         } else if (this.currentStep === 3) {
@@ -607,6 +866,8 @@
      id="merchantStepperContainer"
      data-has-existing-selfie="{% if profile and profile.selfie_image %}true{% else %}false{% endif %}"
      data-is-active-profile="{% if profile and profile.status == 'active' %}true{% else %}false{% endif %}"
+     data-has-existing-cac="{% if profile and profile.cac_document %}true{% else %}false{% endif %}"
+     data-has-existing-id="{% if profile and profile.id_document %}true{% else %}false{% endif %}"
      x-data="merchantStepperApp()">
   <div class="row justify-content-center">
     <div class="col-lg-9 col-xl-8">
@@ -623,7 +884,7 @@
       {% if profile %}
         <!-- Status Banner if already applied -->
         <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-          <div class="card-body p-4 {% if profile.status == 'active' %}bg-success-subtle text-success-emphasis{% elif profile.status == 'pending' %}bg-primary-subtle text-primary-emphasis{% elif profile.status == 'under_dispute' %}bg-warning-subtle text-warning-emphasis{% elif profile.status == 'suspended' %}bg-danger-subtle text-danger-emphasis{% else %}bg-secondary-subtle{% endif %}">
+          <div class="card-body p-4 {% if profile.status == 'active' %}bg-success-subtle text-success-emphasis{% elif profile.status == 'pending' %}bg-primary-subtle text-primary-emphasis{% elif profile.status == 'under_dispute' %}bg-warning-subtle text-warning-emphasis{% elif profile.status == 'suspended' or profile.status == 'rejected' %}bg-danger-subtle text-danger-emphasis{% else %}bg-secondary-subtle{% endif %}">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
               <div class="d-flex align-items-center gap-3">
                 <div class="rounded-circle bg-white shadow-sm p-3 d-inline-flex align-items-center justify-content-center">
@@ -635,13 +896,15 @@
                     <i class="bi bi-shield-exclamation text-warning fs-3"></i>
                   {% elif profile.status == 'suspended' %}
                     <i class="bi bi-slash-circle text-danger fs-3"></i>
+                  {% elif profile.status == 'rejected' %}
+                    <i class="bi bi-x-circle text-danger fs-3"></i>
                   {% else %}
                     <i class="bi bi-info-circle text-secondary fs-3"></i>
                   {% endif %}
                 </div>
                 <div>
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge {% if profile.status == 'active' %}bg-success{% elif profile.status == 'pending' %}bg-primary{% elif profile.status == 'under_dispute' %}bg-warning text-dark{% elif profile.status == 'suspended' %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
+                    <span class="badge {% if profile.status == 'active' %}bg-success{% elif profile.status == 'pending' %}bg-primary{% elif profile.status == 'under_dispute' %}bg-warning text-dark{% elif profile.status == 'suspended' or profile.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
                       {{ profile.get_status_display|upper }}
                     </span>
                     <span class="small font-monospace">@{{ profile.store_slug }}</span>
@@ -656,24 +919,30 @@
                       Your store has an open customer dispute under investigation.
                     {% elif profile.status == 'suspended' %}
                       Your seal has been temporarily suspended. Reason: {{ profile.rejection_reason|default:"Policy violation" }}
+                    {% elif profile.status == 'rejected' %}
+                      Your previous application was declined: {{ profile.rejection_reason|default:"Compliance documentation mismatch. Please review and update your information below to re-apply." }}
                     {% else %}
                       Application status: {{ profile.get_status_display }}
                     {% endif %}
                   </p>
                 </div>
               </div>
-              <div>
+              <div class="d-flex align-items-center gap-2">
                 {% if profile.status == 'active' %}
-                  <a href="{% url 'merchant_public_profile' profile.store_slug %}" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm" target="_blank">
+                  <a href="{% url 'public_merchant_trust' profile.store_slug %}" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm" target="_blank">
                     <i class="bi bi-box-arrow-up-right me-1"></i> View Live Seal
                   </a>
                 {% endif %}
+                <a href="{% url 'users:account_hub' %}" class="btn btn-outline-secondary fw-semibold px-3 py-2 rounded-pill">
+                  <i class="bi bi-arrow-left me-1"></i> Dashboard
+                </a>
               </div>
             </div>
           </div>
         </div>
       {% endif %}
 
+      {% if not profile or profile.status == 'rejected' %}
       <!-- ── Mobile-Friendly Multi-Step Stepper Header ── -->
       <div class="vng-stepper-header px-2 px-md-3">
         <div class="vng-stepper-track">
@@ -767,7 +1036,7 @@
             </div>
           {% endif %}
 
-          <form method="post" enctype="multipart/form-data" id="merchantAppForm" novalidate @submit="submitApplication($event)" data-no-loading="true">
+          <form method="post" enctype="multipart/form-data" id="merchantAppForm" autocomplete="off" novalidate @submit="submitApplication($event)" data-no-loading="true">
             {% csrf_token %}
             <input type="hidden" name="webcam_selfie_data" id="webcamSelfieData">
 
@@ -794,66 +1063,152 @@
                     <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('cac_business')">
                       <input class="form-check-input" type="radio" name="merchant_type" id="typeCAC" value="cac_business" {% if form.instance.merchant_type == 'cac_business' or form.instance.merchant_type == 'business' %}checked{% endif %}>
                       <label class="form-check-label fw-bold text-dark ms-2" for="typeCAC" style="cursor:pointer;font-size:0.98rem;">
-                        Registered Business (CAC)
+                        Registered Business (CAC / Pan-African Registry)
                       </label>
                       <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
-                        For registered Nigerian Enterprises or Limited Companies. Displays your official RC/BN number.
+                        For registered enterprises or incorporated companies across Africa. Apply with your business registration details.
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- CAC Business Section -->
-              <div id="cacBusinessSection" class="p-3.5 rounded-3 mb-4 border" style="background:#f0f9ff;border-color:#bae6fd!important;display:none;">
+              <!-- Individual Government ID Section -->
+              <div id="individualIdSection" class="vng-padded-card rounded-4 mb-4 border" style="background:#f8fafc;border-color:#e2e8f0!important;">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                  <div class="rounded-circle p-2 bg-success text-white d-inline-flex flex-shrink-0">
+                    <i class="bi bi-person-badge-fill fs-5"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.98rem;">Government Official Identity Verification</h6>
+                    <p class="text-muted mb-0 small">
+                      To safeguard buyers against fraud and activate your trust seal, individual vendors must submit a recognized government identity document.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Provide Government ID Details & Upload -->
+                <div class="p-3 bg-white border rounded-3">
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <label class="form-label-lg" for="merchantIdCountry">Issuing Country <span class="text-danger">*</span></label>
+                      <select name="id_country" id="merchantIdCountry" class="form-select" x-model="idCountry" @change="onIdCountryChange()">
+                        <option value="NG">Nigeria 🇳🇬</option>
+                        <option value="GH">Ghana 🇬🇭</option>
+                        <option value="KE">Kenya 🇰🇪</option>
+                        <option value="ZA">South Africa 🇿🇦</option>
+                        <option value="RW">Rwanda 🇷🇼</option>
+                        <option value="CI">Côte d'Ivoire 🇨🇮</option>
+                        <option value="SN">Senegal 🇸🇳</option>
+                        <option value="CM">Cameroon 🇨🇲</option>
+                        <option value="BJ">Benin 🇧🇯</option>
+                        <option value="other">Other African Country 🌍</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label-lg" for="merchantIdType">Document Type <span class="text-danger">*</span></label>
+                      <select name="id_type" id="merchantIdType" class="form-select" x-model="selectedIdType">
+                        <template x-for="doc in getAvailableIdTypes()" :key="doc.val">
+                          <option :value="doc.val" x-text="doc.label" :selected="selectedIdType === doc.val"></option>
+                        </template>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label-lg" for="merchantIdNumber">ID Number <span class="text-danger">*</span></label>
+                      <input type="text" name="id_number" id="merchantIdNumber" class="form-control font-monospace" :placeholder="getIdPlaceholder()" value="{{ form.id_number.value|default:'' }}">
+                      {% if form.id_number.errors %}<div class="text-danger small mt-1">{{ form.id_number.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label-lg mb-2">Upload Official Government ID Document / Slip <span class="text-danger">*</span></label>
+                      <div class="vng-dropzone" id="idDocDropzone" onclick="document.getElementById('id_id_document').click();" role="button" tabindex="0">
+                        <i class="bi bi-file-earmark-person fs-2 text-primary d-block mb-1"></i>
+                        <div class="fw-bold text-dark">Click to upload Government ID or drag &amp; drop here</div>
+                        <div class="text-muted small mt-1">National ID, Passport, Driver's License, or Citizen Card (PNG, JPG, or PDF max 10MB)</div>
+                        <div id="idDocFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1 px-3 small" style="display:none;"></div>
+                      </div>
+                      <input type="file" name="id_document" id="id_id_document" accept="image/*,application/pdf" style="display:none;" onchange="handleFileSelected(this, 'idDocFileName')">
+                      {% if form.instance.id_document %}
+                        <div class="mt-2 text-muted small">
+                          Current document: <a href="{{ form.instance.id_document.url }}" target="_blank" class="fw-semibold text-dark">{{ form.instance.id_document.name }}</a>
+                        </div>
+                      {% endif %}
+                      {% if form.id_document.errors %}<div class="text-danger small mt-1">{{ form.id_document.errors }}</div>{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Registered Business Section -->
+              <div id="cacBusinessSection" class="vng-padded-card rounded-4 mb-4 border" style="background:#f0f9ff;border-color:#bae6fd!important;display:none;">
                 <div class="d-flex align-items-start gap-3 mb-3">
                   <div class="rounded-circle p-2 bg-primary text-white d-inline-flex flex-shrink-0">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                   </div>
                   <div class="flex-grow-1">
-                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.95rem;">Corporate CAC Business Registration Mode</h6>
+                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.95rem;">Corporate Registered Business Mode (Pan-African)</h6>
                     <p class="text-muted mb-0 small">
-                      Your seal will feature a <strong>CAC Verified Corporate Badge</strong> and authenticated registration credentials.
+                      Your seal will feature a <strong>Verified Corporate Entity Badge</strong> and authenticated registration credentials.
                     </p>
                   </div>
                 </div>
 
-                {% if employer_prof and employer_prof.company_rc_number %}
-                  <!-- Option 1: Use Verified Business Details -->
-                  <div class="p-3 bg-white border rounded-3 mb-3 shadow-xs">
+                {% if employer_prof and has_verified_business %}
+                  <!-- Option 1: Use Verified Business Details on VerifyNG (Only for admin-verified businesses) -->
+                  <div class="p-3 bg-white border border-success-subtle rounded-3 mb-3 shadow-xs">
                     <div class="form-check d-flex align-items-center gap-2.5 ps-0">
-                      <input class="form-check-input m-0 flex-shrink-0" type="checkbox" name="use_verified_business" id="id_use_verified_business" x-model="useVerifiedBusiness" value="true" style="cursor:pointer;width:1.2rem;height:1.2rem;">
-                      <label class="form-check-label fw-bold text-dark mb-0" for="id_use_verified_business" style="cursor:pointer;font-size:0.92rem;">
-                        <i class="bi bi-patch-check-fill text-success me-1"></i> Use my verified business details
+                      <input class="form-check-input m-0 flex-shrink-0" type="checkbox" name="use_verified_business" id="id_use_verified_business" x-model="useVerifiedBusiness" value="true" style="cursor:pointer;width:1.25rem;height:1.25rem;">
+                      <label class="form-check-label fw-bold text-dark mb-0" for="id_use_verified_business" style="cursor:pointer;font-size:0.95rem;">
+                        <i class="bi bi-patch-check-fill text-success me-1"></i> Use my verified business details on VerifyNG
                       </label>
                     </div>
                     <div class="mt-2 text-muted small ps-4">
-                      <strong>Legal Entity:</strong> {{ employer_prof.company_name }} &bull;
-                      <strong>Reg No:</strong> <span class="font-monospace fw-bold text-dark">{{ employer_prof.company_rc_number }}</span> &bull;
-                      <strong>Country:</strong> {{ employer_prof.get_country_display|default:"Nigeria" }}
+                      <strong>Verified Business:</strong> <span class="fw-bold text-dark">{{ employer_prof.company_name }}</span>
+                      {% if employer_prof.company_rc_number %} &bull; <strong>Reg No:</strong> <span class="font-monospace fw-bold text-dark">{{ employer_prof.company_rc_number }}</span>{% endif %}
+                      &bull; <strong>Country:</strong> {{ employer_prof.get_country_display|default:employer_prof.country|default:"Nigeria" }}
+                      &bull; <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold">Verified</span>
                     </div>
                   </div>
                 {% endif %}
 
-                <!-- Option 2: Enter Country, Reg Number & Upload CAC -->
+                <!-- Option 2: Enter Country, Reg Number & Upload Document -->
                 <div x-show="!useVerifiedBusiness" class="p-3 bg-white border rounded-3" x-cloak>
                   <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                       <label class="form-label-lg" for="merchantBusinessCountry">Country of Incorporation <span class="text-danger">*</span></label>
-                      {{ form.business_country }}
+                      <select name="business_country" id="merchantBusinessCountry" class="form-select" x-model="businessCountry">
+                        <option value="NG">Nigeria 🇳🇬 (CAC)</option>
+                        <option value="GH">Ghana 🇬🇭 (ORC)</option>
+                        <option value="KE">Kenya 🇰🇪 (BRS)</option>
+                        <option value="ZA">South Africa 🇿🇦 (CIPC)</option>
+                        <option value="RW">Rwanda 🇷🇼 (RDB)</option>
+                        <option value="CI">Côte d'Ivoire 🇨🇮 (RCCM)</option>
+                        <option value="SN">Senegal 🇸🇳 (RCCM)</option>
+                        <option value="CM">Cameroon 🇨🇲 (RCCM)</option>
+                        <option value="BJ">Benin 🇧🇯 (APIEx)</option>
+                        <option value="other">Other African Country 🌍</option>
+                      </select>
+                      <div class="small text-muted mt-1" x-text="getBizRegistry().name"></div>
                     </div>
-                    <div class="col-md-6">
-                      <label class="form-label-lg" for="merchantBusinessRegNumber">Registration Number (RC / BN) <span class="text-danger">*</span></label>
-                      {{ form.business_reg_number }}
+                    <div class="col-md-7">
+                      <label class="form-label-lg" for="merchantBusinessRegNumber">Registration Number <span class="text-danger">*</span></label>
+                      <input type="text" name="business_reg_number" id="merchantBusinessRegNumber" class="form-control font-monospace" :placeholder="getBizRegistry().placeholder" value="{{ form.business_reg_number.value|default:'' }}">
+                      {% if form.business_reg_number.errors %}<div class="text-danger small mt-1">{{ form.business_reg_number.errors }}</div>{% endif %}
                     </div>
                     <div class="col-12">
-                      <label class="form-label-lg mb-1">Upload CAC Certificate / Registration Document <span class="text-muted small fw-normal">(Optional if already on file)</span></label>
-                      {{ form.cac_document }}
+                      <label class="form-label-lg mb-2">Upload Certificate of Incorporation / Business Document <span class="text-danger">*</span></label>
+                      <div class="vng-dropzone" id="cacDropzone" onclick="document.getElementById('id_cac_document').click();" role="button" tabindex="0">
+                        <i class="bi bi-file-earmark-check fs-2 text-primary d-block mb-1"></i>
+                        <div class="fw-bold text-dark">Click to upload Business Document or drag &amp; drop here</div>
+                        <div class="text-muted small mt-1">Certificate of Incorporation, Business Name status report, or national registry document (PDF, PNG, or JPG max 10MB)</div>
+                        <div id="cacDocFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1 px-3 small" style="display:none;"></div>
+                      </div>
+                      <input type="file" name="cac_document" id="id_cac_document" accept="image/*,application/pdf" style="display:none;" onchange="handleFileSelected(this, 'cacDocFileName')">
                       {% if form.instance.cac_document %}
-                        <div class="small text-muted mt-1">
+                        <div class="mt-2 text-muted small">
                           Current document: <a href="{{ form.instance.cac_document.url }}" target="_blank" class="fw-semibold text-dark">{{ form.instance.cac_document.name }}</a>
                         </div>
                       {% endif %}
+                      {% if form.cac_document.errors %}<div class="text-danger small mt-1">{{ form.cac_document.errors }}</div>{% endif %}
                     </div>
                   </div>
                 </div>
@@ -870,7 +1225,8 @@
                 <div class="col-md-5">
                   <label class="form-label-lg" for="merchantStoreSlug">Store Handle / Bio Link <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <span class="input-group-text bg-light text-muted small">verifyng.com/trust-seal/v/</span>
+                    <span class="input-group-text bg-light text-muted small d-none d-sm-inline">verifyng.com/trust-seal/v/</span>
+                    <span class="input-group-text bg-light text-muted small d-inline d-sm-none">verifyng.com/v/</span>
                     {{ form.store_slug }}
                   </div>
                   <div id="slugFeedbackArea" class="mt-1.5" style="display:none;"></div>
@@ -879,19 +1235,77 @@
               </div>
 
               <div class="row g-3 mb-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
                   <label class="form-label-lg" for="merchantCategory">Business Category <span class="text-danger">*</span></label>
                   {{ form.category }}
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-8">
                   <label class="form-label-lg" for="merchantWhatsapp">Official WhatsApp Line <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <span class="input-group-text bg-light text-success"><i class="bi bi-whatsapp"></i></span>
+                    <select class="form-select flex-shrink-0 whatsapp-dial-select" x-model="whatsappDialCode" id="merchantWhatsappDialCode" name="whatsapp_dial_code">
+                      <option value="+234">🇳🇬 +234 · Nigeria</option>
+                      <option value="+213">🇩🇿 +213 · Algeria</option>
+                      <option value="+244">🇦🇴 +244 · Angola</option>
+                      <option value="+229">🇧🇯 +229 · Benin</option>
+                      <option value="+267">🇧🇼 +267 · Botswana</option>
+                      <option value="+226">🇧🇫 +226 · Burkina Faso</option>
+                      <option value="+257">🇧🇮 +257 · Burundi</option>
+                      <option value="+238">🇨🇻 +238 · Cabo Verde</option>
+                      <option value="+237">🇨🇲 +237 · Cameroon</option>
+                      <option value="+236">🇨🇫 +236 · Central African Rep.</option>
+                      <option value="+235">🇹🇩 +235 · Chad</option>
+                      <option value="+269">🇰🇲 +269 · Comoros</option>
+                      <option value="+242">🇨🇬 +242 · Congo</option>
+                      <option value="+243">🇨🇩 +243 · DR Congo</option>
+                      <option value="+225">🇨🇮 +225 · Côte d'Ivoire</option>
+                      <option value="+253">🇩🇯 +253 · Djibouti</option>
+                      <option value="+20">🇪🇬 +20 · Egypt</option>
+                      <option value="+240">🇬🇶 +240 · Equatorial Guinea</option>
+                      <option value="+291">🇪🇷 +291 · Eritrea</option>
+                      <option value="+268">🇸🇿 +268 · Eswatini</option>
+                      <option value="+251">🇪🇹 +251 · Ethiopia</option>
+                      <option value="+241">🇬🇦 +241 · Gabon</option>
+                      <option value="+220">🇬🇲 +220 · Gambia</option>
+                      <option value="+233">🇬🇭 +233 · Ghana</option>
+                      <option value="+224">🇬🇳 +224 · Guinea</option>
+                      <option value="+245">🇬🇼 +245 · Guinea-Bissau</option>
+                      <option value="+254">🇰🇪 +254 · Kenya</option>
+                      <option value="+266">🇱🇸 +266 · Lesotho</option>
+                      <option value="+231">🇱🇷 +231 · Liberia</option>
+                      <option value="+218">🇱🇾 +218 · Libya</option>
+                      <option value="+261">🇲🇬 +261 · Madagascar</option>
+                      <option value="+265">🇲🇼 +265 · Malawi</option>
+                      <option value="+223">🇲🇱 +223 · Mali</option>
+                      <option value="+222">🇲🇷 +222 · Mauritania</option>
+                      <option value="+230">🇲🇺 +230 · Mauritius</option>
+                      <option value="+212">🇲🇦 +212 · Morocco</option>
+                      <option value="+258">🇲🇿 +258 · Mozambique</option>
+                      <option value="+264">🇳🇦 +264 · Namibia</option>
+                      <option value="+227">🇳🇪 +227 · Niger</option>
+                      <option value="+250">🇷🇼 +250 · Rwanda</option>
+                      <option value="+239">🇸🇹 +239 · São Tomé &amp; Príncipe</option>
+                      <option value="+221">🇸🇳 +221 · Senegal</option>
+                      <option value="+248">🇸🇨 +248 · Seychelles</option>
+                      <option value="+232">🇸🇱 +232 · Sierra Leone</option>
+                      <option value="+252">🇸🇴 +252 · Somalia</option>
+                      <option value="+27">🇿🇦 +27 · South Africa</option>
+                      <option value="+211">🇸🇸 +211 · South Sudan</option>
+                      <option value="+249">🇸🇩 +249 · Sudan</option>
+                      <option value="+255">🇹🇿 +255 · Tanzania</option>
+                      <option value="+228">🇹🇬 +228 · Togo</option>
+                      <option value="+216">🇹🇳 +216 · Tunisia</option>
+                      <option value="+256">🇺🇬 +256 · Uganda</option>
+                      <option value="+260">🇿🇲 +260 · Zambia</option>
+                      <option value="+263">🇿🇼 +263 · Zimbabwe</option>
+                    </select>
                     {{ form.whatsapp_number }}
-                    <button type="button" class="btn btn-outline-success fw-semibold px-3" @click="sendWhatsappOtp()" :disabled="whatsappOtpLoading || isWhatsappVerified">
+                    <button type="button" class="btn btn-outline-success fw-semibold px-2 px-sm-3 whatsapp-btn-action" @click="sendWhatsappOtp()" :disabled="whatsappOtpLoading || isWhatsappVerified">
                       <span class="spinner-border spinner-border-sm me-1" x-show="whatsappOtpLoading"></span>
                       <span x-text="isWhatsappVerified ? 'Verified' : (whatsappOtpSent ? 'Resend' : 'Send OTP')"></span>
                     </button>
+                  </div>
+                  <div class="text-muted small mt-1" style="font-size:0.8rem;">
+                    <i class="bi bi-info-circle me-1 text-primary"></i>Select country code, then enter mobile number.
                   </div>
                   <input type="hidden" name="is_whatsapp_verified" :value="isWhatsappVerified ? 'true' : 'false'">
 
@@ -901,7 +1315,7 @@
                       <label class="form-label fw-bold text-dark small mb-0">Enter 6-Digit WhatsApp Code</label>
                       <span class="badge bg-warning-subtle text-warning border border-warning-subtle small">Expires in 10m</span>
                     </div>
-                    <div class="input-group input-group-sm mb-1.5" style="max-width:280px;">
+                    <div class="input-group input-group-sm mb-1.5" style="max-width:100%; width:280px;">
                       <input type="text" id="merchantWhatsappOtpInput" class="form-control font-monospace text-center fw-bold fs-6" placeholder="000000" maxlength="6" x-model="whatsappOtpCode" @keyup.enter="verifyWhatsappOtp()">
                       <button type="button" class="btn btn-success fw-bold px-3" @click="verifyWhatsappOtp()" :disabled="whatsappVerifyLoading">
                         <span class="spinner-border spinner-border-sm me-1" x-show="whatsappVerifyLoading"></span>
@@ -956,20 +1370,20 @@
             <div x-show="currentStep === 2" x-transition x-cloak>
               <!-- Business Location & Address Toggle Section (Generous Padding & Breathing Room) -->
               <div class="border rounded-4 mb-4 shadow-sm overflow-hidden bg-white" style="border-color:#e2e8f0!important;">
-                <div class="vng-toggle-card-header">
-                  <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 mb-0">
+                <div class="vng-padded-card bg-light" style="background-color: #f8fafc !important;">
+                  <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 mb-2">
                     <input class="form-check-input m-0 flex-shrink-0" type="checkbox" role="switch" name="display_location" id="id_display_location" {% if form.display_location.value or form.instance.display_location %}checked{% endif %} onchange="toggleLocationFields(this.checked)" style="cursor:pointer;width:2.8rem;height:1.45rem;">
-                    <label class="form-check-label fw-bold text-dark mb-0" for="id_display_location" style="font-size:1rem;cursor:pointer;">
+                    <label class="form-check-label fw-bold text-dark mb-0" for="id_display_location" style="font-size:1.02rem;cursor:pointer;">
                       <i class="bi bi-geo-alt-fill text-danger me-1"></i> Display Business Operating Location on Public Seal
                     </label>
                   </div>
-                  <p class="vng-toggle-card-desc mb-0">
+                  <p class="text-muted mb-0" style="font-size:0.9rem; line-height:1.6; margin-left: 0; padding-left: 0.25rem;">
                     Displays your operating state, city, and physical address on your public trust badge to reassure customers of your dispatch point.
                   </p>
                 </div>
 
                 <!-- Location Input Fields -->
-                <div id="locationFieldsContainer" style="display:none; padding: 1.5rem 1.75rem !important;" class="bg-white border-top">
+                <div id="locationFieldsContainer" style="display:none;" class="vng-padded-card bg-white border-top">
                   <div class="row g-3 mb-2">
                     <div class="col-md-6">
                       <label class="form-label-lg" for="merchantOperatingState">Operating State <span class="text-muted small fw-normal">(Nigeria)</span></label>
@@ -1128,18 +1542,24 @@
                       <div>NIBSS Account Name: <strong id="resolvedAccountName"></strong></div>
                     </div>
                   </div>
+                  <div class="col-12" id="bankResolveNotice" style="display:none;">
+                    <div class="alert alert-info d-flex align-items-center gap-2 mb-0 py-2 small">
+                      <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+                      <div><span id="bankResolveNoticeMsg" class="fw-semibold">Bank details recorded.</span> You can proceed with your application; compliance will verify your payout account.</div>
+                    </div>
+                  </div>
                 </div>
               {% endif %}
 
               <!-- NDPA Consent Notice -->
-              <div class="p-3 rounded-3 border bg-light mb-2">
-                <div class="form-check form-switch mb-2">
-                  <input class="form-check-input" type="checkbox" role="switch" name="display_bank_on_seal" id="id_display_bank_on_seal" {% if form.display_bank_on_seal.value != False %}checked{% endif %}>
-                  <label class="form-check-label fw-bold text-dark small" for="id_display_bank_on_seal">
+              <div class="vng-padded-card rounded-4 border bg-light mb-3" style="border-color:#e2e8f0!important;">
+                <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 mb-2">
+                  <input class="form-check-input m-0 flex-shrink-0" type="checkbox" role="switch" name="display_bank_on_seal" id="id_display_bank_on_seal" {% if form.display_bank_on_seal.value != False %}checked{% endif %} style="cursor:pointer;width:2.6rem;height:1.35rem;">
+                  <label class="form-check-label fw-bold text-dark mb-0" for="id_display_bank_on_seal" style="cursor:pointer;font-size:0.95rem;">
                     Display verified settlement account name &amp; masked payout details on public seal
                   </label>
                 </div>
-                <div class="text-muted small" style="font-size:0.8rem;line-height:1.5;">
+                <div class="text-muted small" style="font-size:0.85rem;line-height:1.6; padding-left:0.25rem;">
                   <i class="bi bi-shield-check text-primary me-1"></i>
                   <strong>NDPA 2023 Consent Notice:</strong> By submitting, you authorize VerifyNG to display your verified settlement account name, bank/provider name, and masked account number on your public trust badge to authenticate commercial transactions for buyers.
                 </div>
@@ -1305,8 +1725,14 @@
                           <i class="bi" :class="overview.merchantType === 'cac_business' ? 'bi-building-check' : 'bi-person-badge'"></i>
                           <span x-text="overview.merchantType === 'cac_business' ? 'CAC Registered Business' : 'Individual Hustler'"></span>
                         </span>
-                        <div class="small text-muted mt-1" x-show="overview.merchantType === 'cac_business' && overview.businessRegNumber">
-                          Reg No: <span class="font-monospace fw-bold text-dark" x-text="overview.businessRegNumber"></span>
+                        <div class="small text-muted mt-1" x-show="overview.merchantType === 'cac_business' && !overview.useVerifiedBusiness && overview.businessRegNumber">
+                          CAC Reg No: <span class="font-monospace fw-bold text-dark" x-text="overview.businessRegNumber"></span>
+                        </div>
+                        <div class="small text-success fw-semibold mt-1" x-show="overview.merchantType === 'cac_business' && overview.useVerifiedBusiness">
+                          <i class="bi bi-patch-check-fill me-1"></i> Verified Business Profile Attached
+                        </div>
+                        <div class="small text-muted mt-1" x-show="overview.merchantType === 'individual' && overview.idNumber">
+                          <span class="text-uppercase" x-text="overview.idType"></span>: <span class="font-monospace fw-bold text-dark" x-text="overview.idNumber ? overview.idNumber.replace(/^(\d{3})\d+(\d{3})$/, '$1****$2') : '••••'"></span>
                         </div>
                       </div>
                     </div>
@@ -1437,10 +1863,10 @@
                 </div>
 
                 <!-- Declarations & Accuracy Confirmation -->
-                <div class="p-3.5 rounded-4 border bg-light mb-2">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="confirmAccuracyCheck" x-model="confirmedAccuracy" style="cursor:pointer;width:1.25rem;height:1.25rem;">
-                    <label class="form-check-label small fw-semibold text-dark ms-2" for="confirmAccuracyCheck" style="cursor:pointer;line-height:1.5;">
+                <div class="vng-padded-card rounded-4 border bg-light mb-3" style="border-color:#e2e8f0!important;">
+                  <div class="form-check d-flex align-items-start gap-3 ps-0 mb-0">
+                    <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="confirmAccuracyCheck" x-model="confirmedAccuracy" style="cursor:pointer;width:1.35rem;height:1.35rem;margin-top:0.15rem!important;">
+                    <label class="form-check-label fw-semibold text-dark mb-0" for="confirmAccuracyCheck" style="cursor:pointer;line-height:1.6;font-size:0.92rem;">
                       I confirm that all submitted business details, anti-clone social handles, payout account number, and live selfie are genuine and represent my legitimate enterprise under the Nigeria Data Protection Act (NDPA) 2023.
                     </label>
                   </div>
@@ -1474,6 +1900,7 @@
           </form>
         </div>
       </div>
+      {% endif %}
 
     </div>
   </div>
@@ -1489,9 +1916,14 @@
     const typeInd = document.getElementById('typeIndividual');
     const typeCac = document.getElementById('typeCAC');
     const cacSection = document.getElementById('cacBusinessSection');
+    const idSection = document.getElementById('individualIdSection');
     if (typeInd) typeInd.checked = isInd;
     if (typeCac) typeCac.checked = !isInd;
     if (cacSection) cacSection.style.display = isInd ? 'none' : 'block';
+    if (idSection) idSection.style.display = isInd ? 'block' : 'none';
+    if (window.__stepperApp) {
+      window.__stepperApp.merchantType = isInd ? 'individual' : 'cac_business';
+    }
   }
 
   function toggleLocationFields(show) {
@@ -1500,11 +1932,37 @@
   }
 
   document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('merchantAppForm');
+    if (!form) return;
+
+    const navEntries = (typeof performance !== 'undefined' && performance.getEntriesByType) ? performance.getEntriesByType('navigation') : [];
+    const isReload = (navEntries.length > 0 && navEntries[0].type === 'reload') || (typeof performance !== 'undefined' && performance.navigation && performance.navigation.type === 1);
+    const isAlreadyActive = document.getElementById('merchantStepperContainer')?.dataset?.isActiveProfile === 'true';
+
+    if (isReload && !isAlreadyActive) {
+      form.reset();
+      selectType('individual');
+    } else {
+      const typeCac = document.getElementById('typeCAC');
+      if (typeCac && typeCac.checked) {
+        selectType('cac_business');
+      } else {
+        selectType('individual');
+      }
+    }
+
     const locCheckbox = document.getElementById('id_display_location');
     if (locCheckbox) toggleLocationFields(locCheckbox.checked);
+  });
 
-    const typeCac = document.getElementById('typeCAC');
-    if (typeCac && typeCac.checked) selectType('cac_business');
+  window.addEventListener('pageshow', function(e) {
+    if (e.persisted) {
+      const isAlreadyActive = document.getElementById('merchantStepperContainer')?.dataset?.isActiveProfile === 'true';
+      if (!isAlreadyActive) {
+        const form = document.getElementById('merchantAppForm');
+        if (form) form.reset();
+      }
+    }
   });
 
   function handleFileSelected(input, displayId) {
@@ -1545,6 +2003,8 @@
   }
 
   setupDropzone('logoDropzone', 'id_logo_image', 'logoFileName');
+  setupDropzone('cacDropzone', 'id_cac_document', 'cacDocFileName');
+  setupDropzone('idDocDropzone', 'id_id_document', 'idDocFileName');
 
   // 100% Mobile & Desktop Camera System (Exact Parity with Verify Account)
   async function startSelfieCamera() {
@@ -1680,19 +2140,36 @@
       if (data.success && data.account_name) {
         document.getElementById('resolvedAccountName').textContent = data.account_name;
         document.getElementById('bankResolveResult').style.display = 'block';
+        const noticeEl = document.getElementById('bankResolveNotice');
+        if (noticeEl) noticeEl.style.display = 'none';
         if (window.__stepperApp) {
           window.__stepperApp.overview.bankAccountName = data.account_name;
           window.__stepperApp.clearError();
         }
       } else {
+        const noticeEl = document.getElementById('bankResolveNotice');
+        if (noticeEl) {
+          noticeEl.style.display = 'block';
+          const msgEl = document.getElementById('bankResolveNoticeMsg');
+          if (msgEl) msgEl.textContent = (data.message || "Auto-resolution currently unavailable.") + " ";
+        }
+        document.getElementById('bankResolveResult').style.display = 'none';
         if (window.__stepperApp) {
-          window.__stepperApp.setStepError(data.message || "Could not resolve bank account details. Please double-check the account number and bank.", "merchantBankAccount");
+          window.__stepperApp.overview.bankAccountName = `${bankName} (${acct})`;
+          window.__stepperApp.clearError();
         }
       }
     } catch (e) {
       if (spinner) spinner.style.display = 'none';
+      const noticeEl = document.getElementById('bankResolveNotice');
+      if (noticeEl) {
+        noticeEl.style.display = 'block';
+        const msgEl = document.getElementById('bankResolveNoticeMsg');
+        if (msgEl) msgEl.textContent = "Live bank query unavailable. ";
+      }
       if (window.__stepperApp) {
-        window.__stepperApp.setStepError("Bank verification request error. Please check your connection and try again.", "merchantBankAccount");
+        window.__stepperApp.overview.bankAccountName = `${bankName} (${acct})`;
+        window.__stepperApp.clearError();
       }
     }
   }

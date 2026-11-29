@@ -867,7 +867,7 @@ class MerchantProfile(models.Model):
     """
     MERCHANT_TYPES = (
         ('individual', 'Individual Merchant / Solopreneur'),
-        ('business', 'Corporate Business (CAC Registered)'),
+        ('business', 'Corporate Business (CAC / Registered Company)'),
     )
     STATUS_CHOICES = (
         ('pending', 'Pending Review'),
@@ -895,6 +895,59 @@ class MerchantProfile(models.Model):
     is_whatsapp_verified = models.BooleanField(default=False, help_text="Whether WhatsApp line was verified via OTP")
     website_or_linktree = models.URLField(blank=True, help_text="Store website, Instagram Linktree, or catalog URL")
     social_links = models.JSONField(default=dict, blank=True, help_text="Dictionary of handles (instagram, tiktok, facebook, twitter)")
+
+    # Individual Government Identity (For Hustlers / Solopreneurs / Social Sellers)
+    id_country = models.CharField(
+        max_length=10,
+        blank=True,
+        default='NG',
+        help_text="Country of document issuance (e.g. NG, GH, KE, ZA)"
+    )
+    id_type = models.CharField(
+        max_length=50,
+        blank=True,
+        default='nin',
+        choices=(
+            ('nin', 'National Identity Number (NIN) - Nigeria'),
+            ('drivers_license', "Driver's License (FRSC)"),
+            ('passport', 'International Passport'),
+            ('voters_card', "Permanent Voter's Card (PVC)"),
+            ('national_id', 'National Identity Card (Pan-African)'),
+        ),
+        help_text="Official government identity document type"
+    )
+    id_number = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        help_text="Official identity number (e.g. 11-digit NIN, Passport No)"
+    )
+    id_document = models.FileField(
+        upload_to='merchant_ids/%Y/%m/',
+        blank=True,
+        null=True,
+        help_text="Government ID card, slip, or booklet photo/PDF"
+    )
+    use_verified_id = models.BooleanField(
+        default=False,
+        help_text="Whether application uses user's existing verified personal identity from UserProfile"
+    )
+    identity_verification_status = models.CharField(
+        max_length=20,
+        default='pending',
+        choices=(
+            ('pending', 'Pending Verification'),
+            ('verified', 'Verified via Live Registry / Smile ID'),
+            ('rejected', 'Declined'),
+            ('manual_review', 'Manual Compliance Review'),
+        )
+    )
+    identity_reference = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        help_text="Smile ID or registry verification job reference"
+    )
 
     # Corporate & Business Registration (CAC / African Registry)
     use_verified_business = models.BooleanField(
@@ -999,6 +1052,43 @@ class MerchantProfile(models.Model):
         return self.status in ('disputed', 'under_dispute')
 
     @property
+    def badge_type_display(self):
+        """
+        Returns dynamic, status-aware merchant type title for the public seal.
+        E.g.:
+        - Active: 'Corporate Entity (CAC Verified)' or 'Verified Solopreneur'
+        - Pending: 'Corporate Entity (CAC) (Pending Verification)' or 'Solopreneur (Pending Verification)'
+        - Suspended: 'Corporate Entity (CAC) (Suspended)' or 'Solopreneur (Suspended)'
+        - Rejected: 'Corporate Entity (CAC) (Declined / Unverified)' or 'Solopreneur (Declined / Unverified)'
+        - Disputed: 'Corporate Entity (CAC) (Under Dispute)' or 'Solopreneur (Under Dispute)'
+        """
+        is_cac = self.merchant_type in ('business', 'cac_business')
+        base = "Corporate Entity (CAC)" if is_cac else "Solopreneur"
+
+        if self.status == 'active':
+            return "Corporate Entity (CAC Verified)" if is_cac else "Verified Solopreneur"
+        elif self.status == 'pending':
+            return f"{base} (Pending Verification)"
+        elif self.status == 'suspended':
+            return f"{base} (Suspended)"
+        elif self.status == 'rejected':
+            return f"{base} (Declined / Unverified)"
+        elif self.status in ('disputed', 'under_dispute'):
+            return f"{base} (Under Dispute)"
+        return base
+
+    @property
+    def badge_type_css_class(self):
+        """Returns Bootstrap color class based on seal status and business entity type."""
+        if self.status == 'active':
+            return 'text-primary' if self.merchant_type in ('business', 'cac_business') else 'text-success'
+        elif self.status in ('disputed', 'under_dispute'):
+            return 'text-warning'
+        elif self.status in ('suspended', 'rejected'):
+            return 'text-danger'
+        return 'text-secondary'
+
+    @property
     def category_display_name(self):
         """Returns the human-friendly business category title."""
         cat_map = {
@@ -1091,6 +1181,29 @@ class MerchantProfile(models.Model):
         if not self.pending_bank_account or len(self.pending_bank_account) < 7:
             return self.pending_bank_account
         return f"{self.pending_bank_account[:3]}****{self.pending_bank_account[-3:]}"
+
+    @property
+    def cac_reg_number(self):
+        """Backward-compatible alias for business or ID registration number."""
+        return self.business_reg_number or self.id_number or ''
+
+    @property
+    def country(self):
+        """Returns primary business, ID, or bank country of the merchant."""
+        return (
+            self.business_country
+            or self.id_country
+            or self.bank_country
+            or getattr(self.user, 'country', 'NG')
+            or 'NG'
+        )
+
+    @property
+    def reg_identifier(self):
+        """Returns the appropriate registration or government ID number for display."""
+        if self.merchant_type in ('business', 'cac_business'):
+            return self.business_reg_number or '—'
+        return self.id_number or '—'
 
 
 

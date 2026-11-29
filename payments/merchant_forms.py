@@ -70,25 +70,25 @@ class MerchantApplicationForm(forms.ModelForm):
         widget=forms.HiddenInput()
     )
     
-    # Store category choices (Comprehensive & inclusive)
+    # Store category choices (Concise & mobile-friendly)
     CATEGORY_CHOICES = [
-        ('tech_software', 'Software, Web, Mobile & Tech Services'),
-        ('fashion', 'Fashion, Clothing & Apparel'),
-        ('beauty', 'Beauty, Cosmetics & Hair Care'),
-        ('electronics', 'Phones, Computers & Gadgets'),
-        ('groceries', 'Food, Pastries, Catering & Groceries'),
-        ('home_living', 'Furniture, Home Decor & Interior Design'),
-        ('creative_media', 'Media, Photography, Design & Branding'),
-        ('services', 'Digital, Freelance & Professional Services'),
-        ('consulting_legal', 'Legal, Financial & Business Advisory'),
-        ('automotive', 'Automobile, Spare Parts & Logistics'),
-        ('real_estate', 'Real Estate, Rentals & Construction'),
-        ('education', 'Education, Coaching, Training & Books'),
-        ('health', 'Health, Pharmacy, Fitness & Wellness'),
-        ('travel_hospitality', 'Travel, Tourism & Hospitality'),
-        ('agriculture', 'Agriculture, Agro-commodities & Livestock'),
-        ('crafts_art', 'Art, Crafts, Gifts & Souvenirs'),
-        ('other', 'General Retail, Commercial Goods & Other'),
+        ('fashion', 'Fashion & Apparel'),
+        ('beauty', 'Beauty & Cosmetics'),
+        ('electronics', 'Phones & Gadgets'),
+        ('groceries', 'Food & Groceries'),
+        ('tech_software', 'Tech & Software'),
+        ('services', 'Professional Services'),
+        ('home_living', 'Home & Living'),
+        ('creative_media', 'Media & Creative'),
+        ('consulting_legal', 'Consulting & Legal'),
+        ('automotive', 'Automotive & Logistics'),
+        ('real_estate', 'Real Estate & Rentals'),
+        ('education', 'Education & Training'),
+        ('health', 'Health & Wellness'),
+        ('travel_hospitality', 'Travel & Hospitality'),
+        ('agriculture', 'Agriculture & Livestock'),
+        ('crafts_art', 'Art & Crafts'),
+        ('other', 'General Retail & Others'),
     ]
     category = forms.ChoiceField(
         choices=CATEGORY_CHOICES,
@@ -148,7 +148,7 @@ class MerchantApplicationForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantOperatingState'})
     )
 
-    # African Countries Choices for Business & Settlement Banking
+    # African Countries Choices for Pan-African Identity, Business & Settlement Banking
     AFRICA_COUNTRY_CHOICES = [
         ('NG', 'Nigeria 🇳🇬'),
         ('GH', 'Ghana 🇬🇭'),
@@ -162,9 +162,45 @@ class MerchantApplicationForm(forms.ModelForm):
         ('other', 'Other African Country 🌍'),
     ]
 
+    # Individual Government ID Choices (Pan-African)
+    ID_TYPE_CHOICES = [
+        ('nin', 'National Identity Number (NIN) - Nigeria 🇳🇬'),
+        ('ghana_card', 'Ghana Card (NIA) - Ghana 🇬🇭'),
+        ('national_id', 'National Identity Card (Huduma / Smart ID / CNI / CIP) 🌍'),
+        ('passport', 'International Passport 🌍'),
+        ('drivers_license', "Driver's License 🌍"),
+        ('voters_card', "Permanent Voter's Card (PVC) 🇳🇬"),
+        ('other', 'Other Recognized Government ID 🌍'),
+    ]
+    id_country = forms.ChoiceField(
+        choices=AFRICA_COUNTRY_CHOICES,
+        required=False,
+        initial='NG',
+        widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantIdCountry'})
+    )
+    id_type = forms.ChoiceField(
+        choices=ID_TYPE_CHOICES,
+        required=False,
+        initial='nin',
+        widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantIdType'})
+    )
+    id_number = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'e.g. 11-digit NIN or Passport No', 'id': 'merchantIdNumber'})
+    )
+    id_document = forms.FileField(
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-control', 'id': 'id_id_document', 'accept': 'image/*,application/pdf'})
+    )
+    use_verified_id = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input', 'id': 'id_use_verified_id'})
+    )
+
     business_country = forms.ChoiceField(
         choices=AFRICA_COUNTRY_CHOICES,
         required=False,
+        initial='NG',
         widget=forms.Select(attrs={'class': 'form-select', 'id': 'merchantBusinessCountry'})
     )
     business_reg_number = forms.CharField(
@@ -194,6 +230,11 @@ class MerchantApplicationForm(forms.ModelForm):
         model = MerchantProfile
         fields = [
             'merchant_type',
+            'id_country',
+            'id_type',
+            'id_number',
+            'id_document',
+            'use_verified_id',
             'business_country',
             'business_reg_number',
             'cac_document',
@@ -247,7 +288,7 @@ class MerchantApplicationForm(forms.ModelForm):
             }),
             'whatsapp_number': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'e.g. +234 801 234 5678',
+                'placeholder': 'Mobile number (e.g. 08012345678)',
                 'id': 'merchantWhatsapp'
             }),
             'website_or_linktree': forms.URLInput(attrs={
@@ -289,11 +330,11 @@ class MerchantApplicationForm(forms.ModelForm):
                 self.fields['bank_account'].widget.attrs['disabled'] = 'disabled'
                 self.fields['bank_account'].required = False
 
-        # Make selfie_image field optional at standard model field level
-        # so custom validation in clean() can allow either live webcam base64, 
-        # an uploaded file, an existing photo, or CAC business exemption.
+        # Make selfie_image and bank_account_name optional at standard form level
         if 'selfie_image' in self.fields:
             self.fields['selfie_image'].required = False
+        if 'bank_account_name' in self.fields:
+            self.fields['bank_account_name'].required = False
 
         # Populate initial social links if existing instance
         if self.instance and self.instance.pk and self.instance.social_links:
@@ -364,7 +405,12 @@ class MerchantApplicationForm(forms.ModelForm):
         val = self.cleaned_data.get('whatsapp_number', '').strip()
         if not val:
             raise forms.ValidationError("Please provide your official WhatsApp business line.")
-        return val
+        dial_code = self.data.get('whatsapp_dial_code', '+234').strip()
+        from payments.merchant_views import normalize_whatsapp_phone
+        clean_digits = normalize_whatsapp_phone(val, dial_code=dial_code)
+        if len(clean_digits) < 8:
+            raise forms.ValidationError("Please enter a valid WhatsApp mobile number.")
+        return f"+{clean_digits}"
 
     def clean_bank_account(self):
         # If already active, preserve existing verified bank account
@@ -390,22 +436,55 @@ class MerchantApplicationForm(forms.ModelForm):
         bank_name = cleaned_data.get('bank_name')
         bank_account = cleaned_data.get('bank_account')
 
-        # Individual sellers MUST provide a live front camera selfie
+        # Individual sellers MUST provide official government ID & live selfie
         if merchant_type == 'individual':
+            cleaned_data['use_verified_id'] = False
+            id_country = cleaned_data.get('id_country') or self.data.get('id_country', 'NG')
+            cleaned_data['id_country'] = id_country
+            id_type = cleaned_data.get('id_type') or self.data.get('id_type', 'nin')
+            id_number = (cleaned_data.get('id_number') or self.data.get('id_number', '')).strip()
+            id_doc = cleaned_data.get('id_document') or self.files.get('id_document')
+
+            if not id_number:
+                self.add_error('id_number', "Please enter your official Government ID Number.")
+            else:
+                if id_country == 'NG' and id_type == 'nin':
+                    clean_digits = re.sub(r'\D', '', id_number)
+                    if len(clean_digits) != 11:
+                        self.add_error('id_number', "Nigerian National Identity Number (NIN) must contain exactly 11 numeric digits.")
+                elif id_country == 'NG' and id_type == 'voters_card':
+                    clean_vin = re.sub(r'[\s\-]', '', id_number)
+                    if len(clean_vin) != 19:
+                        self.add_error('id_number', "Nigerian Voter Identification Number (VIN) must contain 19 alphanumeric characters.")
+                elif len(id_number) < 4:
+                    self.add_error('id_number', "Please enter a valid official Government ID number (at least 4 characters).")
+
+            if not id_doc and (not self.instance or not getattr(self.instance, 'id_document', None)):
+                self.add_error('id_document', "Please upload a clear photo or PDF copy of your official government ID document/slip.")
+
+            # Individual vendors MUST also provide a live front camera selfie
             if not webcam_data and not selfie_file and (not self.instance or not self.instance.selfie_image):
                 self.add_error('webcam_selfie_data', "Individual vendors are required to capture a live front-camera selfie to verify store identity.")
+
         elif merchant_type in ('business', 'cac_business'):
-            # For CAC corporate accounts:
+            # For Corporate registered accounts (Pan-African):
             use_verified = self.cleaned_data.get('use_verified_business') or self.data.get('use_verified_business') in ('true', '1', 'on', True)
-            cleaned_data['use_verified_business'] = bool(use_verified)
-            if use_verified and self.user and hasattr(self.user, 'employer_profile') and (self.user.employer_profile.company_rc_number or self.user.employer_profile.is_verified):
-                emp = self.user.employer_profile
+            emp = getattr(self.user, 'employer_profile', None) if self.user else None
+            emp_is_verified = bool(emp and (getattr(emp, 'is_verified', False) or getattr(emp, 'verification_status', '') == 'verified'))
+            cleaned_data['use_verified_business'] = bool(use_verified and emp_is_verified)
+
+            if cleaned_data['use_verified_business']:
                 cleaned_data['business_country'] = emp.country or 'NG'
                 cleaned_data['business_reg_number'] = emp.company_rc_number or ''
             else:
-                reg_num = cleaned_data.get('business_reg_number', '').strip()
+                biz_country = cleaned_data.get('business_country') or self.data.get('business_country', 'NG')
+                cleaned_data['business_country'] = biz_country
+                reg_num = (cleaned_data.get('business_reg_number') or self.data.get('business_reg_number', '')).strip()
+                cac_doc = cleaned_data.get('cac_document') or self.files.get('cac_document')
                 if not reg_num:
-                    self.add_error('business_reg_number', "Please enter your Business Registration / CAC Number (e.g. RC or BN number).")
+                    self.add_error('business_reg_number', "Please enter your official Business / Company Registration Number.")
+                if not cac_doc and (not self.instance or not getattr(self.instance, 'cac_document', None)):
+                    self.add_error('cac_document', "Please upload your Certificate of Incorporation or Business Registration Document.")
 
         # African vs Nigerian bank resolution
         if self.instance and self.instance.pk and self.instance.status == 'active':
@@ -426,7 +505,18 @@ class MerchantApplicationForm(forms.ModelForm):
                 cleaned_data['bank_account_name'] = res.get('account_name')
                 cleaned_data['bank_code'] = res.get('bank_code', '')
             else:
-                self.add_error('bank_account', res.get('message', 'Unable to verify account details with bank. Check account number and bank name.'))
+                # User requirement: "Let it submit even if it did not resolve"
+                manual_name = (
+                    cleaned_data.get('bank_account_name')
+                    or self.data.get('bank_account_name', '').strip()
+                )
+                user_name = (self.user.get_full_name() or self.user.username) if self.user else ''
+                emp = getattr(self.user, 'employer_profile', None) if self.user else None
+                company_name = getattr(emp, 'company_name', '') if emp else ''
+
+                fallback_name = manual_name or company_name or user_name or f"{bank_name} Account ({bank_account[-4:]})"
+                cleaned_data['bank_account_name'] = fallback_name
+                cleaned_data['bank_code'] = res.get('bank_code', '') or '000'
 
         # Pack social handles into social_links dict
         socials = {}
@@ -455,8 +545,10 @@ class MerchantApplicationForm(forms.ModelForm):
         if 'cleaned_social_links' in self.cleaned_data:
             instance.social_links = self.cleaned_data['cleaned_social_links']
 
-        # Auto-mark WhatsApp verified if session or cache verified
-        if self.user:
+        # Auto-mark WhatsApp verified if session, form post, or cache verified
+        if self.data.get('is_whatsapp_verified') == 'true' or (self.instance and self.instance.is_whatsapp_verified):
+            instance.is_whatsapp_verified = True
+        elif self.user:
             from django.core.cache import cache
             clean_wa = re.sub(r'\D', '', str(instance.whatsapp_number or ''))
             if clean_wa.startswith('0') and len(clean_wa) == 11:

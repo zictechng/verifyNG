@@ -25,6 +25,7 @@ from notifications.email_templates import (
     build_merchant_dispute_resolved,
     build_merchant_bank_approved,
     build_merchant_bank_rejected,
+    build_merchant_info_requested,
 )
 from notifications.services import dispatch_notification
 from payments.models import MerchantProfile, NigerianBank, SiteSettings
@@ -39,14 +40,29 @@ from payments.bank_services import resolve_bank_account
 logger = logging.getLogger(__name__)
 
 
-def normalize_whatsapp_phone(raw_phone: str) -> str:
-    """Normalizes phone number to international E.164 without leading plus for Meta Cloud API."""
-    digits = re.sub(r'\D', '', str(raw_phone or ''))
+def normalize_whatsapp_phone(raw_phone: str, dial_code: str = '+234') -> str:
+    """
+    Normalizes phone number to international E.164 without leading plus for Meta Cloud API.
+    Supports dial code selection (+234, +233, +254, +27, +250, etc.).
+    """
+    raw_phone = str(raw_phone or '').strip()
+    dial_code = str(dial_code or '').strip()
+    dial_digits = re.sub(r'\D', '', dial_code)
+
+    if raw_phone.startswith('+'):
+        return re.sub(r'\D', '', raw_phone)
+
+    digits = re.sub(r'\D', '', raw_phone)
     if not digits:
         return ""
-    if len(digits) == 11 and digits.startswith('0'):
-        return f"234{digits[1:]}"
-    return digits
+
+    if dial_digits and digits.startswith(dial_digits):
+        return digits
+
+    if digits.startswith('0'):
+        digits = digits[1:]
+
+    return f"{dial_digits}{digits}" if dial_digits else digits
 
 
 def send_whatsapp_message_direct(to_phone: str, message_text: str) -> dict:
@@ -84,19 +100,39 @@ def send_whatsapp_message_direct(to_phone: str, message_text: str) -> dict:
 class SendMerchantWhatsAppOTPAjaxView(LoginRequiredMixin, View):
     """
     POST /payments/trust-badge/send-whatsapp-otp/
-    Generates a 6-digit OTP, caches it for 10 minutes, and dispatches via Meta Cloud API.
+    Parity with users.verification_services:
+    - Generates a 6-digit OTP with a 10-minute expiration window.
+    - If user explicitly clicks Resend or the previous OTP expired, issues a fresh code and resets the 10-minute timer.
+    - If simply reloaded within the active window, preserves the active valid code.
     """
     def post(self, request, *args, **kwargs):
         phone_raw = request.POST.get('phone_number', '').strip()
+        dial_code = request.POST.get('dial_code', '+234').strip()
+        page_token = request.POST.get('page_token', '').strip()
+        force_resend = request.POST.get('resend', 'false').lower() == 'true'
+
         if not phone_raw:
             return JsonResponse({'success': False, 'message': 'Please enter a valid WhatsApp phone number.'}, status=400)
 
-        clean_phone = normalize_whatsapp_phone(phone_raw)
+        clean_phone = normalize_whatsapp_phone(phone_raw, dial_code=dial_code)
         if len(clean_phone) < 8:
-            return JsonResponse({'success': False, 'message': 'Invalid phone number format. Please include country code.'}, status=400)
+            return JsonResponse({'success': False, 'message': 'Invalid phone number format. Please check the number entered.'}, status=400)
 
-        otp_code = f"{secrets.randbelow(900000) + 100000}"
         from django.core.cache import cache
+
+        # Check if an OTP was already issued for this page session and phone number
+        page_otp_key = f"merchant_wa_page_otp_{request.user.pk}_{clean_phone}_{page_token}" if page_token else None
+        existing_otp = cache.get(page_otp_key) if (page_otp_key and not force_resend) else None
+
+        if existing_otp:
+            # Re-use the exact same OTP code on page reload within its active 10-minute window
+            otp_code = str(existing_otp)
+        else:
+            # Fresh visit, user clicked Resend, or expired window: generate a fresh 6-digit code
+            otp_code = f"{secrets.randbelow(900000) + 100000}"
+            if page_otp_key:
+                cache.set(page_otp_key, otp_code, timeout=600)  # 10 mins
+
         cache_key = f"merchant_wa_otp_{request.user.pk}_{clean_phone}"
         cache.set(cache_key, otp_code, timeout=600)  # 10 mins
 
@@ -109,6 +145,8 @@ class SendMerchantWhatsAppOTPAjaxView(LoginRequiredMixin, View):
             'message': f"Verification code dispatched to your WhatsApp line ({phone_raw})! Please enter the 6-digit code.",
             'clean_phone': clean_phone,
             'dev_code': dev_code,
+            'otp_code': otp_code,
+            'expires_in': 600,
         })
 
 
@@ -119,12 +157,14 @@ class VerifyMerchantWhatsAppOTPAjaxView(LoginRequiredMixin, View):
     """
     def post(self, request, *args, **kwargs):
         phone_raw = request.POST.get('phone_number', '').strip()
+        dial_code = request.POST.get('dial_code', '+234').strip()
         otp_code = request.POST.get('otp_code', '').strip()
+        page_token = request.POST.get('page_token', '').strip()
 
         if not phone_raw or not otp_code:
             return JsonResponse({'success': False, 'message': 'Phone number and 6-digit OTP code are required.'}, status=400)
 
-        clean_phone = normalize_whatsapp_phone(phone_raw)
+        clean_phone = normalize_whatsapp_phone(phone_raw, dial_code=dial_code)
         from django.core.cache import cache
         cache_key = f"merchant_wa_otp_{request.user.pk}_{clean_phone}"
         stored_code = cache.get(cache_key)
@@ -136,8 +176,11 @@ class VerifyMerchantWhatsAppOTPAjaxView(LoginRequiredMixin, View):
             return JsonResponse({'success': False, 'message': 'Incorrect 6-digit verification code. Please check and try again.'}, status=400)
 
         cache.delete(cache_key)
+        if page_token:
+            cache.delete(f"merchant_wa_page_otp_{request.user.pk}_{clean_phone}_{page_token}")
         cache.set(f"merchant_wa_verified_{request.user.pk}_{clean_phone}", True, timeout=86400 * 7)
-        request.session[f'merchant_wa_verified_{request.user.pk}'] = clean_phone
+        if hasattr(request, 'session'):
+            request.session[f'merchant_wa_verified_{request.user.pk}'] = clean_phone
 
         if hasattr(request.user, 'merchant_profile'):
             prof = request.user.merchant_profile
@@ -367,17 +410,8 @@ class MerchantApplyView(LoginRequiredMixin, View):
             messages.warning(request, "The Verified Merchant Seal program is currently closed to new applications.")
             return redirect('merchant_landing')
 
-        # Check Tier 1 KYC gate
+        # Verify merchant program eligibility
         user = request.user
-        tier1_verified = (getattr(user, 'id_verification_status', None) == 'verified' or getattr(user, 'identity_verified', False))
-        
-        employer_prof = getattr(user, 'employer_profile', None)
-        employer_verified = bool(employer_prof and employer_prof.is_verified)
-
-        if not (tier1_verified or employer_verified):
-            messages.error(request, "You must complete Tier 1 identity verification before applying for a Verified Merchant Seal.")
-            return redirect('users:profile')
-
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs):
@@ -385,6 +419,9 @@ class MerchantApplyView(LoginRequiredMixin, View):
         form = MerchantApplicationForm(instance=profile, user=request.user)
         site_settings = SiteSettings.get()
         employer_prof = getattr(request.user, 'employer_profile', None)
+        has_verified_business = bool(employer_prof and (getattr(employer_prof, 'is_verified', False) or getattr(employer_prof, 'verification_status', '') == 'verified'))
+        has_verified_id = bool(getattr(request.user, 'id_verification_status', None) == 'verified' or getattr(request.user, 'identity_verified', False))
+        has_cac = has_verified_business
 
         context = {
             'form': form,
@@ -395,7 +432,11 @@ class MerchantApplyView(LoginRequiredMixin, View):
             'trial_days': site_settings.merchant_badge_trial_days,
             'nigerian_banks': NigerianBank.objects.filter(is_active=True).order_by('name'),
             'employer_prof': employer_prof,
-            'has_cac': bool(employer_prof and (employer_prof.company_rc_number or employer_prof.is_verified)),
+            'has_cac': has_cac,
+            'has_verified_business': has_verified_business,
+            'has_verified_id': has_verified_id,
+            'user_verified_id_type': getattr(request.user, 'get_id_type_display', lambda: request.user.id_type)(),
+            'user_verified_id_number': getattr(request.user, 'id_number', ''),
         }
         return render(request, self.template_name, context)
 
@@ -404,10 +445,25 @@ class MerchantApplyView(LoginRequiredMixin, View):
         form = MerchantApplicationForm(request.POST, request.FILES, instance=profile, user=request.user)
         site_settings = SiteSettings.get()
         employer_prof = getattr(request.user, 'employer_profile', None)
+        has_verified_business = bool(employer_prof and (getattr(employer_prof, 'is_verified', False) or getattr(employer_prof, 'verification_status', '') == 'verified'))
+        has_verified_id = bool(getattr(request.user, 'id_verification_status', None) == 'verified' or getattr(request.user, 'identity_verified', False))
+        has_cac = has_verified_business
 
         if form.is_valid():
             merchant = form.save(commit=False)
             merchant.user = request.user
+
+            # Handle Individual Government ID (saved as pending for backend admin verification)
+            if merchant.merchant_type == 'individual':
+                merchant.use_verified_id = False
+                merchant.identity_verification_status = 'pending'
+
+            elif merchant.merchant_type in ('business', 'cac_business'):
+                if merchant.use_verified_business and has_verified_business:
+                    merchant.business_country = employer_prof.country or 'NG'
+                    merchant.business_reg_number = employer_prof.company_rc_number or ''
+                else:
+                    merchant.use_verified_business = False
 
             # If the profile was already active & verified, preserve active status so cosmetic updates don't revoke the badge!
             was_active = bool(profile and profile.status == 'active')
@@ -442,7 +498,10 @@ class MerchantApplyView(LoginRequiredMixin, View):
             'trial_days': site_settings.merchant_badge_trial_days,
             'nigerian_banks': NigerianBank.objects.filter(is_active=True).order_by('name'),
             'employer_prof': employer_prof,
-            'has_cac': bool(employer_prof and (employer_prof.company_rc_number or employer_prof.is_verified)),
+            'has_cac': has_cac,
+            'has_verified_id': has_verified_id,
+            'user_verified_id_type': getattr(request.user, 'get_id_type_display', lambda: request.user.id_type)(),
+            'user_verified_id_number': getattr(request.user, 'id_number', ''),
         }
         return render(request, self.template_name, context)
 
@@ -520,6 +579,18 @@ class PublicMerchantTrustView(View):
     def get(self, request, slug, *args, **kwargs):
         merchant = get_object_or_404(MerchantProfile.objects.select_related('user'), store_slug__iexact=slug)
 
+        # Option B Privacy Enforcement:
+        # If the merchant application is pending or rejected (never approved),
+        # strictly hide it from the public (404 Not Found).
+        # Only the merchant store owner or admin/compliance staff may preview it.
+        is_owner_or_staff = request.user.is_authenticated and (
+            request.user == merchant.user or request.user.is_staff or request.user.is_superuser
+        )
+        if merchant.status in ('pending', 'rejected') and not is_owner_or_staff:
+            raise Http404("This merchant trust seal does not exist or has not been approved.")
+
+        is_preview = bool(merchant.status in ('pending', 'rejected') and is_owner_or_staff)
+
         # Count active/verified fraud petitions on this user or their bank account
         fraud_reports_count = get_merchant_fraud_reports(merchant).count()
 
@@ -528,10 +599,14 @@ class PublicMerchantTrustView(View):
         embed_script_tag = f'<script src="{request.build_absolute_uri("/static/js/verifyng-badge.js")}" data-merchant="{merchant.store_slug}"></script>'
 
         # Professional Share Links & WhatsApp message
-        wa_text = f"Buy with confidence! Check our official Verified Merchant Badge & verified payout bank on VerifyNG:\n{full_bio_url}"
+        if merchant.status == 'active':
+            wa_text = f"Buy with confidence! Check our official Verified Merchant Badge & verified payout bank on VerifyNG:\n{full_bio_url}"
+            tw_text = f"Check out our verified store trust seal on @VerifyNG: {full_bio_url}"
+        else:
+            wa_text = f"Check the verification status of {merchant.store_name} on VerifyNG:\n{full_bio_url}"
+            tw_text = f"Check the store verification status of {merchant.store_name} on @VerifyNG: {full_bio_url}"
+
         whatsapp_share_url = f"https://api.whatsapp.com/send?text={urllib.parse.quote(wa_text)}"
-        
-        tw_text = f"Check out our verified store trust seal on @VerifyNG: {full_bio_url}"
         twitter_share_url = f"https://twitter.com/intent/tweet?text={urllib.parse.quote(tw_text)}"
         
         fb_share_url = f"https://www.facebook.com/sharer/sharer.php?u={urllib.parse.quote(full_bio_url)}"
@@ -539,6 +614,8 @@ class PublicMerchantTrustView(View):
 
         context = {
             'merchant': merchant,
+            'is_owner_or_staff': is_owner_or_staff,
+            'is_preview': is_preview,
             'fraud_reports_count': fraud_reports_count,
             'full_bio_url': full_bio_url,
             'embed_script_tag': embed_script_tag,
@@ -568,7 +645,8 @@ class AdminMerchantListView(SuperAdminRequiredMixin, TemplateView):
         status_filter = self.request.GET.get('status') or self.request.GET.get('category') or 'all'
         search_query = self.request.GET.get('q', '').strip()
 
-        qs = MerchantProfile.objects.select_related('user').order_by('-updated_at')
+        # Option 1: Strictly exclude pending applications from active directory
+        qs = MerchantProfile.objects.exclude(status='pending').select_related('user').order_by('-updated_at')
 
         if status_filter == 'bank_change':
             qs = qs.filter(has_pending_bank_change=True)
@@ -607,7 +685,7 @@ class AdminMerchantListView(SuperAdminRequiredMixin, TemplateView):
         ctx['per_page_options'] = [15, 25, 50, 75, 100]
         ctx['status_filter'] = status_filter
         ctx['search_query'] = search_query
-        ctx['all_count'] = MerchantProfile.objects.count()
+        ctx['all_count'] = MerchantProfile.objects.exclude(status='pending').count()
         ctx['pending_count'] = MerchantProfile.objects.filter(status='pending').count()
         ctx['active_count'] = MerchantProfile.objects.filter(status='active').count()
         ctx['dispute_count'] = MerchantProfile.objects.filter(status__in=['disputed', 'under_dispute']).count()
@@ -717,8 +795,10 @@ class AdminMerchantDetailView(SuperAdminRequiredMixin, View):
 
         elif action == 'dispute':
             merchant.status = 'disputed'
+            if reason:
+                merchant.rejection_reason = reason
             merchant.save()
-            messages.info(request, f"Merchant '{merchant.store_name}' status updated to 🟡 Under Dispute.")
+            messages.warning(request, f"Merchant '{merchant.store_name}' status updated to 🟡 Under Dispute.")
 
         elif action == 'pending':
             merchant.status = 'pending'
@@ -870,4 +950,142 @@ class AdminMerchantDetailView(SuperAdminRequiredMixin, View):
                 )
                 messages.warning(request, f"Settlement bank update for '{merchant.store_name}' was declined. Current verified bank remains active.")
 
+        elif action == 'smile_merchant_id_check':
+            country_code = merchant.id_country or 'NG'
+            id_num = merchant.id_number
+            id_type = merchant.id_type or 'national_id'
+            full_name = merchant.user.get_full_name() or merchant.store_name
+
+            if not id_num:
+                return JsonResponse({'success': False, 'error': 'No government ID number on file for this merchant.'}, status=400)
+
+            from verification.smile_id import SmileIDBusinessVerificationClient
+            client = SmileIDBusinessVerificationClient()
+            result = client.verify_identity(
+                country=country_code,
+                id_type=id_type,
+                id_number=id_num,
+                full_name=full_name,
+                user_id=f"adm_merch_{request.user.id}",
+                id_document_file=merchant.id_document,
+                selfie_file=merchant.selfie_image
+            )
+            if result.get('success'):
+                merchant.identity_verification_status = 'verified'
+                merchant.identity_reference = result.get('job_id', '') or result.get('smile_job_id', '')
+                merchant.save(update_fields=['identity_verification_status', 'identity_reference'])
+                u = merchant.user
+                u.id_type = merchant.id_type
+                u.id_number = merchant.id_number
+                if merchant.id_document:
+                    u.id_document = merchant.id_document
+                if merchant.selfie_image:
+                    u.id_selfie_image = merchant.selfie_image
+                u.id_verification_status = 'verified'
+                u.id_verified_at = timezone.now()
+                u.save(update_fields=['id_type', 'id_number', 'id_document', 'id_selfie_image', 'id_verification_status', 'id_verified_at'])
+            return JsonResponse(result)
+
+        elif action == 'smile_merchant_biz_check':
+            country_code = merchant.business_country or 'NG'
+            reg_num = merchant.business_reg_number
+            company_name = merchant.store_name
+
+            if not reg_num:
+                return JsonResponse({'success': False, 'error': 'No business registration number on file.'}, status=400)
+
+            from verification.smile_id import SmileIDBusinessVerificationClient
+            client = SmileIDBusinessVerificationClient()
+            result = client.verify_business(
+                country=country_code,
+                company_name=company_name,
+                reg_number=reg_num,
+                business_type="LIMITED_LIABILITY",
+                user_id=f"adm_merch_biz_{request.user.id}",
+                cac_document_file=merchant.cac_document,
+                selfie_file=merchant.selfie_image,
+                representative_name=merchant.user.get_full_name() or merchant.user.username
+            )
+            return JsonResponse(result)
+
+        elif action == 'request_more_info':
+            topic = request.POST.get('topic', '').strip() or "Verification Clarification"
+            message_body = request.POST.get('message', '').strip()
+            required_docs = request.POST.get('required_docs', '').strip()
+
+            if not message_body:
+                messages.error(request, "Please enter the clarification message to send to the applicant.")
+                return redirect(request.META.get('HTTP_REFERER') or reverse('admin_portal:merchant_application_review', kwargs={'pk': merchant.pk}))
+
+            # Record in merchant notes/rejection reason for compliance track
+            merchant.rejection_reason = f"Clarification Requested [{timezone.now().strftime('%d %b %Y')}]: {topic} — {message_body[:200]}"
+            merchant.save(update_fields=['rejection_reason', 'updated_at'])
+
+            try:
+                subject, html_body, text_body = build_merchant_info_requested(
+                    store_name=merchant.store_name,
+                    username=merchant.user.get_full_name() or merchant.user.username,
+                    subject_topic=topic,
+                    message=message_body,
+                    required_docs=required_docs
+                )
+                dispatch_notification(
+                    recipient=merchant.user,
+                    event_type='merchant_info_requested',
+                    title=f"Action Required: Information Requested for {merchant.store_name}",
+                    body=f"Compliance team requested clarification: {message_body[:180]}",
+                    object_reference=f"merchant:{merchant.pk}",
+                    subject=subject,
+                    html_body=html_body,
+                    text_body=text_body,
+                    force_email=True
+                )
+            except Exception as e:
+                logger.warning(f"Failed to dispatch request more info email: {e}")
+
+            log_admin_action(
+                request=request,
+                action='MERCHANT_INFO_REQUESTED',
+                target_user=merchant.user,
+                details={
+                    'merchant_id': merchant.pk,
+                    'store_name': merchant.store_name,
+                    'topic': topic,
+                    'message': message_body,
+                    'required_docs': required_docs
+                }
+            )
+            messages.success(request, f"Official clarification request dispatched to {merchant.user.email}. Application remains under compliance review.")
+            return redirect(request.META.get('HTTP_REFERER') or reverse('admin_portal:merchant_application_review', kwargs={'pk': merchant.pk}))
+
         return redirect('admin_portal:merchant_detail', pk=merchant.pk)
+
+
+class AdminMerchantApplicationReviewView(AdminMerchantDetailView):
+    """
+    Dedicated Compliance Review Desk for Merchant Applications from the Review Queue.
+    Side-by-side compliance review of:
+    - Store Identity & Verified WhatsApp Line
+    - Operating Location & Anti-clone handles
+    - Identity Credential (Individual NIN/Govt ID or Corporate CAC Document)
+    - Payout Bank Account Details
+    - Live Biometric Webcam Selfie
+    - VerifyNG Fraud Registry Check
+    - Action desk to Approve or Decline Merchant Seal
+    """
+    template_name = "admin_portal/merchant_application_review.html"
+
+    def post(self, request, pk, *args, **kwargs):
+        merchant = get_object_or_404(MerchantProfile.objects.select_related('user'), pk=pk)
+        action = request.POST.get('action')
+
+        if action in ('smile_merchant_id_check', 'smile_merchant_biz_check'):
+            return super().post(request, pk, *args, **kwargs)
+
+        super().post(request, pk, *args, **kwargs)
+
+        if action in ('approve', 'reject'):
+            return redirect(reverse('admin_portal:review_queue') + '?category=merchant_trust')
+
+        return redirect('admin_portal:merchant_application_review', pk=merchant.pk)
+

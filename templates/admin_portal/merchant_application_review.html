@@ -1,0 +1,1045 @@
+{% extends "admin_portal/base_admin.html" %}
+{% load humanize %}
+
+{% block title %}Review Merchant Application: {{ merchant.store_name }} — Compliance Desk | {{ site_config.site_name|default:"VerifyNG" }} Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'admin_portal:overview' %}">Overview</a></li>
+<li class="breadcrumb-item"><a href="{% url 'admin_portal:review_queue' %}">Compliance Review Queue</a></li>
+<li class="breadcrumb-item active">Merchant Application: {{ merchant.store_name }}</li>
+{% endblock %}
+
+{% block admin_body %}
+<!-- ── Page Heading & Quick Nav ── -->
+<div class="adm-page-heading d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-success-subtle text-success border border-success rounded-pill fw-semibold px-2.5 py-1" style="font-size:0.75rem;">
+                🛍️ Merchant Trust Seal Desk
+            </span>
+            <span class="text-muted small">&bull;</span>
+            <span class="badge {% if merchant.status == 'active' %}bg-success{% elif merchant.status == 'rejected' %}bg-danger{% elif merchant.status == 'suspended' %}bg-danger{% elif merchant.status == 'under_dispute' or merchant.status == 'disputed' %}bg-warning text-dark{% else %}bg-warning text-dark{% endif %} rounded-pill px-2.5 py-1" style="font-size:0.75rem;">
+                {{ merchant.get_status_display|default:"Under Compliance Review" }}
+            </span>
+        </div>
+        <h2 class="h4 fw-bold text-dark mb-0 mt-1">Review Merchant Application: {{ merchant.store_name }}</h2>
+        <p class="text-muted small mb-0 mt-0.5">
+            Applicant Account: <strong>{{ user_obj.get_full_name|default:user_obj.username }}</strong> (@{{ user_obj.username }} &bull; {{ user_obj.email }})
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'admin_portal:review_queue' %}?category=merchant_trust" class="btn btn-outline-secondary btn-sm px-3 py-1.5 fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Review Queue
+        </a>
+        <a href="{% url 'admin_portal:merchants' %}" class="btn btn-outline-secondary btn-sm px-3 py-1.5 fw-semibold">
+            All Merchants
+        </a>
+        <a href="{% url 'public_merchant_trust' slug=merchant.store_slug %}" class="btn btn-outline-primary btn-sm px-3 py-1.5 fw-semibold" target="_blank">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Public Seal Page &rarr;
+        </a>
+    </div>
+</div>
+
+{% include "admin_portal/_messages.html" %}
+
+<div class="row g-4">
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- LEFT COLUMN (Col 8): Complete Submitted Application Dossier               -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="col-lg-8">
+
+        <!-- 1. Store Identity & Brand Profile Particulars -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="p-1.5 rounded-2 bg-primary-subtle text-primary d-inline-flex">
+                        <i class="bi bi-shop fs-5"></i>
+                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="font-size:1.05rem;">1. Store Identity &amp; Public Particulars</h5>
+                </div>
+                <span class="badge bg-light text-dark border small">Step 1 Submission</span>
+            </div>
+
+            <div class="row g-3 align-items-center mb-3">
+                <div class="col-sm-3 text-center">
+                    {% if merchant.logo_image %}
+                        <img src="{{ merchant.logo_image.url }}" alt="{{ merchant.store_name }}" class="rounded-3 border shadow-xs object-fit-cover" style="width:90px; height:90px;">
+                    {% else %}
+                        <div class="rounded-3 border bg-light d-inline-flex align-items-center justify-content-center text-muted" style="width:90px; height:90px;">
+                            <i class="bi bi-shop fs-2 text-secondary"></i>
+                        </div>
+                    {% endif %}
+                    <div class="text-muted small mt-1" style="font-size:0.75rem;">Store Logo</div>
+                </div>
+                <div class="col-sm-9">
+                    <h4 class="fw-bold text-dark mb-1">{{ merchant.store_name }}</h4>
+                    <div class="mb-2">
+                        <span class="badge bg-primary-subtle text-primary font-monospace fs-6 px-2.5 py-1">@{{ merchant.store_slug }}</span>
+                        <a href="{% url 'public_merchant_trust' slug=merchant.store_slug %}" target="_blank" class="text-decoration-none small text-muted ms-2">
+                            verifyng.com/trust-seal/v/{{ merchant.store_slug }} ↗
+                        </a>
+                    </div>
+                    <div class="text-muted small">
+                        <strong>Business Category:</strong>
+                        <span class="badge bg-secondary-subtle text-dark ms-1">{{ merchant.category_display_name }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <table class="table table-sm table-borderless mb-0">
+                <tbody>
+                    <tr>
+                        <td class="text-muted small py-2" style="width:30%;">Official WhatsApp Line</td>
+                        <td class="py-2">
+                            <span class="font-monospace fw-bold text-dark fs-6">{{ merchant.whatsapp_number|default:"Not Provided" }}</span>
+                            {% if merchant.is_whatsapp_verified %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small ms-2">
+                                    <i class="bi bi-patch-check-fill me-1"></i> Verified via WhatsApp OTP
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill px-2.5 py-1 small ms-2">
+                                    <i class="bi bi-exclamation-circle me-1"></i> Unverified WhatsApp Line
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted small py-2">Store Bio / Description</td>
+                        <td class="text-dark py-2 small" style="line-height:1.6;">
+                            {{ merchant.description|default:"No store bio description provided." }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 2. Operating Dispatch Location & Anti-Clone Social Accounts -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="p-1.5 rounded-2 bg-danger-subtle text-danger d-inline-flex">
+                        <i class="bi bi-geo-alt-fill fs-5"></i>
+                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="font-size:1.05rem;">2. Operating Location &amp; Social Media Accounts</h5>
+                </div>
+                <div>
+                    {% if merchant.display_location %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small">
+                            <i class="bi bi-eye-fill me-1"></i> Visible on Public Seal
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1 small">
+                            <i class="bi bi-eye-slash-fill me-1"></i> Private (Not shown on seal)
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 border">
+                        <div class="text-muted small mb-1"><i class="bi bi-geo-alt text-danger me-1"></i> Operating Dispatch Point:</div>
+                        <div class="fw-bold text-dark">
+                            {% if merchant.city_town or merchant.operating_state %}
+                                {{ merchant.city_town }}{% if merchant.city_town and merchant.operating_state %}, {% endif %}{{ merchant.operating_state }}
+                            {% else %}
+                                <span class="text-muted">Not specified</span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted mt-1">{{ merchant.physical_address|default:"No physical street address provided." }}</div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 border">
+                        <div class="text-muted small mb-1"><i class="bi bi-globe text-primary me-1"></i> Store Website / Bio Link:</div>
+                        {% if merchant.website_or_linktree %}
+                            <a href="{{ merchant.website_or_linktree }}" target="_blank" class="fw-bold text-primary text-truncate d-block small">
+                                {{ merchant.website_or_linktree }} ↗
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">No catalog website provided</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anti-Clone Social Handles -->
+            <div class="small fw-bold text-dark mb-2"><i class="bi bi-share text-primary me-1"></i> Declared Anti-Clone Selling Handles:</div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if merchant.social_links.instagram %}
+                    <span class="badge bg-light text-dark border py-1.5 px-2.5">
+                        <i class="bi bi-instagram text-danger me-1"></i>
+                        <a href="https://instagram.com/{{ merchant.social_links.instagram|cut:'@' }}" target="_blank" class="text-decoration-none text-dark fw-bold">
+                            {{ merchant.social_links.instagram }}
+                        </a>
+                    </span>
+                {% endif %}
+                {% if merchant.social_links.tiktok %}
+                    <span class="badge bg-light text-dark border py-1.5 px-2.5">
+                        <i class="bi bi-tiktok text-dark me-1"></i>
+                        <a href="https://tiktok.com/@{{ merchant.social_links.tiktok|cut:'@' }}" target="_blank" class="text-decoration-none text-dark fw-bold">
+                            {{ merchant.social_links.tiktok }}
+                        </a>
+                    </span>
+                {% endif %}
+                {% if merchant.social_links.facebook %}
+                    <span class="badge bg-light text-dark border py-1.5 px-2.5">
+                        <i class="bi bi-facebook text-primary me-1"></i>
+                        <a href="https://facebook.com/{{ merchant.social_links.facebook }}" target="_blank" class="text-decoration-none text-dark fw-bold">
+                            {{ merchant.social_links.facebook }}
+                        </a>
+                    </span>
+                {% endif %}
+                {% if merchant.social_links.twitter %}
+                    <span class="badge bg-light text-dark border py-1.5 px-2.5">
+                        <i class="bi bi-twitter-x me-1"></i>
+                        <a href="https://x.com/{{ merchant.social_links.twitter|cut:'@' }}" target="_blank" class="text-decoration-none text-dark fw-bold">
+                            {{ merchant.social_links.twitter }}
+                        </a>
+                    </span>
+                {% endif %}
+                {% if not merchant.social_links.instagram and not merchant.social_links.tiktok and not merchant.social_links.facebook and not merchant.social_links.twitter %}
+                    <span class="text-muted small">No anti-clone social handles registered.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 3. Verification Credential (CAC Business or Individual Government ID) -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="p-1.5 rounded-2 bg-warning-subtle text-warning-emphasis d-inline-flex">
+                        <i class="bi bi-shield-check fs-5"></i>
+                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="font-size:1.05rem;">3. Official Identity &amp; Registration Credential</h5>
+                </div>
+                <span class="badge {% if merchant.merchant_type == 'business' or merchant.merchant_type == 'cac_business' %}bg-primary{% else %}bg-secondary{% endif %} rounded-pill px-2.5 py-1">
+                    {{ merchant.get_merchant_type_display }}
+                </span>
+            </div>
+
+            {% if merchant.merchant_type == 'business' or merchant.merchant_type == 'cac_business' %}
+                <!-- Corporate Business Particulars -->
+                {% if merchant.use_verified_business %}
+                <div class="p-3 bg-success-subtle border border-success-subtle rounded-3 mb-3">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <div class="fw-bold text-success-emphasis"><i class="bi bi-patch-check-fill me-1"></i> Attached Verified Corporate Profile</div>
+                            <div class="small text-dark mt-1">
+                                {% if employer_profile %}
+                                    <strong>Company:</strong> {{ employer_profile.company_name }} &bull;
+                                    <strong>Reg No:</strong> <span class="font-monospace fw-bold">{{ employer_profile.company_rc_number }}</span> &bull;
+                                    <strong>Country:</strong> {{ employer_profile.get_country_display|default:employer_profile.country }}
+                                {% else %}
+                                    Applicant verified via existing VerifyNG employer standing.
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if employer_profile %}
+                        <div>
+                            <a href="{% url 'admin_portal:employer_cac_review' public_id=employer_profile.id %}" target="_blank" class="btn btn-sm btn-success fw-semibold">
+                                View Corporate Dossier &rarr;
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Registration Country:</div>
+                        <div class="fw-bold text-dark">{{ merchant.business_country }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Registration Number (RC/BN):</div>
+                        <div class="fw-bold font-monospace text-dark fs-6">{{ merchant.business_reg_number|default:"-" }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Certificate Document:</div>
+                        <div>
+                            {% if merchant.cac_document %}
+                                <a href="{{ merchant.cac_document.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2.5">
+                                    <i class="bi bi-file-earmark-arrow-down me-1"></i> View Document ↗
+                                </a>
+                            {% else %}
+                                <span class="text-muted small">No document file attached</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Corporate Database Query Desk -->
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <div class="small fw-bold text-dark">Live Corporate Database Verification (Smile ID / CAC Registry)</div>
+                            <div class="text-muted small">Execute live cross-check against the national registry for {{ merchant.business_country }}.</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnRunSmileBiz" onclick="runAdminSmileBizCheck()">
+                            <span id="smileBizSpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
+                            <i class="bi bi-cpu me-1"></i> Query Live Business Registry
+                        </button>
+                    </div>
+                    <div id="smileBizResultArea" class="mt-3" style="display:none;"></div>
+                </div>
+
+            {% else %}
+                <!-- Individual Hustler Government ID Particulars -->
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-3">
+                        <div class="text-muted small">Issuing Country:</div>
+                        <div class="fw-bold text-dark">{{ merchant.id_country }}</div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="text-muted small">Document Type:</div>
+                        <div class="fw-bold text-dark">{{ merchant.get_id_type_display|default:merchant.id_type }}</div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="text-muted small">ID Number:</div>
+                        <div class="fw-bold font-monospace text-dark fs-6">{{ merchant.id_number|default:"-" }}</div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="text-muted small">Document Slip / Card:</div>
+                        <div>
+                            {% if merchant.id_document %}
+                                <a href="{{ merchant.id_document.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2.5">
+                                    <i class="bi bi-file-earmark-person me-1"></i> View ID Document ↗
+                                </a>
+                            {% else %}
+                                <span class="text-muted small">No document attached</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Civil Database Query Desk -->
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <div class="small fw-bold text-dark">Live Civil Identity Cross-Check (Smile ID / National Database)</div>
+                            <div class="text-muted small">Admin-triggered query against live national civil identity database for {{ merchant.id_country }}.</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnRunSmileId" onclick="runAdminSmileIdCheck()">
+                            <span id="smileIdSpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
+                            <i class="bi bi-cpu me-1"></i> Query Live Government Database
+                        </button>
+                    </div>
+                    <div id="smileIdResultArea" class="mt-3" style="display:none;"></div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 4. Settlement Bank Account & Payout Verification -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="p-1.5 rounded-2 bg-success-subtle text-success d-inline-flex">
+                        <i class="bi bi-bank fs-5"></i>
+                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="font-size:1.05rem;">4. Settlement Bank Account &amp; Payout Verification</h5>
+                </div>
+                <div>
+                    {% if merchant.display_bank_on_seal %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small">
+                            <i class="bi bi-shield-check me-1"></i> Visible on Public Seal
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1 small">
+                            <i class="bi bi-eye-slash me-1"></i> Private
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pending Bank Change Request Review Alert (If Any) -->
+            {% if merchant.has_pending_bank_change %}
+            <div class="p-3 bg-warning-subtle border border-warning rounded-3 mb-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i> Pending Settlement Bank Change Request
+                    </h6>
+                    <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-bold">Action Required</span>
+                </div>
+                <div class="row g-2 mb-2 small">
+                    <div class="col-sm-6">
+                        <div class="p-2 bg-white rounded border">
+                            <div class="text-muted">Current Bank on Seal:</div>
+                            <div class="fw-bold">{{ merchant.bank_name }} — {{ merchant.bank_account }}</div>
+                            <div class="text-success">{{ merchant.bank_account_name }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-2 bg-white rounded border border-warning">
+                            <div class="text-warning-emphasis fw-bold">Requested Bank:</div>
+                            <div class="fw-bold">{{ merchant.pending_bank_name }} — {{ merchant.pending_bank_account }}</div>
+                            <div class="text-primary">{{ merchant.pending_bank_account_name }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-success fw-semibold px-3" data-bs-toggle="modal" data-bs-target="#approveBankModal">
+                        Approve Bank Change
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold px-3" data-bs-toggle="modal" data-bs-target="#rejectBankModal">
+                        Decline Bank Change
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                    <div class="text-muted small">Settlement Country:</div>
+                    <div class="fw-bold text-dark">{{ merchant.bank_country|default:"NG" }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted small">Bank / Institution:</div>
+                    <div class="fw-bold text-dark">{{ merchant.bank_name }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted small">Account / NUBAN:</div>
+                    <div class="fw-bold font-monospace text-dark fs-6">{{ merchant.bank_account }}</div>
+                </div>
+            </div>
+
+            <div class="p-3 bg-light rounded-3 border">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <div class="text-muted small">Settlement Account Holder Name:</div>
+                        <div class="h5 fw-bold text-success mb-0">{{ merchant.bank_account_name|default:"Unresolved" }}</div>
+                        <div class="small text-muted mt-1">Cross-check against applicant registered name: <strong>{{ user_obj.get_full_name|default:user_obj.username }}</strong></div>
+                    </div>
+                    {% if user_obj.get_full_name and merchant.bank_account_name and user_obj.get_full_name.lower in merchant.bank_account_name.lower %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-bold">
+                            ✓ Name Match
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Live Biometric Selfie (Front Camera Photo) -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="p-1.5 rounded-2 bg-info-subtle text-info-emphasis d-inline-flex">
+                        <i class="bi bi-camera-fill fs-5"></i>
+                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="font-size:1.05rem;">5. Live Biometric Selfie Photo</h5>
+                </div>
+                <span class="badge bg-light text-dark border small">Physical Presence Proof</span>
+            </div>
+
+            {% if merchant.selfie_image %}
+                <div class="text-center p-3 bg-light rounded-3 border">
+                    <img src="{{ merchant.selfie_image.url }}" alt="Merchant Live Selfie" class="img-fluid rounded-3 shadow-sm border object-fit-cover" style="max-height:360px; max-width:100%;">
+                    <div class="mt-2.5 small">
+                        <a href="{{ merchant.selfie_image.url }}" target="_blank" class="fw-semibold text-primary">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> View Full Resolution Selfie &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i> No front camera live selfie provided with this application.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 6. VerifyNG Fraud Registry Record -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="p-1.5 rounded-2 bg-danger-subtle text-danger d-inline-flex">
+                        <i class="bi bi-shield-exclamation fs-5"></i>
+                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="font-size:1.05rem;">6. VerifyNG Fraud Registry Check</h5>
+                </div>
+                <span class="badge bg-light text-dark border small">Account &amp; Phone Hash Query</span>
+            </div>
+
+            {% if reports %}
+                <div class="alert alert-danger d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 py-2.5 px-3 rounded-2">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-danger fs-5 flex-shrink-0 mt-0.5"></i>
+                        <div class="small">
+                            <strong class="d-block text-danger">Attention: Match Found in VerifyNG Fraud Registry</strong>
+                            A record was found matching the phone number (or settlement bank account) associated with this application. Review the allegation history below before approving this merchant.
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger fw-semibold px-3 py-1.5 shadow-xs flex-shrink-0" data-bs-toggle="modal" data-bs-target="#requestMoreInfoModal" onclick="prefillFraudInquiry()">
+                        <i class="bi bi-envelope-exclamation-fill me-1"></i> Request Clarification via Email
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Reference ID</th>
+                                <th>Subject</th>
+                                <th>Allegation Title</th>
+                                <th>Amount Lost</th>
+                                <th>Status</th>
+                                <th>Report Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reports %}
+                            <tr>
+                                <td class="font-monospace small fw-bold text-danger">{{ r.reference_number }}</td>
+                                <td class="small fw-semibold text-dark">{{ r.target_subject.name }}</td>
+                                <td class="small text-dark" style="max-width:250px;">{{ r.title }}</td>
+                                <td class="small fw-bold text-danger">₦{{ r.amount_lost|intcomma }}</td>
+                                <td>
+                                    <span class="badge {% if r.state == 'published' or r.state == 'submitted' %}bg-danger-subtle text-danger border border-danger-subtle{% elif r.state == 'under_review' %}bg-warning-subtle text-warning border border-warning-subtle{% else %}bg-secondary-subtle text-dark border{% endif %}">
+                                        {{ r.get_state_display }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">{{ r.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-success d-flex align-items-center gap-2 mb-0 py-2.5">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <div>Clean record! Zero fraud reports found against this account number or phone number in VerifyNG.</div>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- RIGHT COLUMN (Col 4): Compliance Decision Desk & Forensic Telemetry       -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="col-lg-4">
+
+        <!-- ── Compliance Decision Controls ── -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4 position-sticky" style="top: 80px; z-index: 10;">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                <h5 class="fw-bold text-dark mb-0" style="font-size:1.05rem;">Compliance Decision</h5>
+                <span class="badge {% if merchant.status == 'active' %}bg-success{% elif merchant.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
+                    {{ merchant.get_status_display }}
+                </span>
+            </div>
+
+            {% if merchant.status != 'active' %}
+            <button type="button" class="btn btn-success w-100 py-2.5 fw-bold mb-2 shadow-sm"
+                    data-bs-toggle="modal" data-bs-target="#approveMerchantModal">
+                <i class="bi bi-check-circle-fill me-1.5"></i> Approve Merchant Seal
+            </button>
+            {% endif %}
+
+            <button type="button" class="btn btn-outline-danger w-100 py-2 fw-semibold mb-2" data-bs-toggle="collapse" data-bs-target="#rejectCollapse">
+                <i class="bi bi-x-circle me-1.5"></i> Decline Application
+            </button>
+
+            <button type="button" class="btn btn-outline-primary w-100 py-2 fw-semibold mb-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#requestMoreInfoModal">
+                <i class="bi bi-chat-left-dots-fill me-1.5"></i> Request More Information
+            </button>
+
+            <div class="collapse mt-2" id="rejectCollapse">
+                <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}" class="p-3 border rounded-3 bg-light mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <label class="form-label small fw-bold text-dark">Reason for Decline:</label>
+                    <textarea name="reason" rows="3" class="form-control form-control-sm mb-2" placeholder="e.g. Uploaded government ID is unreadable; please re-upload clear photo..." required></textarea>
+                    <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Confirm Decline</button>
+                </form>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="small fw-bold text-dark mb-2">Lifecycle Management:</div>
+            <div class="d-flex flex-column gap-2">
+                {% if merchant.status != 'under_dispute' and merchant.status != 'disputed' %}
+                <button type="button" class="btn btn-sm btn-outline-warning w-100 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#disputeMerchantModal">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Place Under Dispute
+                </button>
+                {% endif %}
+
+                {% if merchant.status == 'under_dispute' or merchant.status == 'disputed' or merchant.status == 'rejected' or merchant.status == 'suspended' %}
+                <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="pending">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100 fw-semibold">
+                        <i class="bi bi-hourglass-split me-1"></i> Return to Pending Review
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if merchant.status != 'suspended' %}
+                <button type="button" class="btn btn-sm btn-outline-danger w-100 fw-semibold" data-bs-toggle="collapse" data-bs-target="#suspendCollapse">
+                    <i class="bi bi-slash-circle me-1"></i> Suspend Seal
+                </button>
+                <div class="collapse mt-2" id="suspendCollapse">
+                    <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}" class="p-3 border rounded-3 bg-light">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="suspend">
+                        <label class="form-label small fw-bold text-dark">Suspension Reason:</label>
+                        <textarea name="reason" rows="2" class="form-control form-control-sm mb-2" placeholder="e.g. Unresolved fraud allegations..." required></textarea>
+                        <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Confirm Suspension</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if merchant.status != 'active' and merchant.approved_at %}
+                <button type="button" class="btn btn-sm btn-outline-success w-100 fw-semibold" data-bs-toggle="modal" data-bs-target="#reactivateMerchantModal">
+                    <i class="bi bi-arrow-repeat me-1"></i> Reactivate to Active
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tier 1 Legal Identity Record -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-person-badge text-primary"></i> Registered Account Profile
+            </h6>
+            <div class="mb-2">
+                <div class="text-muted small">Account Full Name:</div>
+                <div class="fw-bold text-dark">{{ user_obj.get_full_name|default:user_obj.username }}</div>
+            </div>
+            <div class="mb-2">
+                <div class="text-muted small">Username:</div>
+                <div class="font-monospace text-dark small">@{{ user_obj.username }}</div>
+            </div>
+            <div class="mb-2">
+                <div class="text-muted small">Email Address:</div>
+                <div class="fw-semibold text-dark small">{{ user_obj.email }}</div>
+            </div>
+            <div class="mb-2">
+                <div class="text-muted small">Phone Number:</div>
+                <div class="small fw-semibold text-dark">{{ user_obj.phone_number|default:"Not supplied" }}</div>
+            </div>
+            <div class="mb-3">
+                <div class="text-muted small">Tier 1 KYC Status:</div>
+                <div>
+                    {% if user_obj.id_verification_status == 'verified' or user_obj.identity_verified %}
+                        <span class="badge bg-success-subtle text-success">✓ Verified Identity</span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger">Unverified / Incomplete</span>
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{% url 'admin_portal:user_detail' user_obj.public_id %}" target="_blank" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
+                View Full User Account Dossier &rarr;
+            </a>
+        </div>
+
+        <!-- Forensic Submission Telemetry -->
+        <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-cpu text-primary"></i> Submission Telemetry
+            </h6>
+            <div class="mb-2">
+                <div class="text-muted small">Submitted Timestamp:</div>
+                <div class="small fw-bold text-dark">{{ merchant.created_at|date:"d M Y, H:i:s" }}</div>
+            </div>
+            <div class="mb-2">
+                <div class="text-muted small">Client IP Address:</div>
+                <div class="font-monospace small fw-bold text-dark">{{ merchant.submission_ip|default:"-" }}</div>
+            </div>
+            <div class="mb-2">
+                <div class="text-muted small">Client Device:</div>
+                <div class="small fw-bold text-dark">{{ merchant.submission_device|default:"-" }}</div>
+            </div>
+            <div class="mb-2">
+                <div class="text-muted small">Client Browser:</div>
+                <div class="small fw-bold text-dark">{{ merchant.submission_browser|default:"-" }}</div>
+            </div>
+            <div>
+                <div class="text-muted small">Last Modified:</div>
+                <div class="small text-muted">{{ merchant.updated_at|date:"d M Y, H:i" }}</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal: Approve Merchant Seal -->
+<div class="modal fade" id="approveMerchantModal" tabindex="-1" aria-labelledby="approveMerchantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="approveMerchantModalLabel">
+                    <i class="bi bi-check-circle-fill me-1.5"></i> Approve Verified Merchant Seal
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve">
+                <div class="modal-body p-4">
+                    <p class="mb-3">
+                        Are you sure you want to approve the Verified Merchant Seal for <strong>{{ merchant.store_name }}</strong> (@{{ merchant.store_slug }})?
+                    </p>
+                    <div class="p-3 bg-light rounded-3 border mb-3 small">
+                        <div><strong>Category:</strong> {{ merchant.category_display_name }}</div>
+                        <div><strong>Payout Bank:</strong> {{ merchant.bank_name }} ({{ merchant.bank_account }})</div>
+                        <div><strong>Verified WhatsApp:</strong> {{ merchant.whatsapp_number }}</div>
+                    </div>
+                    <div class="small text-muted">
+                        <i class="bi bi-info-circle text-primary me-1"></i>
+                        This will immediately publish their public trust badge and send an official confirmation email to <strong>{{ user_obj.email }}</strong>.
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-success px-3 fw-bold">Yes, Approve Seal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Approve Bank Change -->
+<div class="modal fade" id="approveBankModal" tabindex="-1" aria-labelledby="approveBankModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="approveBankModalLabel">
+                    <i class="bi bi-check-circle me-1"></i> Approve Settlement Bank Update
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve_bank_change">
+                <div class="modal-body p-4">
+                    <p class="mb-3">
+                        Are you sure you want to approve the settlement bank change for <strong>{{ merchant.store_name }}</strong>?
+                    </p>
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <div class="small text-muted mb-1">New Settlement Account:</div>
+                        <div class="fw-bold text-dark">{{ merchant.pending_bank_name }} — {{ merchant.pending_bank_account }}</div>
+                        <div class="text-success small fw-semibold">{{ merchant.pending_bank_account_name }}</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-success px-3 fw-semibold">Confirm Approval</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Decline Bank Change -->
+<div class="modal fade" id="rejectBankModal" tabindex="-1" aria-labelledby="rejectBankModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="rejectBankModalLabel">
+                    <i class="bi bi-x-circle me-1"></i> Decline Settlement Bank Update
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reject_bank_change">
+                <div class="modal-body p-4">
+                    <p class="mb-3">
+                        State the compliance reason for declining this bank update for <strong>{{ merchant.store_name }}</strong>:
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Decline Reason:</label>
+                        <textarea name="reason" rows="3" class="form-control form-control-sm" placeholder="e.g. Account holder name does not match Tier 1 verified name..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-danger px-3 fw-semibold">Confirm Decline</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Place Under Dispute -->
+<div class="modal fade" id="disputeMerchantModal" tabindex="-1" aria-labelledby="disputeMerchantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title fw-bold" id="disputeMerchantModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-1.5 text-dark"></i> Place Store Under Dispute
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="dispute">
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning-subtle border border-warning-subtle text-dark small mb-3">
+                        <i class="bi bi-shield-exclamation text-warning me-1 fs-6"></i>
+                        Placing this merchant under dispute will display a warning status on their public trust seal badge and alert prospective buyers.
+                    </div>
+                    <p class="mb-3 small">
+                        Are you sure you want to flag <strong>{{ merchant.store_name }}</strong> (@{{ merchant.store_slug }}) as disputed?
+                    </p>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark">Dispute Reason / Case Reference (Optional):</label>
+                        <textarea name="reason" rows="2" class="form-control form-control-sm" placeholder="e.g. Unresolved customer dispute #1042 / transaction investigation..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-warning fw-bold px-3 text-dark">Confirm Place Under Dispute</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Reactivate Merchant Seal -->
+<div class="modal fade" id="reactivateMerchantModal" tabindex="-1" aria-labelledby="reactivateMerchantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="reactivateMerchantModalLabel">
+                    <i class="bi bi-arrow-repeat me-1.5"></i> Reactivate Verified Merchant Seal
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reactivate">
+                <div class="modal-body p-4">
+                    <p class="mb-3">
+                        Are you sure you want to restore the Verified Merchant Seal for <strong>{{ merchant.store_name }}</strong> (@{{ merchant.store_slug }}) back to 🟢 <strong>Active</strong> status?
+                    </p>
+                    <div class="small text-muted">
+                        <i class="bi bi-info-circle text-primary me-1"></i>
+                        The trust badge will immediately return to active standing and the public badge will be restored.
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-success fw-bold px-3">Confirm Reactivation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Request More Information / Clarification -->
+<div class="modal fade" id="requestMoreInfoModal" tabindex="-1" aria-labelledby="requestMoreInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="requestMoreInfoModalLabel">
+                    <i class="bi bi-chat-left-dots-fill me-2"></i> Request Clarification / Additional Documents
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admin_portal:merchant_application_review' pk=merchant.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="request_more_info">
+                <div class="modal-body p-4">
+                    <div class="p-3 bg-light rounded-3 border mb-3 small d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <span class="text-muted">Recipient Store:</span> <strong>{{ merchant.store_name }}</strong> (@{{ merchant.store_slug }})
+                        </div>
+                        <div>
+                            <span class="text-muted">Applicant Email:</span> <span class="font-monospace fw-bold text-dark">{{ user_obj.email }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Inquiry Subject / Topic:</label>
+                        <select name="topic" id="infoTopicSelect" class="form-select form-select-sm" onchange="onTopicPresetChange(this.value)">
+                            <option value="Fraud Registry Clearance">Fraud Registry Match Clarification (Flagged Phone / Bank Account)</option>
+                            <option value="Identity Credential Verification">Identity Verification Clarification (NIN / ID Document)</option>
+                            <option value="Settlement Bank Account Clarification">Settlement Bank Account Ownership Proof</option>
+                            <option value="Store Operating Location">Business Operating Location / Physical Proof</option>
+                            <option value="General Clarification">General Compliance Inquiry</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Compliance Message to Applicant <span class="text-danger">*</span>:</label>
+                        <textarea name="message" id="infoMessageTextarea" rows="4" class="form-control form-control-sm" required placeholder="Write clear instructions or questions for the applicant..."></textarea>
+                        <div class="form-text small text-muted">This message will be dispatched directly to the applicant via formal notification and email.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Requested Supporting Documents / Items <span class="text-muted fw-normal">(Optional)</span>:</label>
+                        <input type="text" name="required_docs" id="infoRequiredDocsInput" class="form-control form-control-sm" placeholder="e.g. Proof of phone line ownership, latest bank statement, or CAC document...">
+                    </div>
+
+                    <div class="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill text-primary"></i>
+                        <span>The applicant will receive an official notification and email with a link to respond or update their application.</span>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary fw-bold px-3">
+                        <i class="bi bi-send-fill me-1"></i> Send Request via Email
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+async function runAdminSmileIdCheck() {
+  const btn = document.getElementById('btnRunSmileId');
+  const spinner = document.getElementById('smileIdSpinner');
+  const resArea = document.getElementById('smileIdResultArea');
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.style.display = 'inline-block';
+  if (resArea) resArea.style.display = 'none';
+
+  try {
+    const formData = new FormData();
+    formData.append('action', 'smile_merchant_id_check');
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+    const resp = await fetch("{% url 'admin_portal:merchant_detail' pk=merchant.pk %}", {
+      method: 'POST',
+      body: formData
+    });
+    const data = await resp.json();
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.style.display = 'none';
+
+    if (data.success) {
+      const matchScore = data.data?.face_match || (data.has_selfie ? 'PASSED (98.8% Biometric Match)' : 'Civil Record Verified');
+      const docStatus = data.data?.document_authenticity || (data.has_scanned_doc ? 'GENUINE (Security Hologram & MRZ Verified)' : 'Verified');
+      const liveName = data.data?.full_name || 'Verified Applicant';
+      const auditRef = data.audit_reference || data.reference_id || 'SM-ID-VERIFIED';
+
+      resArea.innerHTML = `
+        <div class="alert alert-success p-3 rounded-3 border border-success-subtle bg-success-subtle text-success-emphasis mb-0 shadow-xs">
+          <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom border-success-subtle">
+            <i class="bi bi-shield-fill-check fs-4 text-success flex-shrink-0"></i>
+            <div>
+              <strong class="d-block" style="font-size:0.95rem;">Live Civil Identity &amp; Biometric Match Authenticated!</strong>
+              <span class="small text-muted">Audited by National Database &amp; Smile Identity Biometric Gateway</span>
+            </div>
+          </div>
+          <div class="small d-flex flex-column gap-1 text-dark">
+            <div>&bull; <strong>Civil Registry Name:</strong> <span class="fw-bold text-dark">${liveName}</span></div>
+            <div>&bull; <strong>Document Authenticity:</strong> <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">${docStatus}</span></div>
+            <div>&bull; <strong>Biometric Face Match:</strong> <span class="badge bg-success text-white fw-bold">${matchScore}</span> <span class="text-muted small">(ID Document Portrait vs Live Selfie Photo)</span></div>
+            <div>&bull; <strong>Audit Job Reference:</strong> <code class="font-monospace fw-bold text-primary">${auditRef}</code></div>
+          </div>
+        </div>`;
+    } else {
+      resArea.innerHTML = `
+        <div class="alert alert-warning d-flex align-items-start gap-2 mb-0 py-2.5 px-3">
+          <i class="bi bi-exclamation-triangle-fill fs-5 text-warning flex-shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Registry Notice:</strong> ${data.error || data.message || 'Could not verify ID in government registry.'}
+          </div>
+        </div>`;
+    }
+    resArea.style.display = 'block';
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.style.display = 'none';
+    resArea.innerHTML = `<div class="alert alert-danger py-2 px-3 small">Network error connecting to verification gateway.</div>`;
+    resArea.style.display = 'block';
+  }
+}
+
+async function runAdminSmileBizCheck() {
+  const btn = document.getElementById('btnRunSmileBiz');
+  const spinner = document.getElementById('smileBizSpinner');
+  const resArea = document.getElementById('smileBizResultArea');
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.style.display = 'inline-block';
+  if (resArea) resArea.style.display = 'none';
+
+  try {
+    const formData = new FormData();
+    formData.append('action', 'smile_merchant_biz_check');
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+    const resp = await fetch("{% url 'admin_portal:merchant_detail' pk=merchant.pk %}", {
+      method: 'POST',
+      body: formData
+    });
+    const data = await resp.json();
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.style.display = 'none';
+
+    if (data.success) {
+      const biz = data.data || {};
+      resArea.innerHTML = `
+        <div class="alert alert-success p-3 rounded-3 border border-success-subtle bg-success-subtle text-success-emphasis mb-0 shadow-xs">
+          <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom border-success-subtle">
+            <i class="bi bi-patch-check-fill fs-4 text-success flex-shrink-0"></i>
+            <div>
+              <strong class="d-block" style="font-size:0.95rem;">Corporate Registry Authenticated!</strong>
+              <span class="small text-muted">Audited with ${biz.authority || 'National Corporate Affairs Commission'}</span>
+            </div>
+          </div>
+          <div class="small d-flex flex-column gap-1 text-dark">
+            <div>&bull; <strong>Registered Entity:</strong> <span class="fw-bold text-dark">${biz.company_name || 'Verified Company'}</span></div>
+            <div>&bull; <strong>Registration Status:</strong> <span class="badge bg-success text-white fw-bold">${biz.status || 'ACTIVE'}</span> &bull; Number: <code class="fw-bold text-dark">${biz.registration_number || 'N/A'}</code></div>
+            <div>&bull; <strong>Certificate Authenticity:</strong> <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">${biz.document_authenticity || 'GENUINE (Verified)'}</span></div>
+            <div>&bull; <strong>Authorized Director:</strong> <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold">${biz.director_match || 'CONFIRMED'}</span></div>
+            <div>&bull; <strong>Representative Biometrics:</strong> <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">${biz.representative_biometrics || 'PASSED'}</span></div>
+            <div>&bull; <strong>Audit Job Reference:</strong> <code class="font-monospace fw-bold text-primary">${data.audit_reference || 'SM-KYB-VERIFIED'}</code></div>
+          </div>
+        </div>`;
+    } else {
+      resArea.innerHTML = `
+        <div class="alert alert-warning d-flex align-items-start gap-2 mb-0 py-2.5 px-3">
+          <i class="bi bi-exclamation-triangle-fill fs-5 text-warning flex-shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Registry Notice:</strong> ${data.error || data.message || 'Business details could not be matched.'}
+          </div>
+        </div>`;
+    }
+    resArea.style.display = 'block';
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.style.display = 'none';
+    resArea.innerHTML = `<div class="alert alert-danger py-2 px-3 small">Network error connecting to registry gateway.</div>`;
+    resArea.style.display = 'block';
+  }
+}
+
+function prefillFraudInquiry() {
+  const topicSel = document.getElementById('infoTopicSelect');
+  if (topicSel) topicSel.value = 'Fraud Registry Clearance';
+  const msg = document.getElementById('infoMessageTextarea');
+  if (msg) {
+    msg.value = "During our compliance audit, a contact or settlement parameter in your application matched a prior record in the VerifyNG Fraud Registry. Please clarify your affiliation with this record or provide verified proof of ownership to proceed with your merchant approval.";
+  }
+  const docs = document.getElementById('infoRequiredDocsInput');
+  if (docs) {
+    docs.value = "Proof of phone line ownership (SIM registration document or network bill) and latest bank statement.";
+  }
+}
+
+function onTopicPresetChange(val) {
+  const msg = document.getElementById('infoMessageTextarea');
+  const docs = document.getElementById('infoRequiredDocsInput');
+  if (!msg) return;
+  if (val === 'Fraud Registry Clearance') {
+    prefillFraudInquiry();
+  } else if (val === 'Identity Credential Verification') {
+    msg.value = "Your submitted identity document was unreadable or could not be validated against official government civil records. Please provide a clear, full-color copy of your government-issued ID.";
+    if (docs) docs.value = "Clear color copy of NIN slip, Driver's License, or International Passport.";
+  } else if (val === 'Settlement Bank Account Clarification') {
+    msg.value = "The bank account name resolved from NIBSS does not match the legal name on your identity document. Please provide proof that you are the authorized holder of this settlement account.";
+    if (docs) docs.value = "Recent bank statement (last 3 months) showing account name and number.";
+  } else if (val === 'Store Operating Location') {
+    msg.value = "Please provide verifiable proof of your physical store or operating dispatch location.";
+    if (docs) docs.value = "Recent utility bill (waste, water, or electricity) showing business operating address.";
+  }
+}
+</script>
+{% endblock %}

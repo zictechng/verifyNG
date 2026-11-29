@@ -518,13 +518,25 @@ def format_check_result_html(result: Dict[str, Any]) -> Tuple[str, Optional[Dict
             f"<b>Category:</b> {html.escape(m.category or 'Merchant')} • {html.escape(m.operating_state or 'Nigeria')}",
         ]
 
-        if m.display_bank_on_seal and m.bank_account and m.bank_name:
+        if is_active and m.display_bank_on_seal and m.bank_account and m.bank_name:
             acc_name = f" ({html.escape(m.bank_account_name)})" if m.bank_account_name else ""
             lines.extend([
                 "",
                 "🔒 <b>Verified Settlement Bank Binding:</b>",
                 f"🏦 {html.escape(m.bank_name)}: <code>{html.escape(m.bank_account)}</code>{acc_name}",
                 "<i>⚠️ Rule: Pay ONLY to this verified settlement account to stay 100% protected.</i>",
+            ])
+        elif not is_active and m.status == 'pending':
+            lines.extend([
+                "",
+                "⏳ <b>Application Notice:</b> Under Compliance Review",
+                "<i>⚠️ This merchant application has not yet been approved. It does not carry verified trust seal protection.</i>",
+            ])
+        elif not is_active and m.status in ('suspended', 'rejected'):
+            lines.extend([
+                "",
+                f"🚨 <b>Application Notice:</b> {html.escape(m.get_status_display())}",
+                "<i>⚠️ This merchant seal is currently inactive / suspended.</i>",
             ])
 
         fraud = result.get("fraud_data")

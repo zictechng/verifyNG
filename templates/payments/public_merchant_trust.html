@@ -49,13 +49,21 @@
         <!-- Official Seal Status Indicator Pill (Always Visible & Crystal Clear) -->
         <div class="mb-3">
           {% if merchant.status == 'active' %}
-            <p></p>
+            
           {% elif merchant.status == 'disputed' or merchant.status == 'under_dispute' %}
-                <p></p>
+            <span class="badge bg-warning text-dark border border-white-50 px-3.5 py-1.5 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" style="font-size:0.85rem;letter-spacing:0.5px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              SEAL UNDER DISPUTE
+            </span>
           {% elif merchant.status == 'suspended' %}
             <span class="badge bg-danger text-white border border-white-50 px-3.5 py-1.5 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" style="font-size:0.85rem;letter-spacing:0.5px;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
               SEAL TEMPORARILY SUSPENDED
+            </span>
+          {% elif merchant.status == 'rejected' %}
+            <span class="badge bg-danger text-white border border-white-50 px-3.5 py-1.5 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" style="font-size:0.85rem;letter-spacing:0.5px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              APPLICATION DECLINED / UNVERIFIED
             </span>
           {% else %}
             <span class="badge bg-light text-dark px-3.5 py-1.5 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" style="font-size:0.85rem;letter-spacing:0.5px;">
@@ -95,6 +103,21 @@
                 <circle cx="12" cy="12" r="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
                 <line x1="8" y1="8" x2="16" y2="16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
                 <line x1="16" y1="8" x2="8" y2="16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+          {% elif merchant.status == 'rejected' %}
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Application Declined">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                <circle cx="12" cy="12" r="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+                <line x1="9" y1="9" x2="15" y2="15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="15" y1="9" x2="9" y2="15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+          {% elif merchant.status == 'pending' %}
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Verification Pending Review">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                <circle cx="12" cy="12" r="11" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+                <polyline points="12 7 12 12 15 14" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
               </svg>
             </span>
           {% endif %}
@@ -146,24 +169,79 @@
         {% endif %}
       </div>
 
+      <!-- Public Trust Status Notice for Inactive/Pending/Suspended Profiles -->
+      {% if merchant.status == 'pending' %}
+      <div class="alert alert-info border-info-subtle bg-info-subtle text-info-emphasis rounded-4 p-3.5 mb-4 shadow-sm d-flex align-items-start gap-3">
+        <i class="bi bi-hourglass-split fs-4 flex-shrink-0 text-info"></i>
+        <div>
+          <div class="fw-bold mb-0.5">Verification Application Pending Review</div>
+          <div class="small">
+            This merchant's application was submitted on {{ merchant.created_at|date:"M d, Y" }} and is currently under review by our compliance desk. This store has <strong>not yet received an active Trust Seal</strong>. Buyers should exercise standard caution until verification is complete.
+          </div>
+        </div>
+      </div>
+      {% elif merchant.status == 'suspended' %}
+      <div class="alert alert-danger border-danger-subtle bg-danger-subtle text-danger-emphasis rounded-4 p-4 mb-4 shadow-sm">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle bg-danger text-white p-2.5 d-inline-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width:42px;height:42px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
+              <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">CONSUMER ALERT</span>
+              <span class="fw-bold fs-6">Verified Trust Seal Suspended</span>
+            </div>
+            <p class="mb-2 small" style="line-height:1.6;">
+              The Verified Merchant Seal for <strong>{{ merchant.store_name }}</strong> (@{{ merchant.store_slug }}) was suspended by VerifyNG compliance. Reason: <strong>{{ merchant.rejection_reason|default:"Investigation into customer transaction disputes or policy non-compliance in progress." }}</strong>
+            </p>
+            <div class="p-2.5 rounded-3 bg-white border border-danger-subtle text-danger small fw-semibold mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+              <span>DO NOT PAY: Transactions with this store currently do NOT carry VerifyNG trust or dispute protection.</span>
+            </div>
+            <a href="{% url 'reports:create' %}?merchant_slug={{ merchant.store_slug }}" class="btn btn-danger btn-sm rounded-pill px-3.5 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5">
+              <i class="bi bi-shield-exclamation"></i> Open Dispute / Submit Receipt
+            </a>
+          </div>
+        </div>
+      </div>
+      {% elif merchant.status == 'rejected' %}
+      <div class="alert alert-danger border-danger-subtle bg-danger-subtle text-danger-emphasis rounded-4 p-3.5 mb-4 shadow-sm d-flex align-items-start gap-3">
+        <i class="bi bi-x-circle-fill fs-4 flex-shrink-0 text-danger"></i>
+        <div>
+          <div class="fw-bold mb-0.5">Application Declined / Not Verified</div>
+          <div class="small">
+            This merchant is not verified by VerifyNG. The trust seal application was declined.
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
       <!-- Clean Public Share & Bio Link Bar (Below Hero, Zero Clutter) -->
       <div class="card border rounded-4 shadow-sm bg-white mb-4 overflow-hidden">
         <div class="card-body p-3 p-sm-3.5 d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2.5">
           <div class="d-flex align-items-center gap-2 min-w-0">
-            <span class="badge bg-success text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:24px;height:24px;">
-              <i class="bi bi-shield-check" style="font-size:12px;"></i>
+            <span class="badge {% if merchant.status == 'active' %}bg-success{% elif merchant.status == 'suspended' or merchant.status == 'rejected' %}bg-danger{% elif merchant.status in 'disputed under_dispute' %}bg-warning text-dark{% else %}bg-secondary{% endif %} text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:24px;height:24px;">
+              <i class="bi {% if merchant.status == 'active' %}bi-shield-check{% elif merchant.status == 'suspended' or merchant.status == 'rejected' %}bi-shield-x{% elif merchant.status in 'disputed under_dispute' %}bi-shield-exclamation text-dark{% else %}bi-hourglass-split{% endif %}" style="font-size:12px;"></i>
             </span>
             <div class="text-truncate">
-              <span class="text-muted small d-block" style="font-size:0.75rem;">Official Verification Bio Link:</span>
+              <span class="text-muted small d-block" style="font-size:0.75rem;">
+                {% if merchant.status == 'active' %}Official Verification Bio Link:
+                {% elif merchant.status == 'suspended' %}Suspended Profile Link:
+                {% elif merchant.status == 'rejected' %}Unverified Profile Link:
+                {% else %}Application Bio Link (Under Review):
+                {% endif %}
+              </span>
               <strong class="font-monospace text-dark text-truncate d-block" style="font-size:0.88rem;">verifyng.com/trust-seal/v/{{ merchant.store_slug }}</strong>
             </div>
           </div>
 
           <div class="d-flex align-items-center gap-2 flex-shrink-0">
-            <!-- 1-Click WhatsApp Share -->
+            {% if merchant.status == 'active' %}
+            <!-- 1-Click WhatsApp Share (Only for Verified Merchants) -->
             <a href="{{ whatsapp_share_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm" style="background-color:#25D366;border-color:#25D366;font-size:0.85rem;">
               <i class="bi bi-whatsapp"></i> WhatsApp
             </a>
+            {% endif %}
 
             <!-- Native Share / Copy Link -->
             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold shadow-sm d-inline-flex align-items-center gap-1.5" onclick="shareTrustBadge('{{ full_bio_url }}', '{{ merchant.store_name|escapejs }}')" style="font-size:0.85rem;">
@@ -222,17 +300,21 @@
         <div class="col-sm-6">
           <div class="card border rounded-3 p-3 h-100 bg-white shadow-sm">
             <div class="d-flex align-items-center gap-3">
-              <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:44px;height:44px;background:#eff6ff;border:1px solid #bfdbfe;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+              <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:44px;height:44px;{% if merchant.status == 'active' %}background:#eff6ff;border:1px solid #bfdbfe;{% elif merchant.status in 'disputed under_dispute' %}background:#fffbeb;border:1px solid #fde68a;{% elif merchant.status in 'suspended rejected' %}background:#fef2f2;border:1px solid #fecaca;{% else %}background:#f8fafc;border:1px solid #e2e8f0;{% endif %}">
+                {% if merchant.status == 'active' %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                {% elif merchant.status in 'suspended rejected' %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                {% elif merchant.status in 'disputed under_dispute' %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                {% else %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {% endif %}
               </div>
               <div>
                 <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem;letter-spacing:0.5px;">Merchant Type</div>
-                <div class="fw-bold text-dark mb-0" style="font-size:1.05rem;">
-                  {% if merchant.merchant_type == 'cac_business' %}
-                    <span class="text-primary">Corporate Entity (CAC)</span>
-                  {% else %}
-                    <span class="text-dark">Verified Solopreneur</span>
-                  {% endif %}
+                <div class="fw-bold mb-0 {{ merchant.badge_type_css_class }}" style="font-size:1.05rem;">
+                  {{ merchant.badge_type_display }}
                 </div>
               </div>
             </div>
@@ -246,7 +328,11 @@
         <div class="card-header bg-light py-3 px-4 border-bottom">
           <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><rect x="3" y="21" width="18" height="2"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><line x1="4" y1="10" x2="4" y2="21"/><line x1="20" y1="10" x2="20" y2="21"/><line x1="8" y1="14" x2="8" y2="17"/><line x1="12" y1="14" x2="12" y2="17"/><line x1="16" y1="14" x2="16" y2="17"/></svg>
-            Authenticated Settlement Bank Account
+            {% if merchant.status == 'active' %}
+              Authenticated Settlement Bank Account
+            {% else %}
+              Settlement Bank Account (Verification Pending)
+            {% endif %}
           </h6>
         </div>
         <div class="card-body p-4">
@@ -259,7 +345,14 @@
               <div class="col-sm-8 fw-bold text-dark">{{ merchant.bank_name }}</div>
 
               <div class="col-sm-4 text-muted small fw-semibold">Account Name:</div>
-              <div class="col-sm-8 fw-bold text-success">{{ merchant.bank_account_name|default:"Official Verified Account" }}</div>
+              <div class="col-sm-8 fw-bold {% if merchant.status == 'active' %}text-success{% elif merchant.status == 'suspended' %}text-danger{% else %}text-secondary{% endif %}">
+                {{ merchant.bank_account_name|default:"Official Account" }}
+                {% if merchant.status == 'suspended' %}
+                  <span class="badge bg-danger text-white ms-1 fw-bold" style="font-size:0.75rem;">(SUSPENDED — DO NOT PAY)</span>
+                {% elif merchant.status != 'active' %}
+                  <span class="badge bg-secondary-subtle text-secondary ms-1 fw-semibold" style="font-size:0.75rem;">(Pending Verification)</span>
+                {% endif %}
+              </div>
 
               <div class="col-sm-4 text-muted small fw-semibold">NUBAN Number:</div>
               <div class="col-sm-8 fw-bold text-dark font-monospace">{{ merchant.masked_bank_account }}</div>
@@ -270,12 +363,17 @@
       {% else %}
       <div class="card border rounded-4 shadow-sm mb-4 bg-light">
         <div class="card-body p-3.5 d-flex align-items-center gap-3">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:#f0fdf4;border:1px solid #bbf7d0;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;{% if merchant.status == 'active' %}background:#f0fdf4;border:1px solid #bbf7d0;{% else %}background:#f8fafc;border:1px solid #cbd5e1;{% endif %}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{% if merchant.status == 'active' %}#16a34a{% else %}#64748b{% endif %}" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
           </div>
           <div>
-            <div class="fw-bold text-dark" style="font-size:0.95rem;">Settlement Banking Identity Verified</div>
-            <div class="text-muted small">This merchant's official Nigerian bank account and legal identity have been validated against NIBSS central switch records.</div>
+            {% if merchant.status == 'active' %}
+              <div class="fw-bold text-dark" style="font-size:0.95rem;">Settlement Banking Identity Verified</div>
+              <div class="text-muted small">This merchant's official Nigerian bank account and legal identity have been validated against NIBSS central switch records.</div>
+            {% else %}
+              <div class="fw-bold text-muted" style="font-size:0.95rem;">Settlement Banking Verification in Progress</div>
+              <div class="text-muted small">Banking details have been submitted and are undergoing compliance review.</div>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -334,13 +432,17 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
             Buyer Protection &amp; Dispute Channel
           </h6>
-          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">
-            AUTHENTICATED VENDOR
+          <span class="badge {% if merchant.status == 'active' %}bg-primary-subtle text-primary border border-primary-subtle{% elif merchant.status == 'suspended' or merchant.status == 'rejected' %}bg-danger-subtle text-danger border border-danger-subtle{% elif merchant.status in 'disputed under_dispute' %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %} rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">
+            {% if merchant.status == 'active' %}AUTHENTICATED VENDOR{% elif merchant.status == 'suspended' %}SEAL SUSPENDED{% elif merchant.status == 'rejected' %}UNVERIFIED STORE{% elif merchant.status in 'disputed under_dispute' %}UNDER DISPUTE{% else %}VERIFICATION PENDING{% endif %}
           </span>
         </div>
         <div class="card-body p-4">
           <p class="text-secondary small mb-3" style="line-height:1.6;">
-            This merchant's legal identity and NIBSS settlement account are verified on VerifyNG. If you paid into this account and encountered order non-delivery, fraudulent substitution, or an unfulfilled transaction, you are protected under our dispute protocol.
+            {% if merchant.status == 'active' %}
+              This merchant's legal identity and NIBSS settlement account are verified on VerifyNG. If you paid into this account and encountered order non-delivery, fraudulent substitution, or an unfulfilled transaction, you are protected under our dispute protocol.
+            {% else %}
+              This store is currently {{ merchant.get_status_display|lower }}. If you have transacted with this merchant or encountered an issue, you may lodge a report with VerifyNG compliance.
+            {% endif %}
           </p>
 
           <div class="p-3 rounded-3 mb-3" style="background:#f8fafc;border:1px dashed #cbd5e1;">
@@ -386,6 +488,7 @@
           </a>
         </div>
 
+        {% if merchant.status == 'active' %}
         <div class="p-4">
           <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
             <i class="bi bi-megaphone-fill text-primary"></i> Share With Customers on WhatsApp &amp; Social Media
@@ -451,6 +554,17 @@
             </button>
           </div>
         </div>
+        {% else %}
+        <div class="p-4 text-center">
+          <div class="py-2">
+            <i class="bi bi-hourglass-split fs-2 text-muted mb-2 d-block"></i>
+            <h6 class="fw-bold text-dark mb-1">Marketing Toolkit Unlocks When Seal is Active</h6>
+            <p class="text-muted small mb-0 mx-auto" style="max-width:480px;">
+              Your application is currently <strong>{{ merchant.get_status_display }}</strong>. Once approved by compliance, your shareable badge links, WhatsApp customer reassurance card, and website embed script will activate here.
+            </p>
+          </div>
+        </div>
+        {% endif %}
       </div>
       {% endif %}
 

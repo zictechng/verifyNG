@@ -300,6 +300,9 @@ def get_compliance_review_queue(category_filter='all', search_query=''):
         for m in merch_qs:
             u = m.user
             name = m.store_name or (u.get_full_name() or u.username)
+            country_code = getattr(m, 'business_country', None) or getattr(m, 'id_country', None) or getattr(m, 'country', 'NG') or 'NG'
+            reg_id = getattr(m, 'business_reg_number', None) or getattr(m, 'id_number', None) or getattr(m, 'cac_reg_number', '') or '—'
+            doc_type = "Corporate Business Registry" if getattr(m, 'merchant_type', '') in ('business', 'cac_business') else "Individual Government ID"
             item = {
                 'id': f"merch_{m.id}",
                 'category': 'merchant_trust',
@@ -307,19 +310,19 @@ def get_compliance_review_queue(category_filter='all', search_query=''):
                 'category_badge': 'badge bg-success text-white',
                 'title': m.store_name or "Merchant Store",
                 'subtitle': f"Owner: {u.get_full_name() or u.username} · {u.email}",
-                'document_type': "Merchant Trust Seal Audit",
-                'id_number': m.cac_reg_number or '—',
-                'country': m.country or 'NG',
-                'country_name': 'Nigeria' if m.country == 'NG' else (m.country or 'Nigeria'),
+                'document_type': f"Merchant Seal ({doc_type})",
+                'id_number': reg_id,
+                'country': country_code,
+                'country_name': 'Nigeria' if country_code == 'NG' else country_code,
                 'submitted_at': m.created_at,
                 'status': 'pending',
                 'status_label': 'Trust Seal Audit',
-                'review_url': reverse('admin_portal:merchant_detail', kwargs={'pk': m.pk}),
+                'review_url': reverse('admin_portal:merchant_application_review', kwargs={'pk': m.pk}),
                 'user': u,
             }
             if not q_str or (
                 q_str in (m.store_name or '').lower() or
-                q_str in (m.cac_reg_number or '').lower() or
+                q_str in (reg_id or '').lower() or
                 q_str in u.username.lower() or
                 q_str in u.email.lower()
             ):

@@ -1,5 +1,5 @@
 from django.urls import path
-from payments.merchant_views import AdminMerchantListView, AdminMerchantDetailView
+from payments.merchant_views import AdminMerchantListView, AdminMerchantDetailView, AdminMerchantApplicationReviewView
 from dashboard.admin_views import (
     # Existing
     AdminMenuAccessView,
@@ -169,6 +169,7 @@ urlpatterns = [
     # ── Merchant Trust Badges ────────────────────────────────────────────────
     path('merchants/', AdminMerchantListView.as_view(), name='merchants'),
     path('merchants/<int:pk>/', AdminMerchantDetailView.as_view(), name='merchant_detail'),
+    path('merchants/<int:pk>/review/', AdminMerchantApplicationReviewView.as_view(), name='merchant_application_review'),
 
     # ── Platform Settings ────────────────────────────────────────────────────
     path('settings/platform/', AdminPlatformSettingsView.as_view(), name='platform_settings'),

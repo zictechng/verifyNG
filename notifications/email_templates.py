@@ -1042,6 +1042,51 @@ def build_merchant_badge_revoked(store_name: str, username: str, reason: str = "
         return subject, _html_fallback(subject, fallback_html), f"Hi {username}, your seal for {store_name} has been suspended: {reason_clean}"
 
 
+def build_merchant_info_requested(
+    store_name: str,
+    username: str,
+    subject_topic: str = "",
+    message: str = "",
+    required_docs: str = ""
+) -> Tuple[str, str, str]:
+    site_name, site_url = _get_site_meta()
+    topic_clean = subject_topic or "Verification Clarification"
+    subject = f"Action Required: Information Requested for {store_name} — {site_name}"
+
+    docs_html = ""
+    if required_docs and required_docs.strip():
+        docs_html = f"""
+        <div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:12px 16px;border-radius:6px;margin:12px 0;">
+            <strong style="color:#15803d;font-size:13px;">Requested Supporting Documents / Items:</strong>
+            <p style="color:#166534;margin:4px 0 0;font-size:13px;">{required_docs}</p>
+        </div>
+        """
+
+    body_html = f"""
+    <p>Our compliance team is currently reviewing your <strong>Verified Merchant Trust Seal</strong> application for <strong>{store_name}</strong>.</p>
+    <p>Before we can finalize your verification and activate your public seal badge, we require additional clarification regarding your application details:</p>
+    <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:6px;margin:16px 0;">
+        <h4 style="margin:0 0 6px;color:#1e40af;font-size:14px;">Compliance Inquiry: {topic_clean}</h4>
+        <p style="margin:0;font-size:13px;color:#1e3a8a;line-height:1.6;white-space:pre-wrap;">{message}</p>
+    </div>
+    {docs_html}
+    <p>Please reply directly to this notice or log in to your merchant dashboard to update your application details.</p>
+    """
+    try:
+        html_body, text_body = render_email('generic_notification', {
+            'user_name': username,
+            'heading': f"Information Requested: {store_name}",
+            'body_html': body_html,
+            'cta_url': f"{site_url}/trust-badge/apply/",
+            'cta_label': "Review Application & Respond →",
+        })
+        return subject, html_body, text_body
+    except Exception:
+        fallback_html = f"<h2>Information Requested</h2><p>Hi {username}, our compliance team has requested clarification for {store_name}:<br><br>{message}</p>"
+        return subject, _html_fallback(subject, fallback_html), f"Hi {username},\n\nOur compliance team has requested clarification for {store_name}:\n{message}"
+
+
+
 def build_merchant_bank_approved(store_name: str, username: str, new_bank: str, new_account: str, account_name: str) -> Tuple[str, str, str]:
     site_name, site_url = _get_site_meta()
     subject = f"Settlement Bank Update Approved: {store_name} — {site_name}"
