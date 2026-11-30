@@ -1,8 +1,7 @@
 {% extends "public/base.html" %}
-{% load static %}
-{% load humanize %}
+{% load static humanize i18n %}
 
-{% block title %}Public Record Lookup — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Public Record Lookup" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -223,12 +222,11 @@
             ">
                         <!-- Header Card -->
             <div class="text-center mb-4">
-                <span class="vng-badge-trust mb-2">Public Trust & Safety Search</span>
-                <h1 class="h3 fw-bold">Check Before You Trust: Individual & Business Lookup</h1>
+                <span class="vng-badge-trust mb-2">{% trans "Public Trust & Safety Search" %}</span>
+                <h1 class="h3 fw-bold">{% trans "Check Before You Trust: Individual & Business Lookup" %}</h1>
                 <p class="mb-3" style="font-size: 15px; line-height: 1.55; color: #475569; max-width: 620px; margin: 0 auto;">
-                    Verify prospective tenants, contractors, sellers, real-estate companies, or business partners. Check to confirmed identity, workplace certificates, business activities, before you commit money or property and report any misconduct.
+                    {% trans "Verify prospective tenants, contractors, sellers, real-estate companies, or business partners. Check to confirm identity, workplace certificates, and business activities before you commit money or property and report any misconduct." %}
                 </p>
-                
             </div>
             
             <!-- ── 1-Minute Trust & Safety Advisory (Auto-hides when results are loaded) ── -->
@@ -260,10 +258,10 @@
                         </div>
                         <div class="flex-grow-1 min-w-0">
                             <div class="fw-bold text-dark mb-1" style="font-size: 0.885rem; letter-spacing: -0.01em;">
-                                A 1-minute check can protect your hard-earned money
+                                {% trans "A 1-minute check can protect your hard-earned money" %}
                             </div>
                             <div class="text-secondary" style="font-size: 0.95rem; line-height: 1.45;">
-                                Before paying deposits, transferring funds, or closing deals, verify who you are dealing with. A quick search helps you avoid impersonators, fake sellers, and financial scams.
+                                {% trans "Before paying deposits, transferring funds, or closing deals, verify who you are dealing with. A quick search helps you avoid impersonators, fake sellers, and financial scams." %}
                             </div>
                         </div>
                     </div>
@@ -272,24 +270,22 @@
             <!-- Search Card Container -->
             <div class="vng-card p-4 mb-4">
 
-                
-
                 <div class="row g-2 mb-3">
                     <div class="col-sm-5">
-                        <label for="idTypeSelect" class="form-label small fw-semibold text-muted">Search Record By</label>
+                        <label for="idTypeSelect" class="form-label small fw-semibold text-muted">{% trans "Search Record By" %}</label>
                         <select id="idTypeSelect" class="form-select py-2" x-model="idType" style="border-color: var(--vng-border);">
-                            <option value="" disabled selected>— Choose what to check —</option>
-                            <option value="phone">Phone Number</option>
-                            <option value="account">Bank Account (10 Digits)</option>
-                            <option value="cac">CAC / RC Number</option>
-                            <option value="email">Email Address</option>
-                            <option value="nin">NIN (11 Digits)</option>
-                            <option value="certificate_id">Certificate ID (VNG-XXXX-XXXXXXXX)</option>
-                            <option value="hash">Direct Record Hash</option>
+                            <option value="" disabled selected>— {% trans "Choose what to check" %} —</option>
+                            <option value="phone">{% trans "Phone Number" %}</option>
+                            <option value="account">{% trans "Bank Account (10 Digits)" %}</option>
+                            <option value="cac">{% trans "CAC / RC Number" %}</option>
+                            <option value="email">{% trans "Email Address" %}</option>
+                            <option value="nin">{% trans "NIN (11 Digits)" %}</option>
+                            <option value="certificate_id">{% trans "Certificate ID (VNG-XXXX-XXXXXXXX)" %}</option>
+                            <option value="hash">{% trans "Direct Record Hash" %}</option>
                         </select>
                     </div>
                     <div class="col-sm-7">
-                        <label for="checkInput" class="form-label small fw-semibold text-muted">Enter Search Value</label>
+                        <label for="checkInput" class="form-label small fw-semibold text-muted">{% trans "Enter Search Value" %}</label>
                         <div class="input-group">
                             <input type="text" 
                                    id="checkInput"
@@ -305,17 +301,17 @@
                 <button class="btn btn-vng-primary w-100 py-2" 
                         @click="performSearch()" 
                         :disabled="loading || !idType || !identifier.trim()">
-                    <span x-show="!loading">Search Verification Records &rarr;</span>
+                    <span x-show="!loading">{% trans "Search Verification Records →" %}</span>
                     <span x-show="loading" x-cloak class="spinner-border spinner-border-sm me-1"></span>
-                    <span x-show="loading" x-cloak>Searching database...</span>
+                    <span x-show="loading" x-cloak>{% trans "Searching database..." %}</span>
                 </button>
 
                 <!-- Loading Indicator -->
                 <div class="text-center py-4" x-show="loading" x-cloak>
                     <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
+                        <span class="visually-hidden">{% trans "Loading..." %}</span>
                     </div>
-                    <p class="small text-muted mt-2 mb-0">Computing privacy hash and querying records...</p>
+                    <p class="small text-muted mt-2 mb-0">{% trans "Computing privacy hash and querying records..." %}</p>
                 </div>
 
                 <!-- Found Result Display -->

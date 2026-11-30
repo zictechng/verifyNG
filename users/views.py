@@ -1440,7 +1440,7 @@ class VerificationMobileQRCodeView(LoginRequiredMixin, View):
 
         user = request.user
         method = request.GET.get('method', 'alternative').strip().lower()
-        if method not in ('alternative', 'government_id'):
+        if method not in ('alternative', 'government_id', 'merchant_apply'):
             method = 'alternative'
 
         # Generate secure signed token valid for 30 minutes (1800s)
@@ -1519,6 +1519,9 @@ class MobileVerificationHandoffView(View):
 
         request.session['vng_mobile_handoff'] = True
 
+        if method == 'merchant_apply':
+            return redirect(reverse('merchant_apply') + '?from_qr=1')
+
         target_url = reverse('users:verify_account') + f"?method={method}&from_qr=1"
         return redirect(target_url)
 
@@ -1530,6 +1533,17 @@ class VerificationStatusCheckView(LoginRequiredMixin, View):
     """
     def get(self, request):
         user = request.user
+        check_type = request.GET.get('check', '').strip().lower() or request.GET.get('method', '').strip().lower()
+        if check_type == 'merchant_apply':
+            from payments.models import MerchantProfile
+            prof = MerchantProfile.objects.filter(user=user).first()
+            is_submitted = bool(prof and prof.status != 'rejected')
+            return JsonResponse({
+                'is_submitted': is_submitted,
+                'method': 'merchant_apply',
+                'status': prof.status if prof else 'idle',
+            })
+
         has_pending_path_b = user.alternative_verification_submissions.filter(status='pending').exists()
         has_pending_gov_id = (user.id_verification_status == 'pending') or (
             bool(user.id_document and hasattr(user.id_document, 'name') and user.id_document.name)

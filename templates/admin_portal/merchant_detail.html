@@ -535,77 +535,93 @@
         <div class="adm-card shadow-sm p-4 border rounded-3 bg-white mb-4 position-sticky" style="top: 80px; z-index: 10;">
             <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
                 <h5 class="fw-bold text-dark mb-0" style="font-size:1.05rem;">Compliance Decision</h5>
-                <span class="badge {% if merchant.status == 'active' %}bg-success{% elif merchant.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
-                    {{ merchant.get_status_display }}
+                <span class="badge {% if merchant.status == 'active' %}bg-success{% elif merchant.status == 'pending' %}bg-primary{% elif merchant.status == 'rejected' %}bg-danger{% elif merchant.status == 'suspended' %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
+                    {{ merchant.get_status_display|upper }}
                 </span>
             </div>
 
-            {% if merchant.status != 'active' %}
-            <button type="button" class="btn btn-success w-100 py-2.5 fw-bold mb-2 shadow-sm"
-                    data-bs-toggle="modal" data-bs-target="#approveMerchantModal">
-                <i class="bi bi-check-circle-fill me-1.5"></i> Approve Merchant Seal
-            </button>
-            {% endif %}
+            {% if merchant.status == 'rejected' %}
+                <!-- Strict Compliance Protocol: Application is Declined -->
+                <div class="alert alert-danger p-2.5 rounded-3 small mb-3">
+                    <div class="fw-bold"><i class="bi bi-x-circle-fill me-1"></i> Application Declined</div>
+                    <div class="text-muted mt-1" style="font-size:12px;">
+                        <strong>Feedback on file:</strong> {{ merchant.rejection_reason|default:"Verification documentation could not be validated." }}
+                    </div>
+                </div>
 
-            <button type="button" class="btn btn-outline-danger w-100 py-2 fw-semibold mb-2" data-bs-toggle="collapse" data-bs-target="#rejectCollapse">
-                <i class="bi bi-x-circle me-1.5"></i> Decline Application
-            </button>
-
-            <button type="button" class="btn btn-outline-primary w-100 py-2 fw-semibold mb-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#requestMoreInfoModal">
-                <i class="bi bi-chat-left-dots-fill me-1.5"></i> Request More Information
-            </button>
-
-            <div class="collapse mt-2" id="rejectCollapse">
-                <form method="post" action="{% url 'admin_portal:merchant_detail' pk=merchant.pk %}" class="p-3 border rounded-3 bg-light mb-3">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="reject">
-                    <label class="form-label small fw-bold text-dark">Reason for Decline:</label>
-                    <textarea name="reason" rows="3" class="form-control form-control-sm mb-2" placeholder="e.g. Uploaded government ID is unreadable; please re-upload clear photo..." required></textarea>
-                    <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Confirm Decline</button>
-                </form>
-            </div>
-
-            <hr class="my-3">
-
-            <div class="small fw-bold text-dark mb-2">Lifecycle Management:</div>
-            <div class="d-flex flex-column gap-2">
-                {% if merchant.status != 'under_dispute' and merchant.status != 'disputed' %}
-                <button type="button" class="btn btn-sm btn-outline-warning w-100 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#disputeMerchantModal">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Place Under Dispute
+                <!-- ONLY "Request More Information" is ACTIVE -->
+                <button type="button" class="btn btn-primary w-100 py-2.5 fw-bold mb-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#requestMoreInfoModal">
+                    <i class="bi bi-chat-left-dots-fill me-1.5"></i> Request More Information
                 </button>
-                {% endif %}
 
-                {% if merchant.status == 'under_dispute' or merchant.status == 'disputed' or merchant.status == 'rejected' or merchant.status == 'suspended' %}
-                <form method="post" action="{% url 'admin_portal:merchant_detail' pk=merchant.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="pending">
-                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100 fw-semibold">
-                        <i class="bi bi-hourglass-split me-1"></i> Return to Pending Review
-                    </button>
-                </form>
-                {% endif %}
+                <!-- Every other button is DONE / DISABLED -->
+                <button type="button" class="btn btn-outline-secondary w-100 py-2 fw-semibold mb-2" disabled style="opacity:0.55; cursor:not-allowed;" title="Cannot approve a declined application">
+                    <i class="bi bi-check-circle me-1.5"></i> Approve Seal (Disabled)
+                </button>
+                <button type="button" class="btn btn-outline-secondary w-100 py-2 fw-semibold mb-2" disabled style="opacity:0.55; cursor:not-allowed;" title="Already declined">
+                    <i class="bi bi-x-circle me-1.5"></i> Already Declined
+                </button>
+                <div class="text-center text-muted small mt-2" style="font-size:11.5px;">
+                    🔒 All other actions locked. Vendor must resubmit fresh evidence before review can be reconsidered.
+                </div>
 
-                {% if merchant.status != 'suspended' %}
-                <button type="button" class="btn btn-sm btn-outline-danger w-100 fw-semibold" data-bs-toggle="collapse" data-bs-target="#suspendCollapse">
+            {% elif merchant.status == 'pending' %}
+                <!-- Pending Review State -->
+                <button type="button" class="btn btn-success w-100 py-2.5 fw-bold mb-2 shadow-sm"
+                        data-bs-toggle="modal" data-bs-target="#approveMerchantModal">
+                    <i class="bi bi-check-circle-fill me-1.5"></i> Approve Merchant Seal
+                </button>
+
+                <button type="button" class="btn btn-outline-danger w-100 py-2 fw-semibold mb-2" data-bs-toggle="collapse" data-bs-target="#rejectCollapse">
+                    <i class="bi bi-x-circle me-1.5"></i> Decline Application
+                </button>
+
+                <button type="button" class="btn btn-outline-primary w-100 py-2 fw-semibold mb-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#requestMoreInfoModal">
+                    <i class="bi bi-chat-left-dots-fill me-1.5"></i> Request More Information
+                </button>
+
+                <div class="collapse mt-2" id="rejectCollapse">
+                    <form method="post" action="{% url 'admin_portal:merchant_detail' pk=merchant.pk %}" class="p-3 border rounded-3 bg-light mb-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <label class="form-label small fw-bold text-dark">Reason for Decline:</label>
+                        <textarea name="reason" rows="3" class="form-control form-control-sm mb-2" placeholder="e.g. Uploaded government ID is unreadable; please re-upload clear photo..." required></textarea>
+                        <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Confirm Decline</button>
+                    </form>
+                </div>
+
+            {% elif merchant.status == 'active' %}
+                <!-- Active Verified State -->
+                <div class="alert alert-success p-2.5 rounded-3 small mb-3">
+                    <i class="bi bi-patch-check-fill me-1 text-success"></i> <strong>Trust Seal Live &amp; Verified</strong>
+                </div>
+
+                <button type="button" class="btn btn-sm btn-outline-danger w-100 fw-semibold mb-2" data-bs-toggle="collapse" data-bs-target="#suspendCollapse">
                     <i class="bi bi-slash-circle me-1"></i> Suspend Seal
                 </button>
                 <div class="collapse mt-2" id="suspendCollapse">
-                    <form method="post" action="{% url 'admin_portal:merchant_detail' pk=merchant.pk %}" class="p-3 border rounded-3 bg-light">
+                    <form method="post" action="{% url 'admin_portal:merchant_detail' pk=merchant.pk %}" class="p-3 border rounded-3 bg-light mb-2">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="suspend">
                         <label class="form-label small fw-bold text-dark">Suspension Reason:</label>
-                        <textarea name="reason" rows="2" class="form-control form-control-sm mb-2" placeholder="e.g. Unresolved fraud allegations..." required></textarea>
+                        <textarea name="reason" rows="2" class="form-control form-control-sm mb-2" placeholder="e.g. Unresolved customer dispute..." required></textarea>
                         <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Confirm Suspension</button>
                     </form>
                 </div>
-                {% endif %}
 
-                {% if merchant.status != 'active' and merchant.approved_at %}
+                <button type="button" class="btn btn-sm btn-outline-warning w-100 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#disputeMerchantModal">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Place Under Dispute
+                </button>
+
+            {% else %}
+                <!-- Suspended / Disputed -->
+                <button type="button" class="btn btn-outline-primary w-100 py-2 fw-semibold mb-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#requestMoreInfoModal">
+                    <i class="bi bi-chat-left-dots-fill me-1.5"></i> Request More Information
+                </button>
                 <button type="button" class="btn btn-sm btn-outline-success w-100 fw-semibold" data-bs-toggle="modal" data-bs-target="#reactivateMerchantModal">
                     <i class="bi bi-arrow-repeat me-1"></i> Reactivate to Active
                 </button>
-                {% endif %}
-            </div>
+            {% endif %}
         </div>
 
         <!-- Tier 1 Legal Identity Record -->

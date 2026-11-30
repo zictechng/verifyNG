@@ -44,6 +44,7 @@ def get_api_urls():
     return _api_urls
 
 urlpatterns = [
+    path('i18n/', include('django.conf.urls.i18n')),
     path('admin/', admin.site.urls),
     path('admin-portal/', include('dashboard.admin_urls', namespace='admin_portal')),
     path('api/v1/', get_api_urls()),

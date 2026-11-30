@@ -1,6 +1,6 @@
 
 # payments/admin.py
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.utils.html import format_html
 from django.utils import timezone
 from .models import Plan, PlanFeature, Subscription, Transaction, FreeUsageQuota, SiteSettings, MerchantProfile
@@ -214,6 +214,86 @@ class MerchantProfileAdmin(admin.ModelAdmin):
     list_filter = ('status', 'merchant_type', 'is_whatsapp_verified', 'use_verified_business', 'use_verified_id', 'bank_country')
     search_fields = ('store_name', 'store_slug', 'user__username', 'user__email', 'whatsapp_number', 'business_reg_number', 'id_number')
     readonly_fields = ('created_at', 'approved_at', 'approved_by', 'verified_business_link', 'government_id_preview')
+    actions = ['request_more_information', 'approve_merchants', 'suspend_merchants']
+
+    @admin.action(description="Request more information / specify required updates (Active for Rejected/Pending)")
+    def request_more_information(self, request, queryset):
+        # Handle form submission from intermediate template
+        if 'apply_info_request' in request.POST:
+            notes = request.POST.get('info_notes', '').strip()
+            if not notes:
+                notes = "Additional verification documents or clearer photographs are required before your merchant seal can be approved. Please review and update your submission."
+            
+            count = 0
+            for m in queryset:
+                m.status = 'rejected'
+                m.rejection_reason = notes
+                m.save(update_fields=['status', 'rejection_reason', 'updated_at'])
+                count += 1
+
+            self.message_user(
+                request,
+                f"Successfully sent 'Request More Information' notice to {count} merchant applicant(s).",
+                level=messages.SUCCESS
+            )
+            return None
+
+        from django.template.response import TemplateResponse
+        context = {
+            'title': "Request More Information from Applicant(s)",
+            'queryset': queryset,
+            'opts': self.model._meta,
+            'action_checkbox_name': admin.helpers.ACTION_CHECKBOX_NAME,
+        }
+        return TemplateResponse(request, 'admin/payments/request_more_information_intermediate.html', context)
+
+    @admin.action(description="Approve selected merchants & activate Verified Trust Seal")
+    def approve_merchants(self, request, queryset):
+        # Strict Compliance Rule: Rejected applications CANNOT be directly approved!
+        rejected_count = queryset.filter(status='rejected').count()
+        if rejected_count > 0:
+            self.message_user(
+                request,
+                f"Blocked: {rejected_count} selected application(s) are currently declined/rejected. "
+                "Per compliance policy, rejected applications cannot be directly approved by admin. "
+                "Only 'Request More Information' is active on rejected applications until the vendor submits fresh evidence.",
+                level=messages.ERROR
+            )
+            queryset = queryset.exclude(status='rejected')
+
+        now = timezone.now()
+        count = 0
+        for merchant in queryset.filter(status__in=['pending', 'suspended']):
+            merchant.status = 'active'
+            merchant.approved_at = now
+            merchant.approved_by = request.user
+            merchant.rejection_reason = ""
+            merchant.save(update_fields=['status', 'approved_at', 'approved_by', 'rejection_reason', 'updated_at'])
+            count += 1
+        if count > 0:
+            self.message_user(request, f"Successfully approved {count} merchant(s). Verified Trust Seal is now active.", level=messages.SUCCESS)
+
+    @admin.action(description="Suspend selected merchant seals (Active only)")
+    def suspend_merchants(self, request, queryset):
+        # Only active merchants can be suspended
+        active_qs = queryset.filter(status='active')
+        count = active_qs.update(status='suspended', updated_at=timezone.now())
+        if count > 0:
+            self.message_user(request, f"Successfully suspended {count} active merchant seal(s).", level=messages.WARNING)
+        else:
+            self.message_user(request, "No active merchants were selected to suspend.", level=messages.INFO)
+
+    def save_model(self, request, obj, form, change):
+        if change and obj.pk:
+            old_obj = MerchantProfile.objects.filter(pk=obj.pk).first()
+            if old_obj and old_obj.status == 'rejected' and obj.status == 'active':
+                messages.error(
+                    request,
+                    "Compliance Enforcement: A rejected application cannot be forced to Active directly by admin. "
+                    "Only 'Request More Information' is permitted on rejected profiles until the merchant re-submits fresh evidence."
+                )
+                obj.status = 'rejected'
+        super().save_model(request, obj, form, change)
     fieldsets = (
         ('Store Identity', {
             'fields': ('user', 'merchant_type', 'store_name', 'store_slug', 'category', 'description', 'logo_image', 'status', 'rejection_reason')

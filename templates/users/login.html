@@ -1,7 +1,7 @@
 {% extends 'public/base.html' %}
-{% load static socialaccount %}
+{% load static socialaccount i18n %}
 
-{% block title %}Login — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Login" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -9,14 +9,14 @@
         <div class="col-lg-5 col-md-7">
             <!-- Header (Matching Mockup Card 4) -->
             <div class="text-center mb-4">
-                <h1 class="h3 fw-bold">Welcome Back</h1>
-                <p class="small text-muted mb-0">Login to manage your submitted reports, tracking, and dashboard.</p>
+                <h1 class="h3 fw-bold">{% trans "Welcome Back" %}</h1>
+                <p class="small text-muted mb-0">{% trans "Login to manage your submitted reports, tracking, and dashboard." %}</p>
             </div>
 
             <div class="vng-card p-4 p-md-5">
                 {% if form.errors and not form.non_field_errors %}
                     <div class="alert alert-danger py-2 small mb-3">
-                        Please correct the errors below.
+                        {% trans "Please correct the errors below." %}
                     </div>
                 {% endif %}
                 {% if form.non_field_errors %}
@@ -29,7 +29,7 @@
                     {% csrf_token %}
 
                     <div class="mb-3">
-                        <label for="{{ form.username.id_for_label }}" class="form-label small fw-semibold">Username *</label>
+                        <label for="{{ form.username.id_for_label }}" class="form-label small fw-semibold">{% trans "Username *" %}</label>
                         {{ form.username }}
                         {% if form.username.errors %}
                             <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
@@ -38,19 +38,19 @@
 
                     <div class="mb-3" x-data="{ showPass: false }">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="{{ form.password.id_for_label }}" class="form-label small fw-semibold mb-0">Password *</label>
-                            <a href="{% url 'users:password_reset' %}" class="small text-primary text-decoration-none">Forgot password?</a>
+                            <label for="{{ form.password.id_for_label }}" class="form-label small fw-semibold mb-0">{% trans "Password *" %}</label>
+                            <a href="{% url 'users:password_reset' %}" class="small text-primary text-decoration-none">{% trans "Forgot password?" %}</a>
                         </div>
                         <div class="input-group">
                             <input :type="showPass ? 'text' : 'password'" 
                                    name="{{ form.password.name }}" 
                                    id="{{ form.password.id_for_label }}" 
                                    class="form-control" 
-                                   placeholder="Enter your password" 
+                                   placeholder="{% trans 'Enter your password' %}" 
                                    required>
                             <button type="button" class="btn btn-outline-secondary" @click="showPass = !showPass" tabindex="-1">
-                                <span x-show="!showPass" class="small">Show</span>
-                                <span x-show="showPass" x-cloak class="small">Hide</span>
+                                <span x-show="!showPass" class="small">{% trans "Show" %}</span>
+                                <span x-show="showPass" x-cloak class="small">{% trans "Hide" %}</span>
                             </button>
                         </div>
                         {% if form.password.errors %}
@@ -59,28 +59,28 @@
                     </div>
 
                     <button type="submit" class="btn btn-vng-primary w-100 py-2 mt-2" :disabled="loading">
-                        <span x-show="!loading">Sign In &rarr;</span>
+                        <span x-show="!loading">{% trans "Sign In →" %}</span>
                         <span x-show="loading" x-cloak>
                             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                            Signing in...
+                            {% trans "Signing in..." %}
                         </span>
                     </button>
                 </form>
 
                 <div class="d-flex align-items-center my-4">
                     <hr class="flex-grow-1 my-0 text-muted" style="opacity:0.25;">
-                    <span class="px-3 small text-muted text-uppercase fw-semibold" style="font-size:0.75rem;">Or continue with</span>
+                    <span class="px-3 small text-muted text-uppercase fw-semibold" style="font-size:0.75rem;">{% trans "Or continue with" %}</span>
                     <hr class="flex-grow-1 my-0 text-muted" style="opacity:0.25;">
                 </div>
 
                 <a href="{% url 'users:oauth_google_login' %}" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm text-decoration-none" style="font-weight:500;border-color:#dadce0;background:#fff;color:#3c4043;border-radius:8px;transition:all 0.15s ease;">
                     <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-                    <span>Continue with Google</span>
+                    <span>{% trans "Continue with Google" %}</span>
                 </a>
 
                 <div class="text-center mt-4 pt-3 border-top">
                     <p class="small text-muted mb-0">
-                        Don't have an account? <a href="{% url 'users:register_landing' %}" class="fw-semibold text-primary text-decoration-none">Create one</a>
+                        {% trans "Don't have an account?" %} <a href="{% url 'users:register_landing' %}" class="fw-semibold text-primary text-decoration-none">{% trans "Create one" %}</a>
                     </p>
                 </div>
             </div>

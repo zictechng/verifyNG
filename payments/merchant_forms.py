@@ -314,21 +314,7 @@ class MerchantApplicationForm(forms.ModelForm):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         
-        # If merchant is already active and verified, lock critical identity fields:
-        # store_slug and bank fields cannot be tampered with directly via standard form
-        if self.instance and self.instance.pk and self.instance.status == 'active':
-            if 'store_slug' in self.fields:
-                self.fields['store_slug'].widget.attrs['readonly'] = 'readonly'
-                self.fields['store_slug'].widget.attrs['disabled'] = 'disabled'
-                self.fields['store_slug'].required = False
-            if 'bank_name' in self.fields:
-                self.fields['bank_name'].widget.attrs['readonly'] = 'readonly'
-                self.fields['bank_name'].widget.attrs['disabled'] = 'disabled'
-                self.fields['bank_name'].required = False
-            if 'bank_account' in self.fields:
-                self.fields['bank_account'].widget.attrs['readonly'] = 'readonly'
-                self.fields['bank_account'].widget.attrs['disabled'] = 'disabled'
-                self.fields['bank_account'].required = False
+        # All fields are completely unlocked and editable by the merchant at all times
 
         # Make selfie_image and bank_account_name optional at standard form level
         if 'selfie_image' in self.fields:
@@ -368,14 +354,18 @@ class MerchantApplicationForm(forms.ModelForm):
         return name
 
     def clean_store_slug(self):
-        # If already active, strictly preserve original store slug
-        if self.instance and self.instance.pk and self.instance.status == 'active':
-            return self.instance.store_slug
-
         slug = self.cleaned_data.get('store_slug', '').strip().lower()
+        new_store_name = self.cleaned_data.get('store_name', '').strip()
+
+        # If store_name was updated while store_slug was left as the stale old slug, re-slugify from new store_name!
+        if self.instance and self.instance.pk:
+            old_store_name = (self.instance.store_name or '').strip()
+            old_slug = (self.instance.store_slug or '').strip().lower()
+            if new_store_name and new_store_name.lower() != old_store_name.lower() and slug == old_slug:
+                slug = slugify(new_store_name)
+
         if not slug:
-            store_name = self.cleaned_data.get('store_name', '')
-            slug = slugify(store_name)
+            slug = slugify(new_store_name)
         
         slug = slugify(slug)
         if not slug or len(slug) < 3:
@@ -413,10 +403,6 @@ class MerchantApplicationForm(forms.ModelForm):
         return f"+{clean_digits}"
 
     def clean_bank_account(self):
-        # If already active, preserve existing verified bank account
-        if self.instance and self.instance.pk and self.instance.status == 'active':
-            return self.instance.bank_account
-
         acct = self.cleaned_data.get('bank_account', '').strip()
         bank_country = self.data.get('bank_country', 'NG')
         if bank_country == 'NG':
@@ -462,9 +448,13 @@ class MerchantApplicationForm(forms.ModelForm):
             if not id_doc and (not self.instance or not getattr(self.instance, 'id_document', None)):
                 self.add_error('id_document', "Please upload a clear photo or PDF copy of your official government ID document/slip.")
 
-            # Individual vendors MUST also provide a live front camera selfie
-            if not webcam_data and not selfie_file and (not self.instance or not self.instance.selfie_image):
-                self.add_error('webcam_selfie_data', "Individual vendors are required to capture a live front-camera selfie to verify store identity.")
+            # Individual vendors MUST provide a fresh live front camera selfie unless profile is already active
+            new_selfie_file = self.files.get('selfie_image')
+            is_active_profile = bool(self.instance and self.instance.pk and self.instance.status == 'active')
+            if not webcam_data and not new_selfie_file and not (is_active_profile and self.instance.selfie_image):
+                self.add_error('webcam_selfie_data', "Individual vendors are required to capture a fresh live front-camera selfie to verify store identity.")
+            elif not is_active_profile and not webcam_data and not new_selfie_file:
+                cleaned_data['selfie_image'] = None
 
         elif merchant_type in ('business', 'cac_business'):
             # For Corporate registered accounts (Pan-African):
@@ -487,12 +477,7 @@ class MerchantApplicationForm(forms.ModelForm):
                     self.add_error('cac_document', "Please upload your Certificate of Incorporation or Business Registration Document.")
 
         # African vs Nigerian bank resolution
-        if self.instance and self.instance.pk and self.instance.status == 'active':
-            cleaned_data['bank_name'] = self.instance.bank_name
-            cleaned_data['bank_account'] = self.instance.bank_account
-            cleaned_data['bank_code'] = self.instance.bank_code
-            cleaned_data['bank_account_name'] = self.instance.bank_account_name
-        elif bank_country != 'NG':
+        if bank_country != 'NG':
             manual_acct_name = cleaned_data.get('bank_account_name') or self.data.get('bank_account_name', '').strip()
             if not manual_acct_name:
                 self.add_error('bank_account_name', "Please provide the official legal account holder or Mobile Money name.")

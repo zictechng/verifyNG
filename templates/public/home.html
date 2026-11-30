@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block title %}{{ site_config.site_name|default:"VerifyNG" }} &mdash; Nigeria's Community Fraud Defense &amp; Scam Reporting Network{% endblock %}
 
@@ -210,8 +210,8 @@
 
                 <!-- Main Hero Headline -->
                 <h1 class="display-5 fw-bold mb-3" style="color: #011B33; line-height: 1.15; letter-spacing: -0.02em;">
-                    Check first.<br>
-                    Trust with <span style="color: var(--vng-primary);">confidence.</span>
+                    {% trans "Check first." %}<br>
+                    {% trans "Trust with confidence." %}
                 </h1>
             </div>
         </div>
@@ -223,9 +223,7 @@
             <div class="col-lg-6">
                 <!-- Subheadline (Exact starting line) -->
                 <p class="lead mb-4" style="color: #475569; font-size: 1.05rem; line-height: 1.6; max-width: 540px;">
-                Never send money blindly. Check any Nigerian bank account, phone number, NIN or 
-                online seller in seconds before you transact — so you know who you are dealing with, 
-                avoid scammers, fake business and keep your hard-earned money safe.
+                {% trans "Never send money blindly. Check any Nigerian bank account, phone number, NIN or online seller in seconds before you transact — so you know who you are dealing with, avoid scammers, fake business and keep your hard-earned money safe." %}
                 </p>
 
                 <!-- Interactive Fast-Check & Report Console -->
@@ -237,14 +235,14 @@
                                 :class="activeTab === 'verify' ? 'text-primary border-bottom border-primary border-2 pb-1' : 'text-muted'"
                                 @click="activeTab = 'verify'">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21L16.65 16.65"/></svg>
-                            Verify Information
+                            {% trans "Verify Information" %}
                         </button>
                         <button type="button" 
                                 class="btn btn-sm px-0 py-1 fw-bold border-0 bg-transparent text-decoration-none d-inline-flex align-items-center gap-2"
                                 :class="activeTab === 'report' ? 'text-primary border-bottom border-primary border-2 pb-1' : 'text-muted'"
                                 @click="activeTab = 'report'">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            Report Suspicious Activity
+                            {% trans "Report Suspicious Activity" %}
                         </button>
                     </div>
 
@@ -253,28 +251,27 @@
                         <!-- Verification Search Tip Callout Box (100% matched to Bootstrap docs callout) -->
                         <div class="rounded-3 mb-3" style="background-color: #CFF4FC; border-left: 5px solid #0DCAF0; padding: 1rem 1.15rem; color: #055160;">
                             <p class="mb-0" style="font-size: 14px; line-height: 1.55; color: #055160 !important;">
-                                <strong style="color: #055160; font-weight: 700;">How it protects you:</strong> 
-                               Just enter an account number, phone number, NIN, or seller's complete name to verify before you transfer money. <br/>
-                               We instantly check if anyone has reported them for scam or unfulfilled business activities and confirm their real 
-                               registered identity so you can transact with peace of mind. 
+                                <strong style="color: #055160; font-weight: 700;">{% trans "How it protects you:" %}</strong> 
+                               {% trans "Just enter an account number, phone number, NIN, or seller's complete name to verify before you transfer money." %}<br/>
+                               {% trans "We instantly check if anyone has reported them for scam or unfulfilled business activities and confirm their real registered identity so you can transact with peace of mind." %}
                             </p>
                         </div>
                         <a href="{% url 'check' %}" class="btn btn-vng-primary w-100 py-2.5 fw-bold fs-6 shadow-sm text-center text-decoration-none d-block">
-                            Quick Check &rarr;
+                            {% trans "Quick Check →" %}
                         </a>
                     </div>
 
                     <!-- Tab 2: Report Suspicious Person or Business -->
                     <div x-show="activeTab === 'report'" style="display: none;">
                         <p class="mb-3" style="color: #475569; line-height: 1.55;">
-                            Have you ever been scammed or encountered a fake online seller, dishonest real estate agent, or rogue business? Share what happened and upload your payment proof to protect other Nigerians.
+                            {% trans "Have you ever been scammed or encountered a fake online seller, dishonest real estate agent, or rogue business? Share what happened and upload your payment proof to protect other Nigerians." %}
                         </p>
                         <div class="p-2.5 rounded-3 mb-3 d-flex align-items-center gap-2" style="background: #FEF3C7; border: 1px solid #FDE68A; color: #78350F;">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="flex-shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            <span class="fw-semibold" style="font-size: 14px; line-height: 1.35; color: #78350F;">Every report is verified by real people with payment receipts and bank proofs before it goes live.</span>
+                            <span class="fw-semibold" style="font-size: 14px; line-height: 1.35; color: #78350F;">{% trans "Every report is verified by real people with payment receipts and bank proofs before it goes live." %}</span>
                         </div>
                         <a href="{% url 'reports:create' %}" class="btn btn-vng-primary w-100 py-2.5 fw-bold fs-6 shadow-sm">
-                            Report a Scammer or Fake Seller &rarr;
+                            {% trans "Report a Scammer or Fake Seller →" %}
                         </a>
                     </div>
                 </div>
@@ -301,10 +298,10 @@
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                         </div>
                         <div class="text-start min-w-0">
-                            <div class="badge-title fw-bold text-dark" style="font-size: 12px; line-height: 1.2;">Scam Alert Flagged</div>
-                            <div class="badge-sub" style="font-size: 10.5px; color: #475569; font-weight: 500;">Active Fraud Database</div>
+                            <div class="badge-title fw-bold text-dark" style="font-size: 12px; line-height: 1.2;">{% trans "Scam Alert Flagged" %}</div>
+                            <div class="badge-sub" style="font-size: 10.5px; color: #475569; font-weight: 500;">{% trans "Active Fraud Database" %}</div>
                         </div>
-                        <span class="badge badge-tag ms-auto" style="background: #FEE2E2; color: #DC2626; font-size: 9.5px; font-weight: 700;">ALERT</span>
+                        <span class="badge badge-tag ms-auto" style="background: #FEE2E2; color: #DC2626; font-size: 9.5px; font-weight: 700;">{% trans "ALERT" %}</span>
                     </div>
 
                     <!-- Floating Badge 2 (Middle-Right): Evidentiary Proof Standard -->
@@ -314,10 +311,10 @@
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                         </div>
                         <div class="text-start min-w-0">
-                            <div class="badge-title fw-bold text-dark" style="font-size: 12px; line-height: 1.2;">Evidence-Backed</div>
-                            <div class="badge-sub" style="font-size: 10.5px; color: #475569; font-weight: 500;">Receipts &amp; Chat Audited</div>
+                            <div class="badge-title fw-bold text-dark" style="font-size: 12px; line-height: 1.2;">{% trans "Evidence-Backed" %}</div>
+                            <div class="badge-sub" style="font-size: 10.5px; color: #475569; font-weight: 500;">{% trans "Receipts & Chat Audited" %}</div>
                         </div>
-                        <span class="badge badge-tag ms-auto" style="background: #E6F8EF; color: #077A3C; font-size: 9.5px; font-weight: 700;">PROVEN</span>
+                        <span class="badge badge-tag ms-auto" style="background: #E6F8EF; color: #077A3C; font-size: 9.5px; font-weight: 700;">{% trans "PROVEN" %}</span>
                     </div>
 
                     <!-- Floating Badge 3 (Bottom-Left): Legal Rights & Due Process -->
@@ -327,10 +324,10 @@
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </div>
                         <div class="text-start min-w-0">
-                            <div class="badge-title fw-bold text-dark" style="font-size: 12px; line-height: 1.2;">Dispute Rights</div>
-                            <div class="badge-sub" style="font-size: 10.5px; color: #475569; font-weight: 500;">Fair Hearing &amp; Law Protected</div>
+                            <div class="badge-title fw-bold text-dark" style="font-size: 12px; line-height: 1.2;">{% trans "Dispute Rights" %}</div>
+                            <div class="badge-sub" style="font-size: 10.5px; color: #475569; font-weight: 500;">{% trans "Fair Hearing & Law Protected" %}</div>
                         </div>
-                        <span class="badge badge-tag ms-auto" style="background: #EAF1FF; color: #2457D6; font-size: 9.5px; font-weight: 700;">LEGAL</span>
+                        <span class="badge badge-tag ms-auto" style="background: #EAF1FF; color: #2457D6; font-size: 9.5px; font-weight: 700;">{% trans "LEGAL" %}</span>
                     </div>
 
                 </div>
@@ -346,10 +343,10 @@
         <!-- Section Header -->
         <div class="text-center mb-5 max-w-700 mx-auto" style="max-width: 680px;">
             <h2 class="h3 fw-bold mb-2" style="color: #011B33;">
-                What {{ site_config.site_name|default:"VerifyNG" }} Protects You From Every Day
+                {% trans "What VerifyNG Protects You From Every Day" %}
             </h2>
             <p class="text-muted small fs-6 mb-0">
-                Millions of Naira are lost every day to online tricks and fake transfers. {{ site_config.site_name|default:"VerifyNG" }} lets you check the truth in seconds before you pay or sign any agreement.
+                {% trans "Millions of Naira are lost every day to online tricks and fake transfers. VerifyNG lets you check the truth in seconds before you pay or sign any agreement." %}
             </p>
         </div>
 
@@ -363,12 +360,12 @@
                          style="width: 48px; height: 48px; background: #EAF6FC; color: #011B33;">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                     </div>
-                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">Online &amp; Social Vendors</h3>
+                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">{% trans "Online & Social Vendors" %}</h3>
                     <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.95rem; line-height: 1.6;">
-                        Found a vendor on Instagram, TikTok, or WhatsApp? Check their bank account number and phone records to confirm they don't have past unfulfilled delivery complaints.
+                        {% trans "Found a vendor on Instagram, TikTok, or WhatsApp? Check their bank account number and phone records to confirm they don't have past unfulfilled delivery complaints." %}
                     </p>
                     <a href="{% url 'check' %}" class="small fw-bold text-decoration-none mt-auto" style="color: #011B33;">
-                        Check Online Seller &rarr;
+                        {% trans "Check Online Seller →" %}
                     </a>
                 </div>
             </div>
@@ -380,12 +377,12 @@
                          style="width: 48px; height: 48px; background: #EAF6FC; color: #011B33;">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                     </div>
-                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">Real Estate &amp; Land Agents</h3>
+                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">{% trans "Real Estate & Land Agents" %}</h3>
                     <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.95rem; line-height: 1.6;">
-                        Don't pay for ghost land or fake rentals. Verify real estate developers, property managers, and independent house agents before paying inspection or buying any property.
+                        {% trans "Don't pay for ghost land or fake rentals. Verify real estate developers, property managers, and independent house agents before paying inspection or buying any property." %}
                     </p>
                     <a href="{% url 'check' %}" class="small fw-bold text-decoration-none mt-auto" style="color: #011B33;">
-                        Verify Property Agent &rarr;
+                        {% trans "Verify Property Agent →" %}
                     </a>
                 </div>
             </div>
@@ -397,12 +394,12 @@
                          style="width: 48px; height: 48px; background: #EAF6FC; color: #011B33;">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                     </div>
-                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">Fake Businesses &amp; CAC Checks</h3>
+                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">{% trans "Fake Businesses & CAC Checks" %}</h3>
                     <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.95rem; line-height: 1.6;">
-                        Detect forged CAC certificates, impersonated companies, and fake recruitment agencies charging interview fees. Confirm business legitimacy before entering contracts.
+                        {% trans "Detect forged CAC certificates, impersonated companies, and fake recruitment agencies charging interview fees. Confirm business legitimacy before entering contracts." %}
                     </p>
                     <a href="{% url 'check' %}" class="small fw-bold text-decoration-none mt-auto" style="color: #011B33;">
-                        Search Business Records &rarr;
+                        {% trans "Search Business Records →" %}
                     </a>
                 </div>
             </div>
@@ -414,12 +411,12 @@
                          style="width: 48px; height: 48px; background: #EAF6FC; color: #011B33;">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
-                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">Staff, Drivers &amp; Freelancers</h3>
+                    <h3 class="h6 fw-bold mb-2" style="color: #011B33;">{% trans "Staff, Drivers & Freelancers" %}</h3>
                     <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.95rem; line-height: 1.6;">
-                        Hiring a driver, home cleaner, or artisan? Confirm who they really are and check if they have past theft or fraud reports before welcoming them into your home or office.
+                        {% trans "Hiring a driver, home cleaner, or artisan? Confirm who they really are and check if they have past theft or fraud reports before welcoming them into your home or office." %}
                     </p>
                     <a href="{% url 'users:register_employer' %}" class="small fw-bold text-decoration-none mt-auto" style="color: #011B33;">
-                        Employer Screening Portal &rarr;
+                        {% trans "Employer Screening Portal →" %}
                     </a>
                 </div>
             </div>
@@ -435,10 +432,10 @@
         <div class="text-center mb-5 max-w-700 mx-auto" style="max-width: 650px;">
             <span class="badge rounded-pill mb-2 px-3 py-1.5 text-uppercase fw-bold"
                   style="background: #EAF6FC; color: #011B33; font-size: 13px; letter-spacing: 0.05em;">
-                Simple &bull; Secure &bull; Fast
+                {% trans "Simple • Secure • Fast" %}
             </span>
-            <h2 class="h3 fw-bold mb-2" style="color: #011B33; font-size: 1.85rem;">How {{ site_config.site_name|default:"VerifyNG" }} Works</h2>
-            <p class="text-muted mb-0" style="font-size: 1.05rem; line-height: 1.6;">Three simple steps to check anyone and avoid losing your money.</p>
+            <h2 class="h3 fw-bold mb-2" style="color: #011B33; font-size: 1.85rem;">{% trans "How VerifyNG Works" %}</h2>
+            <p class="text-muted mb-0" style="font-size: 1.05rem; line-height: 1.6;">{% trans "Three simple steps to check anyone and avoid losing your money." %}</p>
         </div>
 
         <div class="row g-4">
@@ -449,9 +446,9 @@
                          style="width: 48px; height: 48px; background: var(--vng-primary-light); border: 1px solid #C7D9F8; color: #011B33; font-size: 18px;">
                         1
                     </div>
-                    <h4 class="fw-bold mb-2.5 fs-5" style="color: #011B33;">1. Enter Details</h4>
+                    <h4 class="fw-bold mb-2.5 fs-5" style="color: #011B33;">{% trans "1. Enter Details" %}</h4>
                     <p class="mb-0" style="font-size: 1.025rem; line-height: 1.65; color: #475569 !important;">
-                        Type in any mobile phone number, Nigerian bank account number, CAC company name, or person's name into the search box.
+                        {% trans "Type in any mobile phone number, Nigerian bank account number, CAC company name, or person's name into the search box." %}
                     </p>
                 </div>
             </div>
@@ -463,9 +460,9 @@
                          style="width: 48px; height: 48px; background: var(--vng-primary-light); border: 1px solid #C7D9F8; color: #011B33; font-size: 18px;">
                         2
                     </div>
-                    <h4 class="fw-bold mb-2.5 fs-5" style="color: #011B33;">2. See Real Records</h4>
+                    <h4 class="fw-bold mb-2.5 fs-5" style="color: #011B33;">{% trans "2. See Real Records" %}</h4>
                     <p class="mb-0" style="font-size: 1.025rem; line-height: 1.65; color: #475569 !important;">
-                        {{ site_config.site_name|default:"VerifyNG" }} instantly checks if there are past scam complaints, confirms matching bank account names, and validates CAC business registration.
+                        {% trans "VerifyNG instantly checks if there are past scam complaints, confirms matching bank account names, and validates CAC business registration." %}
                     </p>
                 </div>
             </div>
@@ -477,9 +474,9 @@
                          style="width: 48px; height: 48px; background: var(--vng-primary-light); border: 1px solid #C7D9F8; color: #011B33; font-size: 18px;">
                         3
                     </div>
-                    <h4 class="fw-bold mb-2.5 fs-5" style="color: #011B33;">3. Pay Safely or Report</h4>
+                    <h4 class="fw-bold mb-2.5 fs-5" style="color: #011B33;">{% trans "3. Pay Safely or Report" %}</h4>
                     <p class="mb-0" style="font-size: 1.025rem; line-height: 1.65; color: #475569 !important;">
-                        Send your money with complete peace of mind knowing they are genuine, or submit a report with your payment proof to warn other buyers.
+                        {% trans "Send your money with complete peace of mind knowing they are genuine, or submit a report with your payment proof to warn other buyers." %}
                     </p>
                 </div>
             </div>
@@ -488,7 +485,7 @@
         <!-- Call to action button -->
         <div class="text-center mt-4 pt-2">
             <a href="{% url 'check' %}" class="btn btn-vng-primary px-4 py-2.5 fw-bold shadow-sm" style="min-width: 220px;">
-                Try a Search Lookup Now &rarr;
+                {% trans "Try a Search Lookup Now →" %}
             </a>
         </div>
     </div>
@@ -499,8 +496,8 @@
 <section class="py-5" style="background: #FFFFFF;">
     <div class="container">
         <div class="text-center mb-5 max-w-700 mx-auto" style="max-width: 680px;">
-            <h2 class="h3 fw-bold mb-2" style="color: #011B33; font-size: 1.85rem;">Tailored Solutions for Everyone</h2>
-            <p class="text-muted mb-0" style="font-size: 1.05rem; line-height: 1.6;">Separate, dedicated portals designed for everyday citizens and corporate hiring teams.</p>
+            <h2 class="h3 fw-bold mb-2" style="color: #011B33; font-size: 1.85rem;">{% trans "Tailored Solutions for Everyone" %}</h2>
+            <p class="text-muted mb-0" style="font-size: 1.05rem; line-height: 1.6;">{% trans "Separate, dedicated portals designed for everyday citizens and corporate hiring teams." %}</p>
         </div>
 
         <div class="row g-4 justify-content-center">
@@ -510,32 +507,32 @@
                 <div class="vng-card p-4 p-md-5 h-100 d-flex flex-column" style="border: 1px solid #CBD5E1; border-radius: 16px; background: #FAFCFE;">
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3"
                          style="background: #EAF6FC; color: #011B33; font-size: 13.5px; font-weight: 700; width: fit-content;">
-                        FOR INDIVIDUALS &amp; CONSUMERS
+                        {% trans "FOR INDIVIDUALS & CONSUMERS" %}
                     </div>
-                    <h3 class="h4 fw-bold mb-3" style="color: #011B33; font-size: 1.35rem;">Protect Yourself &amp; Pay Safely</h3>
+                    <h3 class="h4 fw-bold mb-3" style="color: #011B33; font-size: 1.35rem;">{% trans "Protect Yourself & Pay Safely" %}</h3>
                     <p class="text-muted mb-4" style="font-size: 1.05rem; line-height: 1.68;">
-                        Check any seller or receiver before you transfer money, and get your own verified TrustPass™ badge to prove to buyers and clients that you are 100% genuine.
+                        {% trans "Check any seller or receiver before you transfer money, and get your own verified TrustPass™ badge to prove to buyers and clients that you are 100% genuine." %}
                     </p>
                     <ul class="list-unstyled mb-4 d-flex flex-column gap-2.5 text-muted" style="font-size: 1.025rem;">
                         <li class="d-flex align-items-center gap-2">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BB859" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>100% Public Verification Search</span>
+                            <span>{% trans "100% Public Verification Search" %}</span>
                         </li>
                         <li class="d-flex align-items-center gap-2">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BB859" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>Secure Scam &amp; Incident Reporting</span>
+                            <span>{% trans "Secure Scam & Incident Reporting" %}</span>
                         </li>
                         <li class="d-flex align-items-center gap-2">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BB859" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>Personal TrustPass™ Credential Verification</span>
+                            <span>{% trans "Personal TrustPass™ Credential Verification" %}</span>
                         </li>
                     </ul>
                     <div class="mt-auto d-flex flex-column flex-sm-row gap-2">
                         <a href="{% url 'check' %}" class="btn btn-vng-primary fw-bold flex-fill py-2.5 fs-6">
-                            Public Search &rarr;
+                            {% trans "Public Search →" %}
                         </a>
                         <a href="{% url 'reports:create' %}" class="btn btn-vng-outline fw-bold flex-fill py-2.5 fs-6">
-                            Report a Scam
+                            {% trans "Report a Scam" %}
                         </a>
                     </div>
                 </div>
@@ -546,32 +543,32 @@
                 <div class="vng-card p-4 p-md-5 h-100 d-flex flex-column" style="border: 1px solid #CBD5E1; border-radius: 16px; background: #FAFCFE;">
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3"
                          style="background: #E6F8EF; color: #077A3C; font-size: 13.5px; font-weight: 700; width: fit-content;">
-                        FOR BUSINESSES &amp; HIRING TEAMS
+                        {% trans "FOR BUSINESSES & HIRING TEAMS" %}
                     </div>
-                    <h3 class="h4 fw-bold mb-3" style="color: #011B33; font-size: 1.35rem;">Screen Staff &amp; Secure Your Workforce</h3>
+                    <h3 class="h4 fw-bold mb-3" style="color: #011B33; font-size: 1.35rem;">{% trans "Screen Staff & Secure Your Workforce" %}</h3>
                     <p class="text-muted mb-4" style="font-size: 1.05rem; line-height: 1.68;">
-                        Conduct bulk workforce checks, record verified misconduct reports, manage corporate verification requests, and maintain clean staff records.
+                        {% trans "Conduct bulk workforce checks, record verified misconduct reports, manage corporate verification requests, and maintain clean staff records." %}
                     </p>
                     <ul class="list-unstyled mb-4 d-flex flex-column gap-2.5 text-muted" style="font-size: 1.025rem;">
                         <li class="d-flex align-items-center gap-2">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BB859" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>Bulk Candidate CSV Upload &amp; Verification</span>
+                            <span>{% trans "Bulk Candidate CSV Upload & Verification" %}</span>
                         </li>
                         <li class="d-flex align-items-center gap-2">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BB859" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>Staff Misconduct Register &amp; Verification</span>
+                            <span>{% trans "Staff Misconduct Register & Verification" %}</span>
                         </li>
                         <li class="d-flex align-items-center gap-2">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0BB859" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>Team Access &amp; Organization Compliance Portal</span>
+                            <span>{% trans "Team Access & Organization Compliance Portal" %}</span>
                         </li>
                     </ul>
                     <div class="mt-auto d-flex flex-column flex-sm-row gap-2">
                         <a href="{% url 'users:register_employer' %}" class="btn btn-vng-primary fw-bold flex-fill py-2.5 fs-6">
-                            Join Employer Portal &rarr;
+                            {% trans "Join Employer Portal →" %}
                         </a>
                         <a href="{% url 'employer:dashboard' %}" class="btn btn-vng-outline fw-bold flex-fill py-2.5 fs-6">
-                            Employer Login
+                            {% trans "Employer Login" %}
                         </a>
                     </div>
                 </div>
@@ -591,25 +588,24 @@
         <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6">
                  <h2 class="h2 fw-bold text-white mb-3" style="font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.25; letter-spacing: -0.02em;">
-                    Defrauded? Generate an Official Police Petition &amp; Bank Freezing Letter in 60 Seconds
+                    {% trans "Defrauded? Generate an Official Police Petition & Bank Freezing Letter in 60 Seconds" %}
                 </h2>
                 <p class="text-light opacity-90 mb-4" style="font-size: 1.05rem; line-height: 1.65; color: #E2E8F0 !important;">
-                    Don't let scammers get away while you wait days for a lawyer. In Nigeria, freezing a fraudster's bank account, 
-                    recovering your money and filling your case requires a formal written petition. <strong class="text-white">{{ site_config.site_name|default:"VerifyNG" }}</strong> instantly compiles your transfer receipts, chat proofs, and suspect bank accounts into a <strong>court-admissible Section 84-certified legal petition</strong> ready for the DPO and Bank Fraud Desk.
+                    {% trans "Don't let scammers get away while you wait days for a lawyer. In Nigeria, freezing a fraudster's bank account, recovering your money and filing your case requires a formal written petition. VerifyNG instantly compiles your transfer receipts, chat proofs, and suspect bank accounts into a court-admissible Section 84-certified legal petition ready for the DPO and Bank Fraud Desk." %}
                 </p>
 
                 <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
                     <div class="d-flex align-items-center gap-2 text-light" style="font-size: 0.975rem;">
                         <svg width="18" height="18" class="text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        <span>Replaces ₦30k+ lawyer drafting fees</span>
+                        <span>{% trans "Replaces ₦30k+ lawyer drafting fees" %}</span>
                     </div>
                     <div class="d-flex align-items-center gap-2 text-light" style="font-size: 0.975rem;">
                         <svg width="18" height="18" class="text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        <span>Evidence Act 2011 Sec. 84 Certified</span>
+                        <span>{% trans "Evidence Act 2011 Sec. 84 Certified" %}</span>
                     </div>
                     <div class="d-flex align-items-center gap-2 text-light" style="font-size: 0.975rem;">
                         <svg width="18" height="18" class="text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        <span>Live Mobile QR Code Authentication Seal</span>
+                        <span>{% trans "Live Mobile QR Code Authentication Seal" %}</span>
                     </div>
                 </div>
 
@@ -620,7 +616,7 @@
                        onmouseover="this.style.background='#DC2626'; this.style.borderColor='#DC2626'; this.style.color='#FFFFFF';"
                        onmouseout="this.style.background='rgba(239, 68, 68, 0.16)'; this.style.borderColor='#EF4444'; this.style.color='#FFFFFF';">
                         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        Report Scam &amp; Generate Petition &rarr;
+                        {% trans "Report Scam & Generate Petition →" %}
                     </a>
                     <a href="{% url 'check' %}" 
                        class="btn btn-outline-light btn-lg fw-bold px-4 py-3 d-inline-flex align-items-center justify-content-center gap-2" 
@@ -628,7 +624,7 @@
                        onmouseover="this.style.background='rgba(255,255,255,0.2)'; this.style.borderColor='#FFFFFF'; this.style.color='#FFFFFF';"
                        onmouseout="this.style.background='rgba(255,255,255,0.06)'; this.style.borderColor='rgba(255, 255, 255, 0.45)'; this.style.color='#FFFFFF';">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                        Search Suspect Details First
+                        {% trans "Search Suspect Details First" %}
                     </a>
                 </div>
             </div>
@@ -638,10 +634,10 @@
                 <div class="card border-0 shadow-lg" style="border-radius: 20px; background: #FFFFFF; color: #1E293B; overflow: hidden;">
                     <div class="p-4 p-md-4 pb-2">
                         <div class="d-flex align-items-center justify-content-between mb-1.5">
-                            <h3 class="fw-bold mb-0" style="color: #011B33; font-size: 1.45rem; letter-spacing: -0.01em;">The Practical Difference</h3>
-                            <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #1D4ED8; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;">EMERGENCY RESPONSE</span>
+                            <h3 class="fw-bold mb-0" style="color: #011B33; font-size: 1.45rem; letter-spacing: -0.01em;">{% trans "The Practical Difference" %}</h3>
+                            <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #1D4ED8; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;">{% trans "EMERGENCY RESPONSE" %}</span>
                         </div>
-                        <p class="text-muted small mb-0" style="font-size: 0.925rem;">Why fast automated petition filing stops scammers before they cash out.</p>
+                        <p class="text-muted small mb-0" style="font-size: 0.925rem;">{% trans "Why fast automated petition filing stops scammers before they cash out." %}</p>
                     </div>
 
                     <div class="px-3 px-md-4 pb-2">
@@ -649,76 +645,76 @@
                             <table class="table table-borderless align-middle mb-0">
                                 <thead>
                                     <tr style="border-bottom: 2px solid #E2E8F0;">
-                                        <th scope="col" class="text-muted fw-bold py-3 ps-0" style="font-size: 0.95rem; width: 28%;">Factor</th>
-                                        <th scope="col" class="fw-bold py-3 text-danger" style="font-size: 1.025rem; width: 36%;">Hiring a Lawyer</th>
-                                        <th scope="col" class="fw-bold py-3 text-success pe-0" style="font-size: 1.025rem; width: 36%;">With VerifyNG</th>
+                                        <th scope="col" class="text-muted fw-bold py-3 ps-0" style="font-size: 0.95rem; width: 28%;">{% trans "Factor" %}</th>
+                                        <th scope="col" class="fw-bold py-3 text-danger" style="font-size: 1.025rem; width: 36%;">{% trans "Hiring a Lawyer" %}</th>
+                                        <th scope="col" class="fw-bold py-3 text-success pe-0" style="font-size: 1.025rem; width: 36%;">{% trans "With VerifyNG" %}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <!-- Row 1: Cost -->
                                     <tr style="border-bottom: 1px solid #F1F5F9;">
-                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">Drafting Cost</td>
+                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">{% trans "Drafting Cost" %}</td>
                                         <td class="py-3">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&times;</span>
-                                                <span class="text-danger fw-semibold" style="font-size: 0.925rem;">₦25,000 &ndash; ₦50,000+ legal fee.</span>
+                                                <span class="text-danger fw-semibold" style="font-size: 0.925rem;">{% trans "₦25,000 – ₦50,000+ legal fee." %}</span>
                                             </div>
                                         </td>
                                         <td class="py-3 pe-0">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&#10003;</span>
-                                                <span class="text-success fw-bold" style="font-size: 0.925rem;">Instant standard package.</span>
+                                                <span class="text-success fw-bold" style="font-size: 0.925rem;">{% trans "Instant standard package." %}</span>
                                             </div>
                                         </td>
                                     </tr>
 
                                     <!-- Row 2: Turnaround Time -->
                                     <tr style="border-bottom: 1px solid #F1F5F9;">
-                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">Turnaround Time</td>
+                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">{% trans "Turnaround Time" %}</td>
                                         <td class="py-3">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&times;</span>
-                                                <span class="text-secondary" style="font-size: 0.925rem;">2 to 5 days lawyer delay.</span>
+                                                <span class="text-secondary" style="font-size: 0.925rem;">{% trans "2 to 5 days lawyer delay." %}</span>
                                             </div>
                                         </td>
                                         <td class="py-3 pe-0">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&#10003;</span>
-                                                <span class="text-dark fw-bold" style="font-size: 0.925rem;">Ready in 60 seconds.</span>
+                                                <span class="text-dark fw-bold" style="font-size: 0.925rem;">{% trans "Ready in 60 seconds." %}</span>
                                             </div>
                                         </td>
                                     </tr>
 
                                     <!-- Row 3: Account Freeze Speed -->
                                     <tr style="border-bottom: 1px solid #F1F5F9;">
-                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">Bank Freezing</td>
+                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">{% trans "Bank Freezing" %}</td>
                                         <td class="py-3">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&times;</span>
-                                                <span class="text-secondary" style="font-size: 0.925rem;">Often too late; money withdrawn.</span>
+                                                <span class="text-secondary" style="font-size: 0.925rem;">{% trans "Often too late; money withdrawn." %}</span>
                                             </div>
                                         </td>
                                         <td class="py-3 pe-0">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&#10003;</span>
-                                                <span class="text-dark fw-bold" style="font-size: 0.925rem;">Immediate Post-No-Debit filing.</span>
+                                                <span class="text-dark fw-bold" style="font-size: 0.925rem;">{% trans "Immediate Post-No-Debit filing." %}</span>
                                             </div>
                                         </td>
                                     </tr>
 
                                     <!-- Row 4: Evidence Act Compliance -->
                                     <tr>
-                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">Court Admissibility</td>
+                                        <td class="fw-bold text-dark py-3 ps-0" style="font-size: 0.925rem;">{% trans "Court Admissibility" %}</td>
                                         <td class="py-3">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&times;</span>
-                                                <span class="text-secondary" style="font-size: 0.925rem;">Paper proof easily doubted.</span>
+                                                <span class="text-secondary" style="font-size: 0.925rem;">{% trans "Paper proof easily doubted." %}</span>
                                             </div>
                                         </td>
                                         <td class="py-3 pe-0">
                                             <div class="d-flex align-items-start gap-2">
                                                 <span style="width: 20px; height: 20px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;">&#10003;</span>
-                                                <span class="text-dark fw-bold" style="font-size: 0.925rem;">Pre-certified Sec. 84 digital seal.</span>
+                                                <span class="text-dark fw-bold" style="font-size: 0.925rem;">{% trans "Pre-certified Sec. 84 digital seal." %}</span>
                                             </div>
                                         </td>
                                     </tr>
@@ -735,7 +731,7 @@
                                 <polyline points="9 12 11 14 15 10"/>
                             </svg>
                             <span class="fw-bold" style="font-size: 0.805rem; color: #1E293B; line-height: 1.5;">
-                                Accepted by Nigerian Police Divisions (DPO / CID), EFCC Desks, and Commercial Bank Fraud Units.
+                                {% trans "Accepted by Nigerian Police Divisions (DPO / CID), EFCC Desks, and Commercial Bank Fraud Units." %}
                             </span>
                         </div>
                     </div>
@@ -760,14 +756,14 @@
                     </svg>
                 </div>
                 <div>
-                    <h4 class="fw-bold mb-1 fs-6" style="color: #011B33;">Fair Hearing &amp; No False Accusations</h4>
+                    <h4 class="fw-bold mb-1 fs-6" style="color: #011B33;">{% trans "Fair Hearing & No False Accusations" %}</h4>
                     <p class="small mb-0 text-muted" style="line-height: 1.6;">
-                        {{ site_config.site_name|default:"VerifyNG" }} never allows false rumors or smear campaigns. We demand real bank payment receipts and chat proof. If anyone is reported, they are notified immediately and given the right to share their side of the story and clear their name.
+                        {% trans "VerifyNG never allows false rumors or smear campaigns. We demand real bank payment receipts and chat proof. If anyone is reported, they are notified immediately and given the right to share their side of the story and clear their name." %}
                     </p>
                 </div>
             </div>
             <a href="{% url 'privacy_legal' %}" class="small fw-bold text-decoration-none text-nowrap align-self-start align-self-md-center" style="color: #011B33;">
-                Read Privacy &amp; Legal Policies &rarr;
+                {% trans "Read Privacy & Legal Policies →" %}
             </a>
         </div>
     </div>
@@ -780,8 +776,8 @@
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <div class="text-center mb-5">
-                    <h2 class="h3 fw-bold" style="color: #011B33;">Frequently Asked Questions</h2>
-                    <p class="text-muted">Learn how {{ site_config.site_name|default:"VerifyNG" }} protects your safety, privacy, and business records.</p>
+                    <h2 class="h3 fw-bold" style="color: #011B33;">{% trans "Frequently Asked Questions" %}</h2>
+                    <p class="text-muted">{% trans "Learn how VerifyNG protects your safety, privacy, and business records." %}</p>
                 </div>
 
                 <div class="accordion accordion-flush" id="faqAccordion">
@@ -790,12 +786,12 @@
                     <div class="vng-card mb-3 overflow-hidden shadow-sm" style="border: 1px solid #E2E8F0; border-radius: 12px;">
                         <h2 class="accordion-header" id="faqHeading0">
                             <button class="accordion-button collapsed fw-semibold text-dark bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse0">
-                                Can I generate an official legal petition letter for the Police or Bank instead of paying a lawyer?
+                                {% trans "Can I generate an official legal petition letter for the Police or Bank instead of paying a lawyer?" %}
                             </button>
                         </h2>
                         <div id="faqCollapse0" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body small text-muted border-top" style="line-height: 1.65;">
-                                <strong>Yes.</strong> When you submit a fraud incident with your payment proof and suspect bank account, {{ site_config.site_name|default:"VerifyNG" }} can automatically compile and produce an official <strong>4-page Police Petition and Bank Freezing Package</strong>. It includes a formal petition addressed to the DPO, an incident timeline, and a statutory Certificate of Computer-Generated Evidence certified under Section 84 of the Nigerian Evidence Act 2011 with a live smartphone QR authentication seal. This allows you to report immediately to the police station or bank fraud desk without paying ₦25,000–₦50,000 to hire a lawyer or waiting days while the scammer empties the account.
+                                {% trans "Yes. When you submit a fraud incident with your payment proof and suspect bank account, VerifyNG can automatically compile and produce an official 4-page Police Petition and Bank Freezing Package. It includes a formal petition addressed to the DPO, an incident timeline, and a statutory Certificate of Computer-Generated Evidence certified under Section 84 of the Nigerian Evidence Act 2011 with a live smartphone QR authentication seal. This allows you to report immediately to the police station or bank fraud desk without paying ₦25,000–₦50,000 to hire a lawyer or waiting days while the scammer empties the account." %}
                             </div>
                         </div>
                     </div>
@@ -804,12 +800,12 @@
                     <div class="vng-card mb-3 overflow-hidden shadow-sm" style="border: 1px solid #E2E8F0; border-radius: 12px;">
                         <h2 class="accordion-header" id="faqHeading1">
                             <button class="accordion-button collapsed fw-semibold text-dark bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1">
-                                What can I verify using {{ site_config.site_name|default:"VerifyNG" }}?
+                                {% trans "What can I verify using VerifyNG?" %}
                             </button>
                         </h2>
                         <div id="faqCollapse1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body small text-muted border-top" style="line-height: 1.65;">
-                                You can search mobile phone numbers, Nigerian bank account numbers, Corporate Affairs Commission (CAC) registered business names, and individual IDs. {{ site_config.site_name|default:"VerifyNG" }} checks against verified scam reports, past dispute outcomes, and official TrustPass badges.
+                                {% trans "You can search mobile phone numbers, Nigerian bank account numbers, Corporate Affairs Commission (CAC) registered business names, and individual IDs. VerifyNG checks against verified scam reports, past dispute outcomes, and official TrustPass badges." %}
                             </div>
                         </div>
                     </div>
@@ -818,12 +814,12 @@
                     <div class="vng-card mb-3 overflow-hidden shadow-sm" style="border: 1px solid #E2E8F0; border-radius: 12px;">
                         <h2 class="accordion-header" id="faqHeading2">
                             <button class="accordion-button collapsed fw-semibold text-dark bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2">
-                                How does {{ site_config.site_name|default:"VerifyNG" }} protect against fake reports or blackmail?
+                                {% trans "How does VerifyNG protect against fake reports or blackmail?" %}
                             </button>
                         </h2>
                         <div id="faqCollapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body small text-muted border-top" style="line-height: 1.65;">
-                                No report is published without real proof — such as bank transfer receipts, WhatsApp chat screenshots, or invoices. Our team reviews every piece of evidence by hand. If a business or person is mentioned, they are contacted directly to respond and resolve any genuine misunderstanding.
+                                {% trans "No report is published without real proof — such as bank transfer receipts, WhatsApp chat screenshots, or invoices. Our team reviews every piece of evidence by hand. If a business or person is mentioned, they are contacted directly to respond and resolve any genuine misunderstanding." %}
                             </div>
                         </div>
                     </div>
@@ -832,12 +828,12 @@
                     <div class="vng-card mb-3 overflow-hidden shadow-sm" style="border: 1px solid #E2E8F0; border-radius: 12px;">
                         <h2 class="accordion-header" id="faqHeading3">
                             <button class="accordion-button collapsed fw-semibold text-dark bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3">
-                                Is my personal data protected under NDPR?
+                                {% trans "Is my personal data protected under NDPR?" %}
                             </button>
                         </h2>
                         <div id="faqCollapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body small text-muted border-top" style="line-height: 1.65;">
-                                Yes. We use military-grade bank encryption to protect your information (like your NIN or BVN). {{ site_config.site_name|default:"VerifyNG" }} never sells your personal data to anyone, and we follow Nigeria's data protection laws (NDPA 2023) to keep you safe.
+                                {% trans "Yes. We use military-grade bank encryption to protect your information (like your NIN or BVN). VerifyNG never sells your personal data to anyone, and we follow Nigeria's data protection laws (NDPA 2023) to keep you safe." %}
                             </div>
                         </div>
                     </div>
@@ -846,12 +842,12 @@
                     <div class="vng-card mb-3 overflow-hidden shadow-sm" style="border: 1px solid #E2E8F0; border-radius: 12px;">
                         <h2 class="accordion-header" id="faqHeading4">
                             <button class="accordion-button collapsed fw-semibold text-dark bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4">
-                                What is a TrustPass™ Certificate?
+                                {% trans "What is a TrustPass™ Certificate?" %}
                             </button>
                         </h2>
                         <div id="faqCollapse4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body small text-muted border-top" style="line-height: 1.65;">
-                                A TrustPass™ Certificate is an official, tamper-proof digital badge issued to individuals and businesses who have completed verified compliance checks. It can be shared with clients, landlords, or partners as verifiable proof of authenticity.
+                                {% trans "A TrustPass™ Certificate is an official, tamper-proof digital badge issued to individuals and businesses who have completed verified compliance checks. It can be shared with clients, landlords, or partners as verifiable proof of authenticity." %}
                             </div>
                         </div>
                     </div>
@@ -860,12 +856,12 @@
                     <div class="vng-card mb-3 overflow-hidden shadow-sm" style="border: 1px solid #E2E8F0; border-radius: 12px;">
                         <h2 class="accordion-header" id="faqHeading5">
                             <button class="accordion-button collapsed fw-semibold text-dark bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse5">
-                                Can businesses use {{ site_config.site_name|default:"VerifyNG" }} for staff and vendor screening?
+                                {% trans "Can businesses use VerifyNG for staff and vendor screening?" %}
                             </button>
                         </h2>
                         <div id="faqCollapse5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body small text-muted border-top" style="line-height: 1.65;">
-                                Yes! Our dedicated Employer &amp; Agency Portal allows companies to perform bulk candidate screenings, verify contractor authenticity, and securely log verified employee misconduct records.
+                                {% trans "Yes! Our dedicated Employer & Agency Portal allows companies to perform bulk candidate screenings, verify contractor authenticity, and securely log verified employee misconduct records." %}
                             </div>
                         </div>
                     </div>
@@ -893,17 +889,17 @@
 
     <div class="container py-4 text-center position-relative" style="z-index: 1;">
         <h2 class="h2 fw-extrabold mb-3" style="color: #011B33; font-weight: 800; letter-spacing: -0.02em;">
-            A Safer Nigeria Starts With Checking First.
+            {% trans "A Safer Nigeria Starts With Checking First." %}
         </h2>
         <p class="lead mb-4" style="color: #334155; max-width: 620px; margin-inline: auto; font-size: 1.05rem; line-height: 1.6;">
-            Join thousands of individuals and verified organizations protecting themselves, their finances, and their communities against scams every day.
+            {% trans "Join thousands of individuals and verified organizations protecting themselves, their finances, and their communities against scams every day." %}
         </p>
         <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
             <a href="{% url 'check' %}" class="btn btn-cta-verify">
-                Search &amp; Verify Now &rarr;
+                {% trans "Search & Verify Now →" %}
             </a>
             <a href="{% url 'reports:create' %}" class="btn btn-cta-report">
-                Report a Scam or Incident
+                {% trans "Report a Scam or Incident" %}
             </a>
         </div>
     </div>

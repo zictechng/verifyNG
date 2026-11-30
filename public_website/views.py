@@ -27,6 +27,39 @@ def home(request):
     return render(request, 'public/home.html')
 
 
+def set_language_get(request, lang_code):
+    """
+    Seamless, universal language switcher supporting instant one-click switching
+    without CSRF friction. Sets session, sets django_language cookie, and redirects back.
+    """
+    from django.utils.translation import check_for_language
+    from django.http import HttpResponseRedirect
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    next_url = request.GET.get('next') or request.META.get('HTTP_REFERER') or '/'
+    if not url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = '/'
+
+    response = HttpResponseRedirect(next_url)
+    if lang_code and check_for_language(lang_code):
+        if hasattr(request, 'session'):
+            request.session['_language'] = lang_code
+            request.session['django_language'] = lang_code
+        response.set_cookie(
+            settings.LANGUAGE_COOKIE_NAME,
+            lang_code,
+            max_age=31536000,
+            path='/',
+            samesite='Lax',
+        )
+        response.delete_cookie('googtrans', path='/')
+    return response
+
+
 def business(request):
     """
     Dedicated landing page for Small and Medium Enterprises (SMEs) across Africa.

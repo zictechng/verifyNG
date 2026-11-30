@@ -727,11 +727,8 @@
         } else if (this.currentStep === 3) {
           const bankName = document.getElementById('merchantBankName')?.value.trim();
           const bankAccount = document.getElementById('merchantBankAccount')?.value.trim();
-          const container = document.getElementById('merchantStepperContainer');
-          const isVerifiedPayout = container?.dataset?.isActiveProfile === 'true';
 
-          if (!isVerifiedPayout) {
-            if (!bankName) {
+          if (!bankName) {
               this.setStepError("Please enter or select your Bank / Mobile Money Provider Name.", "merchantBankName");
               return;
             }
@@ -751,7 +748,6 @@
                 return;
               }
             }
-          }
         } else if (this.currentStep === 4) {
           const isIndividual = document.getElementById('typeIndividual')?.checked;
           const selfieData = document.getElementById('webcamSelfieData')?.value;
@@ -864,10 +860,10 @@
 {% block content %}
 <div class="container py-4 py-md-5"
      id="merchantStepperContainer"
-     data-has-existing-selfie="{% if profile and profile.selfie_image %}true{% else %}false{% endif %}"
+     data-has-existing-selfie="{% if profile and profile.status == 'active' and profile.selfie_image %}true{% else %}false{% endif %}"
      data-is-active-profile="{% if profile and profile.status == 'active' %}true{% else %}false{% endif %}"
-     data-has-existing-cac="{% if profile and profile.cac_document %}true{% else %}false{% endif %}"
-     data-has-existing-id="{% if profile and profile.id_document %}true{% else %}false{% endif %}"
+     data-has-existing-cac="{% if profile and profile.status == 'active' and profile.cac_document %}true{% else %}false{% endif %}"
+     data-has-existing-id="{% if profile and profile.status == 'active' and profile.id_document %}true{% else %}false{% endif %}"
      x-data="merchantStepperApp()">
   <div class="row justify-content-center">
     <div class="col-lg-9 col-xl-8">
@@ -904,8 +900,8 @@
                 </div>
                 <div>
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge {% if profile.status == 'active' %}bg-success{% elif profile.status == 'pending' %}bg-primary{% elif profile.status == 'under_dispute' %}bg-warning text-dark{% elif profile.status == 'suspended' or profile.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
-                      {{ profile.get_status_display|upper }}
+                    <span class="badge {% if profile.status == 'active' %}bg-success{% elif profile.status == 'pending' %}bg-primary{% elif profile.status == 'under_dispute' %}bg-warning text-dark{% elif profile.status == 'suspended' %}bg-danger{% elif profile.status == 'rejected' %}bg-warning-subtle text-warning-emphasis border border-warning{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
+                      {% if profile.status == 'rejected' %}ACTION REQUIRED{% else %}{{ profile.get_status_display|upper }}{% endif %}
                     </span>
                     <span class="small font-monospace">@{{ profile.store_slug }}</span>
                   </div>
@@ -920,7 +916,7 @@
                     {% elif profile.status == 'suspended' %}
                       Your seal has been temporarily suspended. Reason: {{ profile.rejection_reason|default:"Policy violation" }}
                     {% elif profile.status == 'rejected' %}
-                      Your previous application was declined: {{ profile.rejection_reason|default:"Compliance documentation mismatch. Please review and update your information below to re-apply." }}
+                      <strong>Action Required &bull; Compliance Feedback:</strong> {{ profile.rejection_reason|default:"Additional information or clearer documentation is required. Please review the guidance below, update your details, and capture a fresh live selfie to resubmit." }}
                     {% else %}
                       Application status: {{ profile.get_status_display }}
                     {% endif %}
@@ -943,6 +939,78 @@
       {% endif %}
 
       {% if not profile or profile.status == 'rejected' %}
+      <!-- ── Desktop Handoff Card (Compact, Simple Instructions & QR Code) ── -->
+      <div class="d-none d-md-block mb-4">
+        <div class="card border rounded-4 shadow-sm bg-white overflow-hidden mx-auto" style="max-width: 580px;">
+          <div class="card-body p-4">
+            <div class="row align-items-center g-3.5">
+              <div class="col-7">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width: 36px; height: 36px; background: #eff6ff; color: #2563eb; font-size: 16px;">
+                    <i class="bi bi-phone"></i>
+                  </div>
+                  <div>
+                    <h6 class="fw-bold text-dark mb-0" style="font-size: 1rem;">Apply on Mobile Phone</h6>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">Required for Live Selfie</span>
+                  </div>
+                </div>
+
+                <p class="text-muted small mb-3" style="line-height: 1.5; font-size: 0.84rem;">
+                  Scan the QR code with your smartphone camera to open and complete your application.
+                </p>
+
+                <div class="d-flex flex-column gap-1.5 mb-3">
+                  <div class="d-flex align-items-center gap-2 small text-secondary" style="font-size:0.82rem;">
+                    <span class="badge bg-light text-dark rounded-circle border p-0 d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;font-size:10px;">1</span>
+                    <span>Open your phone's camera</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 small text-secondary" style="font-size:0.82rem;">
+                    <span class="badge bg-light text-dark rounded-circle border p-0 d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;font-size:10px;">2</span>
+                    <span>Point at the QR code and tap link</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 small text-secondary" style="font-size:0.82rem;">
+                    <span class="badge bg-light text-dark rounded-circle border p-0 d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;font-size:10px;">3</span>
+                    <span>Fill details &amp; take live selfie</span>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1.5" onclick="copyMerchantHandoffLink()" id="btnCopyMerchantLink" style="font-size:0.8rem;">
+                    <i class="bi bi-link-45deg"></i> Copy Link
+                  </button>
+                  <span id="merchantLinkCopiedToast" class="small text-success fw-semibold" style="display:none;font-size:0.8rem;">
+                    <i class="bi bi-check-circle-fill me-1"></i> Copied!
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-5 text-center">
+                <div class="p-2 bg-white rounded-3 d-inline-block shadow-xs border" style="width: 165px;">
+                  <div class="position-relative d-flex align-items-center justify-content-center mx-auto"
+                       style="width: 145px; height: 145px; background: #fafafa; border: 1px dashed #cbd5e1; border-radius: 8px;">
+                    {% if qr_data_url %}
+                      <img src="{{ qr_data_url }}" alt="Scan QR Code to Apply" class="w-100 h-100" style="object-fit: contain;">
+                    {% else %}
+                      <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                    {% endif %}
+                  </div>
+                  <div class="small text-muted mt-1 fw-medium" style="font-size: 11px;">
+                    Scan with Phone Camera
+                  </div>
+                </div>
+                <div class="d-flex align-items-center justify-content-center gap-1.5 mt-2">
+                  <span class="spinner-grow spinner-grow-sm text-primary" role="status" style="width: 6px; height: 6px;"></span>
+                  <span class="small text-muted" style="font-size: 11px;" id="merchantDesktopQrStatus">Waiting for mobile submission...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Mobile-Only Application Flow (100% Mobile Phone Screen) ── -->
+      <div class="d-md-none" id="mobileMerchantApplyFlowWrap">
       <!-- ── Mobile-Friendly Multi-Step Stepper Header ── -->
       <div class="vng-stepper-header px-2 px-md-3">
         <div class="vng-stepper-track">
@@ -1446,31 +1514,6 @@
                 </p>
               </div>
 
-              {% if profile and profile.status == 'active' %}
-                <!-- Locked Verified Bank Card -->
-                <div class="p-3.5 bg-light rounded-4 border mb-4 shadow-sm" style="border-color:#e2e8f0!important;">
-                  <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
-                    <div>
-                      <span class="badge bg-success-subtle text-success border border-success-subtle mb-1.5 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5 small">
-                        <i class="bi bi-lock-fill"></i> Verified Payout Account
-                      </span>
-                      <div class="fw-bold text-dark fs-5">{{ profile.bank_name }}</div>
-                      <div class="font-monospace text-secondary fw-semibold mb-1">{{ profile.masked_bank_account }}</div>
-                      <div class="text-success fw-bold small">
-                        <i class="bi bi-check2-circle me-1"></i>Account Name: <span class="text-dark">{{ profile.bank_account_name }}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1.5 fw-semibold" data-bs-toggle="modal" data-bs-target="#requestBankChangeModal">
-                        Change Bank Account
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <input type="hidden" name="bank_country" value="{{ profile.bank_country }}">
-                <input type="hidden" name="bank_name" value="{{ profile.bank_name }}">
-                <input type="hidden" name="bank_account" value="{{ profile.bank_account }}">
-              {% else %}
                 <!-- African Country Selector -->
                 <div class="row g-3 mb-3">
                   <div class="col-md-5">
@@ -1549,7 +1592,6 @@
                     </div>
                   </div>
                 </div>
-              {% endif %}
 
               <!-- NDPA Consent Notice -->
               <div class="vng-padded-card rounded-4 border bg-light mb-3" style="border-color:#e2e8f0!important;">
@@ -1600,6 +1642,7 @@
                   <div id="selfieCameraViewWrap" class="position-relative mx-auto mb-3 overflow-hidden rounded-3">
                     <video id="selfieCameraVideo" autoplay playsinline muted class="w-100 h-100 d-none" style="object-fit: cover; max-height: 320px;"></video>
                     <canvas id="selfieCaptureCanvas" class="d-none"></canvas>
+                    <input type="file" id="merchantSelfieNativeCamera" accept="image/*" capture="user" class="d-none" onchange="handleNativeSelfieCapture(this)">
 
                     <!-- Yellow Dashed Oval Face Guide Overlay -->
                     <div id="selfieOvalGuide" class="d-none"></div>
@@ -1900,6 +1943,7 @@
           </form>
         </div>
       </div>
+      </div><!-- /mobileMerchantApplyFlowWrap -->
       {% endif %}
 
     </div>
@@ -1910,6 +1954,40 @@
 {% block extra_scripts %}
 <script>
   let localStream = null;
+
+  function copyMerchantHandoffLink() {
+    const url = "{{ mobile_handoff_url|default:'' }}" || window.location.href;
+    if (!url) return;
+    navigator.clipboard.writeText(url).then(() => {
+      const toast = document.getElementById('merchantLinkCopiedToast');
+      if (toast) {
+        toast.style.display = 'inline-block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2800);
+      }
+    });
+  }
+
+  // Poll on desktop to automatically refresh once submitted from smartphone
+  document.addEventListener('DOMContentLoaded', function() {
+    const qrStatusEl = document.getElementById('merchantDesktopQrStatus');
+    if (!qrStatusEl) return;
+
+    const pollTimer = setInterval(async () => {
+      try {
+        const resp = await fetch('/users/verify-account/status-check/?check=merchant_apply');
+        const data = await resp.json();
+        if (data.is_submitted) {
+          clearInterval(pollTimer);
+          qrStatusEl.innerHTML = '<span class="text-success fw-bold">✓ Submitted from phone! Updating...</span>';
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
+      } catch (e) {
+        // network retry
+      }
+    }, 3500);
+  });
 
   function selectType(val) {
     const isInd = val === 'individual';
@@ -2008,14 +2086,18 @@
 
   // 100% Mobile & Desktop Camera System (Exact Parity with Verify Account)
   async function startSelfieCamera() {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (window.__stepperApp) {
-          window.__stepperApp.setStepError("Camera access is not supported by your browser. Please ensure you are on a secure connection (HTTPS) or update your browser.", "btnStartSelfieCamera");
-        }
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    const nativeInput = document.getElementById('merchantSelfieNativeCamera');
+
+    // On mobile devices or when getUserMedia is not supported (e.g. over plain HTTP/IP), invoke the native camera bridge directly
+    if ((isMobile && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.location.protocol !== 'https:')) || (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
+      if (nativeInput) {
+        nativeInput.click();
         return;
       }
+    }
 
+    try {
       // Front-camera optimized constraints
       const constraints = {
         video: {
@@ -2053,6 +2135,11 @@
       if (window.__stepperApp) window.__stepperApp.clearError();
     } catch (err) {
       console.error("Camera access error:", err);
+      // Fallback to native camera input on mobile / permission block
+      if (nativeInput && isMobile) {
+        nativeInput.click();
+        return;
+      }
       let errMsg = "Unable to access front camera.";
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         errMsg = "Camera permission was denied. Please allow camera permissions in your browser or device settings.";
@@ -2061,6 +2148,84 @@
         window.__stepperApp.setStepError(errMsg, "btnStartSelfieCamera");
       }
     }
+  }
+
+  function handleNativeSelfieCapture(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        // Compress and orient image via canvas
+        const canvas = document.getElementById('selfieCaptureCanvas') || document.createElement('canvas');
+        const MAX_DIM = 1280;
+        let w = img.width;
+        let h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) {
+            h = Math.round((h * MAX_DIM) / w);
+            w = MAX_DIM;
+          } else {
+            w = Math.round((w * MAX_DIM) / h);
+            h = MAX_DIM;
+          }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+
+        // Populate hidden input & preview
+        const hiddenInput = document.getElementById('webcamSelfieData');
+        if (hiddenInput) hiddenInput.value = dataUrl;
+
+        const previewImg = document.getElementById('selfieCapturedImgEl');
+        if (previewImg) previewImg.src = dataUrl;
+
+        const previewWrap = document.getElementById('selfieCapturedPreview');
+        if (previewWrap) previewWrap.classList.remove('d-none');
+
+        const video = document.getElementById('selfieCameraVideo');
+        if (video) video.classList.add('d-none');
+
+        const idle = document.getElementById('selfieIdlePlaceholder');
+        if (idle) idle.classList.add('d-none');
+
+        const oval = document.getElementById('selfieOvalGuide');
+        if (oval) oval.classList.add('d-none');
+
+        const badge = document.getElementById('selfieStatusBadgeWrap');
+        if (badge) badge.classList.add('d-none');
+
+        const btnStart = document.getElementById('btnStartSelfieCamera');
+        if (btnStart) btnStart.classList.add('d-none');
+
+        const btnTake = document.getElementById('btnTakeSelfiePhoto');
+        if (btnTake) btnTake.classList.add('d-none');
+
+        const btnRetake = document.getElementById('btnRetakeSelfiePhoto');
+        if (btnRetake) btnRetake.classList.remove('d-none');
+
+        const readyCard = document.getElementById('selfieReadyPreviewCard');
+        const thumb = document.getElementById('selfiePreviewThumbnail');
+        if (readyCard) {
+          readyCard.classList.remove('d-none');
+          if (thumb) {
+            thumb.src = dataUrl;
+            thumb.style.display = 'block';
+          }
+        }
+
+        if (window.__stepperApp) {
+          window.__stepperApp.overview.selfiePreviewUrl = dataUrl;
+          window.__stepperApp.clearError();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function takeSelfiePhoto() {
@@ -2108,14 +2273,17 @@
 
   function retakeSelfiePhoto() {
     document.getElementById('webcamSelfieData').value = '';
+    const nativeInput = document.getElementById('merchantSelfieNativeCamera');
+    if (nativeInput) nativeInput.value = '';
     document.getElementById('selfieCapturedPreview').classList.add('d-none');
     document.getElementById('btnRetakeSelfiePhoto').classList.add('d-none');
+    document.getElementById('btnStartSelfieCamera').classList.remove('d-none');
+    document.getElementById('selfieIdlePlaceholder').classList.remove('d-none');
     document.getElementById('selfieReadyPreviewCard').classList.add('d-none');
     if (window.__stepperApp) {
       window.__stepperApp.overview.selfiePreviewUrl = '';
       window.__stepperApp.clearError();
     }
-    startSelfieCamera();
   }
 
   // Real-time Bank Name Verification AJAX (Clean In-Page Validation)
@@ -2182,7 +2350,8 @@
     const slugArea = document.getElementById('slugFeedbackArea');
     if (!nameInput || !slugInput) return;
 
-    let manualSlugEdited = slugInput.value.trim().length > 0;
+    const isAlreadyActive = document.getElementById('merchantStepperContainer')?.dataset?.isActiveProfile === 'true';
+    let manualSlugEdited = isAlreadyActive && slugInput.value.trim().length > 0;
     let checkTimeout = null;
 
     slugInput.addEventListener('input', function() {
@@ -2196,6 +2365,12 @@
       }
       scheduleHandleCheck();
     });
+
+    window.syncSlugWithStoreName = function() {
+      slugInput.value = nameInput.value.toLowerCase().trim().replace(/\s+/g, '_').replace(/[^\w\-]+/g, '');
+      manualSlugEdited = false;
+      scheduleHandleCheck();
+    };
 
     function scheduleHandleCheck() {
       clearTimeout(checkTimeout);

@@ -1,8 +1,9 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" class="notranslate" translate="no">
 <head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>{% block title %}{{ site_config.site_name|default:"VerifyNG" }} — {{ site_config.site_tagline|default:"Public Trust & Safety Platform" }}{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}{{ site_config.site_tagline|default:'Verify information, check potential fraud risks, and report suspicious experiences across Nigeria.' }}{% endblock %}">
@@ -663,6 +664,95 @@
             }
         }
     
+        /* Language Switcher Styling & Polish */
+        .vng-lang-dropdown {
+            position: relative;
+        }
+        .vng-lang-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.38rem 0.65rem;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--vng-ink, #17233B);
+            background: #FFFFFF;
+            border: 1px solid var(--vng-border, #E3E9F2);
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            text-decoration: none;
+            line-height: 1;
+        }
+        .vng-lang-btn-sm {
+            padding: 0.28rem 0.52rem;
+            font-size: 0.76rem;
+            gap: 4px;
+        }
+        .vng-lang-btn:hover, .vng-lang-btn:focus, .vng-lang-btn[aria-expanded="true"] {
+            background: var(--vng-btn-bg, #EAF6FC);
+            border-color: var(--vng-btn-border, #BCDFF4);
+            color: var(--vng-primary, #2457D6);
+            box-shadow: 0 2px 6px rgba(36, 87, 214, 0.12);
+        }
+        .vng-lang-btn .vng-lang-flag {
+            font-size: 0.95rem;
+            line-height: 1;
+        }
+        .vng-lang-btn-sm .vng-lang-flag {
+            font-size: 0.88rem;
+        }
+        .vng-lang-btn .vng-lang-chevron {
+            transition: transform 0.2s ease;
+            opacity: 0.6;
+        }
+        .vng-lang-btn[aria-expanded="true"] .vng-lang-chevron {
+            transform: rotate(180deg);
+        }
+        .vng-lang-menu {
+            min-width: 155px;
+            border-radius: 12px;
+            padding: 6px;
+            margin-top: 6px !important;
+            border: 1px solid var(--vng-border, #E3E9F2);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+            background: #FFFFFF;
+            z-index: 1060;
+        }
+        .vng-lang-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: #334155;
+            border-radius: 8px;
+            transition: background 0.15s ease, color 0.15s ease;
+            cursor: pointer;
+        }
+        .vng-lang-menu .dropdown-item:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+        .vng-lang-menu .dropdown-item.active,
+        .vng-lang-menu .dropdown-item:active {
+            background: #EAF1FF;
+            color: #2457D6;
+            font-weight: 600;
+        }
+        .vng-lang-menu .vng-lang-check {
+            opacity: 0;
+            color: #2457D6;
+            transition: opacity 0.15s;
+        }
+        .vng-lang-menu .dropdown-item.active .vng-lang-check {
+            opacity: 1;
+        }
+
+
+
     </style>
     
     {% block extra_head %}{% endblock %}
@@ -701,7 +791,7 @@
                     <ul class="navbar-nav me-auto ms-md-4 ms-lg-5 ps-lg-3 mb-2 mb-md-0 gap-1">
                         {% if not user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">{% trans "Home" %}</a>
                         </li>
                         {% else %}
                         <!-- Desktop Top Menu: Go back to Dashboard -->
@@ -709,17 +799,17 @@
                             {% if user.is_superuser or user.is_staff or user.role == 'moderator' or user.role == 'officer' %}
                                 <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'admin_portal' %}active{% endif %}" href="{% url 'admin_portal:overview' %}">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1" style="vertical-align:-1px;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                    Dashboard
+                                    {% trans "Dashboard" %}
                                 </a>
                             {% elif user.role in 'employer,agency,business' %}
                                 <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'employer' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'employer:dashboard' %}">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1" style="vertical-align:-1px;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                    Dashboard
+                                    {% trans "Dashboard" %}
                                 </a>
                             {% else %}
                                 <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'dashboard:index' %}">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1" style="vertical-align:-1px;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                    Dashboard
+                                    {% trans "Dashboard" %}
                                 </a>
                             {% endif %}
                         </li>
@@ -727,50 +817,48 @@
                         {% if user.is_authenticated and user.role in 'employer,agency,business' %}
                         
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'check' %}active{% endif %}" href="{% url 'check' %}">Verify</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'business' %}active{% endif %}" href="{% url 'business' %}">For Business</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'check' %}active{% endif %}" href="{% url 'check' %}">{% trans "Verify" %}</a>
                         </li>
                         
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'reports' or request.resolver_match.url_name == 'report' %}active{% endif %}" href="{% url 'reports:create' %}">Report Fraud</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'reports' or request.resolver_match.url_name == 'report' %}active{% endif %}" href="{% url 'reports:create' %}">{% trans "Report Fraud" %}</a>
                         </li>
                         
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}" href="{% url 'safety' %}">Safety &amp; Security</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}" href="{% url 'safety' %}">{% trans "Safety & Security" %}</a>
                         </li>
                         {% elif user.is_authenticated and user.is_staff or user.is_superuser or user.role in 'moderator,officer' %}
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'admin_portal' %}active{% endif %}" href="{% url 'admin_portal:overview' %}">Admin Portal</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'admin_portal' %}active{% endif %}" href="{% url 'admin_portal:overview' %}">{% trans "Admin Portal" %}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'verification' %}active{% endif %}" href="{% url 'verification:officer_queue' %}">Officer Queue</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'verification' %}active{% endif %}" href="{% url 'verification:officer_queue' %}">{% trans "Officer Queue" %}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}" href="{% url 'reports:moderation_queue' %}">Moderation Desk</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}" href="{% url 'reports:moderation_queue' %}">{% trans "Moderation Desk" %}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}" href="{% url 'safety' %}">Safety &amp; Security</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}" href="{% url 'safety' %}">{% trans "Safety & Security" %}</a>
                         </li>
                         {% else %}
                         {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'verification' and request.resolver_match.url_name != 'certificate_public_verify' %}active{% endif %}" href="{% url 'verification:list' %}">Verifications</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'verification' and request.resolver_match.url_name != 'certificate_public_verify' %}active{% endif %}" href="{% url 'verification:list' %}">{% trans "Verifications" %}</a>
                         </li>
                         {% endif %}
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'check' %}active{% endif %}" href="{% url 'check' %}">Verify</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'check' %}active{% endif %}" href="{% url 'check' %}">{% trans "Verify" %}</a>
+                        </li>
+                        {% if not user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'business' %}active{% endif %}" href="{% url 'business' %}">{% trans "For Business" %}</a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'reports' or request.resolver_match.url_name == 'report' %}active{% endif %}" href="{% url 'reports:create' %}">{% trans "Report Fraud" %}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name == 'business' %}active{% endif %}" href="{% url 'business' %}">For Business</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.app_name == 'reports' or request.resolver_match.url_name == 'report' %}active{% endif %}" href="{% url 'reports:create' %}">Report Fraud</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}" href="{% url 'safety' %}">Safety &amp; Security</a>
+                            <a class="nav-link vng-nav-link {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}" href="{% url 'safety' %}">{% trans "Safety & Security" %}</a>
                         </li>
                         {% endif %}
                     </ul>
@@ -823,61 +911,61 @@
                                                                         {% if user.role in 'employer,agency,business' %}
                                     <a href="{% url 'employer:profile' %}" class="vng-avatar-item">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-                                        {% if user.role == 'agency' %}Agency Profile{% elif user.role == 'business' %}Business Profile{% else %}Company Profile{% endif %}
+                                        {% if user.role == 'agency' %}{% trans "Agency Profile" %}{% elif user.role == 'business' %}{% trans "Business Profile" %}{% else %}{% trans "Company Profile" %}{% endif %}
                                     </a>
                                     {% else %}
                                     <a href="{% url 'users:profile' %}" class="vng-avatar-item">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-                                        Profile Settings
+                                        {% trans "Profile Settings" %}
                                     </a>
                                     {% endif %}
                                     {% if user.is_superuser or user.is_staff or user.role == 'moderator' or user.role == 'officer' %}
                                     <a href="{% url 'admin_portal:overview' %}" class="vng-avatar-item">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                        Admin Portal
+                                        {% trans "Admin Portal" %}
                                     </a>
                                     {% if user.is_superuser %}
                                     <a href="{% url 'admin:index' %}" class="vng-avatar-item" target="_blank" rel="noopener noreferrer">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                                        Raw Django Admin
+                                        {% trans "Raw Django Admin" %}
                                     </a>
                                     {% endif %}
                                     {% elif user.role in 'employer,agency,business' %}
                                      <a href="{% url 'employer:dashboard' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                         {% if user.role == 'agency' %}Agency Dashboard{% elif user.role == 'business' %}Business Dashboard{% else %}Employer Dashboard{% endif %}
+                                         {% if user.role == 'agency' %}{% trans "Agency Dashboard" %}{% elif user.role == 'business' %}{% trans "Business Dashboard" %}{% else %}{% trans "Employer Dashboard" %}{% endif %}
                                      </a>
                                      <a href="{% url 'verification:my_certificates' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                                         Sponsored Certificates
+                                         {% trans "Sponsored Certificates" %}
                                      </a>
                                      <a href="{% url 'employer:bulk_upload_list' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                         Bulk Upload
+                                         {% trans "Bulk Upload" %}
                                      </a>
                                      <a href="{% url 'verification:list' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                         Verifications Request
+                                         {% trans "Verifications Request" %}
                                      </a>
                                      <a href="{% url 'check' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21L16.65 16.65"/></svg>
-                                         Public Search (Verify)
+                                         {% trans "Public Search (Verify)" %}
                                      </a>
                                      
                                      <a href="{% url 'reports:my_reports' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                                         My Fraud Reports
+                                         {% trans "My Fraud Reports" %}
                                      </a>
                                      
                                      <a href="{% url 'employer:staff_misconduct_list' %}" class="vng-avatar-item text-danger">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                         Misconduct Reports
+                                         {% trans "Misconduct Reports" %}
                                      </a>
                                      
                                      <a href="{% url 'payments:my_subscription' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                                          <span class="d-flex align-items-center justify-content-between flex-grow-1">
-                                             <span>Subscription &amp; Quotas</span>
+                                             <span>{% trans "Subscription & Quotas" %}</span>
                                              {% if user_active_subscription %}
                                              <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:9.5px;padding:2px 6px;">{{ user_active_subscription.plan.name }}</span>
                                              {% endif %}
@@ -887,7 +975,7 @@
                                      <a href="{% url 'reports:my_disputes' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                          <span class="d-flex align-items-center justify-content-between flex-grow-1">
-                                             <span>Disputes</span>
+                                             <span>{% trans "Disputes" %}</span>
                                              {% if pending_allegations_count > 0 %}
                                              <span class="badge bg-danger rounded-pill" style="font-size:9.5px;padding:2px 6px;">{{ pending_allegations_count }}</span>
                                              {% endif %}
@@ -897,25 +985,25 @@
                                     {% else %}
                                      <a href="{% url 'dashboard:index' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                         Dashboard
+                                         {% trans "Dashboard" %}
                                      </a>
                                      <a href="{% url 'verification:my_certificates' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                                         Certificates (TrustPass)
+                                         {% trans "Certificates (TrustPass)" %}
                                      </a>
                                      
                                      <a href="{% url 'verification:list' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                         Verifications
+                                         {% trans "Verifications" %}
                                      </a>
                                      <a href="{% url 'reports:my_reports' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                                         Fraud Reports
+                                         {% trans "Fraud Reports" %}
                                      </a>
                                      <a href="{% url 'reports:my_disputes' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                          <span class="d-flex align-items-center justify-content-between flex-grow-1">
-                                             <span>Disputes</span>
+                                             <span>{% trans "Disputes" %}</span>
                                              {% if pending_allegations_count > 0 %}
                                              <span class="badge bg-danger rounded-pill" style="font-size:9.5px;padding:2px 6px;">{{ pending_allegations_count }}</span>
                                              {% endif %}
@@ -924,68 +1012,141 @@
                                      <a href="{% url 'payments:my_subscription' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                                          <span class="d-flex align-items-center justify-content-between flex-grow-1">
-                                             <span>Subscription &amp; Plans</span>
+                                             <span>{% trans "Subscription & Plans" %}</span>
                                              {% if user_active_subscription %}
                                              <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:9.5px;padding:2px 6px;">{{ user_active_subscription.plan.name }}</span>
                                              {% else %}
-                                             <span class="badge bg-light text-muted border" style="font-size:9.5px;padding:2px 6px;">Free</span>
+                                             <span class="badge bg-light text-muted border" style="font-size:9.5px;padding:2px 6px;">{% trans "Free" %}</span>
                                              {% endif %}
                                          </span>
                                      </a>
                                      <a href="{% url 'payments:plans' %}" class="vng-avatar-item">
                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                                         <span>Buy / Upgrade Plan</span>
+                                         <span>{% trans "Buy / Upgrade Plan" %}</span>
                                      </a>
                                     {% endif %}
                                     <a href="{% url 'notifications:list' %}" class="vng-avatar-item">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                        Notifications
+                                        {% trans "Notifications" %}
                                     </a>
                                     <div class="vng-avatar-divider"></div>
                                     <button type="button"
                                         class="vng-avatar-item vng-avatar-item-danger w-100 border-0 bg-transparent text-start"
                                         onclick="document.getElementById('vng-logout-modal').style.display='flex'; document.getElementById('vng-logout-modal').removeAttribute('hidden');">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                                        Logout
+                                        {% trans "Logout" %}
                                     </button>
                                 </div>
                             </div>
-                            </form>
                         {% else %}
-                            <a href="{% url 'users:login' %}" class="btn btn-vng-outline btn-sm px-3" style="font-size: 0.975rem; font-weight: 600; min-height: 38px;">Login</a>
-                            <a href="{% url 'users:register_landing' %}" class="btn btn-vng-outline btn-sm px-3" style="font-size: 0.975rem; font-weight: 600; min-height: 38px;">Sign Up</a>
+                            <a href="{% url 'users:login' %}" class="btn btn-vng-outline btn-sm px-3" style="font-size: 0.975rem; font-weight: 600; min-height: 38px;">{% trans "Login" %}</a>
+                            <a href="{% url 'users:register_landing' %}" class="btn btn-vng-outline btn-sm px-3" style="font-size: 0.975rem; font-weight: 600; min-height: 38px;">{% trans "Sign Up" %}</a>
                         {% endif %}
+
+                        <!-- Hidden Django Native Language Form -->
+                        <form action="{% url 'set_language' %}" method="post" id="vng-set-lang-form" style="display:none;">
+                            {% csrf_token %}
+                            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                            <input name="language" id="vng-set-lang-input" type="hidden" value="{{ LANGUAGE_CODE|default:'en' }}">
+                        </form>
+
+                        <!-- Language Switcher (Desktop) -->
+                        <div class="dropdown vng-lang-dropdown ms-1">
+                            <button class="vng-lang-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans 'Switch Language' %}">
+                                <span class="vng-lang-flag">{% if LANGUAGE_CODE == 'fr' %}🇫🇷{% else %}🇬🇧{% endif %}</span>
+                                <span class="vng-lang-code">{% if LANGUAGE_CODE == 'fr' %}FR{% else %}EN{% endif %}</span>
+                                <svg class="vng-lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end vng-lang-menu shadow-sm">
+                                <li class="dropdown-header text-uppercase px-3 py-1" style="font-size:0.68rem; font-weight:700; color:#94A3B8; letter-spacing:0.05em;">{% trans "Language" %}</li>
+                                <li>
+                                    <a class="dropdown-item {% if LANGUAGE_CODE != 'fr' %}active{% endif %}" href="{% url 'set_language_get' 'en' %}?next={{ request.get_full_path|urlencode }}" onclick="submitLanguageChange('en'); return false;">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <span style="font-size:1.05rem;">🇬🇧</span>
+                                            <span>English (EN)</span>
+                                        </span>
+                                        {% if LANGUAGE_CODE != 'fr' %}
+                                        <svg class="vng-lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                        {% endif %}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {% if LANGUAGE_CODE == 'fr' %}active{% endif %}" href="{% url 'set_language_get' 'fr' %}?next={{ request.get_full_path|urlencode }}" onclick="submitLanguageChange('fr'); return false;">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <span style="font-size:1.05rem;">🇫🇷</span>
+                                            <span>Français (FR)</span>
+                                        </span>
+                                        {% if LANGUAGE_CODE == 'fr' %}
+                                        <svg class="vng-lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                        {% endif %}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Mobile Header Right Quick Action Pill -->
-                <div class="d-flex d-md-none align-items-center gap-2">
+                <!-- Mobile Header Right Quick Action Pill & Language Switcher -->
+                <div class="d-flex d-md-none align-items-center gap-1.5">
+                    <!-- Language Switcher (Mobile) -->
+                    <div class="dropdown vng-lang-dropdown">
+                        <button class="vng-lang-btn vng-lang-btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans 'Switch Language' %}">
+                            <span class="vng-lang-flag">{% if LANGUAGE_CODE == 'fr' %}🇫🇷{% else %}🇬🇧{% endif %}</span>
+                            <span class="vng-lang-code">{% if LANGUAGE_CODE == 'fr' %}FR{% else %}EN{% endif %}</span>
+                            <svg class="vng-lang-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end vng-lang-menu shadow-sm">
+                            <li class="dropdown-header text-uppercase px-3 py-1" style="font-size:0.68rem; font-weight:700; color:#94A3B8; letter-spacing:0.05em;">{% trans "Language" %}</li>
+                            <li>
+                                <a class="dropdown-item {% if LANGUAGE_CODE != 'fr' %}active{% endif %}" href="{% url 'set_language_get' 'en' %}?next={{ request.get_full_path|urlencode }}" onclick="submitLanguageChange('en'); return false;">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <span style="font-size:1rem;">🇬🇧</span>
+                                        <span>English (EN)</span>
+                                    </span>
+                                    {% if LANGUAGE_CODE != 'fr' %}
+                                    <svg class="vng-lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item {% if LANGUAGE_CODE == 'fr' %}active{% endif %}" href="{% url 'set_language_get' 'fr' %}?next={{ request.get_full_path|urlencode }}" onclick="submitLanguageChange('fr'); return false;">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <span style="font-size:1rem;">🇫🇷</span>
+                                        <span>Français (FR)</span>
+                                    </span>
+                                    {% if LANGUAGE_CODE == 'fr' %}
+                                    <svg class="vng-lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                    {% endif %}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                     {% if user.is_authenticated %}
                         {% if pending_allegations_count > 0 %}
                             <a href="{% url 'reports:my_disputes' %}" class="btn btn-outline-danger btn-sm py-1 px-2 d-inline-flex align-items-center gap-1 rounded-pill" style="font-size:0.75rem;">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                Dispute ({{ pending_allegations_count }})
+                                {% trans "Dispute" %} ({{ pending_allegations_count }})
                             </a>
                         {% endif %}
                         {% if user.is_superuser or user.is_staff or user.role == 'moderator' or user.role == 'officer' %}
                             <a href="{% url 'admin_portal:overview' %}" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1 rounded-pill" style="font-size:0.78rem;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                Dashboard
+                                {% trans "Dashboard" %}
                             </a>
                         {% elif user.role in 'employer,agency,business' %}
                             <a href="{% url 'employer:dashboard' %}" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1 rounded-pill" style="font-size:0.78rem;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                Dashboard
+                                {% trans "Dashboard" %}
                             </a>
                         {% else %}
                             <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1 rounded-pill" style="font-size:0.78rem;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                                Dashboard
+                                {% trans "Dashboard" %}
                             </a>
                         {% endif %}
                     {% else %}
-                        <a href="{% url 'users:login' %}" class="btn btn-outline-secondary btn-sm py-1 px-2.5 rounded-pill" style="font-size:0.78rem; font-weight:600;">Log In</a>
-                        <a href="{% url 'users:register_landing' %}" class="btn btn-outline-primary btn-sm py-1 px-2.5 rounded-pill" style="font-size:0.78rem; font-weight:600;">Sign Up</a>
+                        <a href="{% url 'users:login' %}" class="btn btn-outline-secondary btn-sm py-1 px-2.5 rounded-pill" style="font-size:0.78rem; font-weight:600;">{% trans "Log In" %}</a>
+                        <a href="{% url 'users:register_landing' %}" class="btn btn-outline-primary btn-sm py-1 px-2.5 rounded-pill" style="font-size:0.78rem; font-weight:600;">{% trans "Sign Up" %}</a>
                     {% endif %}
                 </div>
                 
@@ -1034,33 +1195,33 @@
                         <span>{{ site_config.site_name|default:"VerifyNG" }}</span>
                     </div>
                     <p class="small vng-footer-muted mb-0">
-                        Nigeria's trust and safety platform. Helping individuals and businesses check information, assess risk indicators, and report suspicious activity.
+                        {% trans "Nigeria's trust and safety platform. Helping individuals and businesses check information, assess risk indicators, and report suspicious activity." %}
                     </p>
                 </div>
                 <div class="col-lg-2 col-md-3 col-6">
-                    <h6 class="text-white fw-bold mb-3">Platform</h6>
+                    <h6 class="text-white fw-bold mb-3">{% trans "Platform" %}</h6>
                     <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                        <li><a href="{% url 'home' %}">Home</a></li>
-                        <li><a href="{% url 'safety' %}">Safety &amp; Security</a></li>
-                        <li><a href="{% url 'business' %}">For Business (SMEs)</a></li>
-                        <li><a href="{% url 'check' %}">Verify Record</a></li>
-                        <li><a href="{% url 'reports:create' %}">Submit Report</a></li>
+                        <li><a href="{% url 'home' %}">{% trans "Home" %}</a></li>
+                        <li><a href="{% url 'safety' %}">{% trans "Safety & Security" %}</a></li>
+                        <li><a href="{% url 'business' %}">{% trans "For Business (SMEs)" %}</a></li>
+                        <li><a href="{% url 'check' %}">{% trans "Verify Record" %}</a></li>
+                        <li><a href="{% url 'reports:create' %}">{% trans "Submit Report" %}</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-2 col-md-3 col-6">
-                    <h6 class="text-white fw-bold mb-3">Legal &amp; Trust</h6>
+                    <h6 class="text-white fw-bold mb-3">{% trans "Legal & Trust" %}</h6>
                     <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                        <li><a href="{% url 'terms' %}">Terms of Service</a></li>
-                        <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
-                        <li><a href="{% url 'privacy_legal' %}">NDPA Compliance</a></li>
-                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
-                        <li><a href="{% url 'users:login' %}">Account Login</a></li>
+                        <li><a href="{% url 'terms' %}">{% trans "Terms of Service" %}</a></li>
+                        <li><a href="{% url 'privacy' %}">{% trans "Privacy Policy" %}</a></li>
+                        <li><a href="{% url 'privacy_legal' %}">{% trans "NDPA Compliance" %}</a></li>
+                        <li><a href="{% url 'contact' %}">{% trans "Contact Us" %}</a></li>
+                        <li><a href="{% url 'users:login' %}">{% trans "Account Login" %}</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4 col-md-12">
-                    <h6 class="text-white fw-bold mb-3">Important Notice</h6>
+                    <h6 class="text-white fw-bold mb-3">{% trans "Important Notice" %}</h6>
                     <p class="small vng-footer-muted mb-0">
-                        {{ site_config.site_name|default:"VerifyNG" }} provides risk indicators and reported records based on verified user submissions. We do not replace formal law enforcement or judicial bodies.
+                        {% trans "VerifyNG provides risk indicators and reported records based on verified user submissions. We do not replace formal law enforcement or judicial bodies." %}
                     </p>
                 </div>
             </div>
@@ -1069,9 +1230,9 @@
             <!-- Last section of the footer (always visible) -->
             <div class="{% if not user.is_authenticated %}pt-3 border-top border-secondary{% endif %} d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
                 <div>
-                    &copy; 2026 {{ site_config.site_name|default:"VerifyNG" }}. All rights reserved.
+                    &copy; 2026 {{ site_config.site_name|default:"VerifyNG" }}. {% trans "All rights reserved." %}
                 </div>
-                <div class="vng-footer-muted">{{ site_config.footer_text|default:"Built for a safer Nigerian digital ecosystem." }}</div>
+                <div class="vng-footer-muted">{% trans "Built for a safer Nigerian digital ecosystem." %}</div>
             </div>
         </div>
     </footer>
@@ -1096,18 +1257,18 @@
                 <path d="M3 9.5L12 3L21 9.5V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V9.5Z"/>
                 <path d="M9 21V12H15V21"/>
             </svg>
-            <span>Home</span>
+            <span>{% trans "Home" %}</span>
         </a>
 
         {% if user.is_authenticated and user.role in 'employer,agency,business' %}
-        <!-- Employer Navigation: 5 Dedicated Tabs -->
+        <!-- Employer Navigation: 4 Dedicated Tabs -->
         <!-- Tab 2: Public Verify -->
         <a href="{% url 'check' %}" class="vng-bottom-tab {% if request.resolver_match.url_name == 'check' %}active{% endif %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="M21 21L16.65 16.65"/>
             </svg>
-            <span>Verify</span>
+            <span>{% trans "Verify" %}</span>
         </a>
         
         <!-- Tab 3: Report Fraud -->
@@ -1116,41 +1277,25 @@
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 <path d="M12 8v4M12 16h.01"/>
             </svg>
-            <span>Report</span>
+            <span>{% trans "Report" %}</span>
         </a>
-        <!-- Tab 4: For Safety (SMEs) -->
-        <a href="{% url 'safety' %}" class="vng-bottom-tab {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <polyline points="9 12 11 14 15 10"/>
-            </svg>
-            <span>Safety</span>
-        </a>
-        <!-- Tab 5: Account Hub -->
+        <!-- Tab 4: Account Hub / Profile -->
         <a href="{% url 'users:account_hub' %}" class="vng-bottom-tab {% if request.resolver_match.url_name in 'account_hub,profile,password_change,delete_account' %}active{% endif %}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
-            <span>Account</span>
+            <span>{% trans "Profile" %}</span>
         </a>
 
         {% else %}
-        <!-- Individuals, Admins, and Guests: 5 Clean Tabs (No Login Tab) -->
+        <!-- Individuals, Admins, and Guests: 4 Clean Tabs -->
         <!-- Tab 2: Verify -->
         <a href="{% url 'check' %}" class="vng-bottom-tab {% if request.resolver_match.url_name == 'check' %}active{% endif %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="M21 21L16.65 16.65"/>
             </svg>
-            <span>Verify</span>
+            <span>{% trans "Verify" %}</span>
         </a>
         
-        <!-- Tab 4: Safety & Security -->
-        <a href="{% url 'safety' %}" class="vng-bottom-tab {% if request.resolver_match.url_name in 'safety,security,safety_security' %}active{% endif %}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <polyline points="9 12 11 14 15 10"/>
-            </svg>
-            <span>Safety</span>
-        </a>
         {% if user.is_authenticated %}
         <!-- Tab 3: Report Fraud -->
         <a href="{% url 'reports:create' %}" class="vng-bottom-tab {% if request.resolver_match.app_name == 'reports' or request.resolver_match.url_name == 'report' %}active{% endif %}">
@@ -1158,12 +1303,12 @@
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 <path d="M12 8v4M12 16h.01"/>
             </svg>
-            <span>Report Fraud</span>
+            <span>{% trans "Report" %}</span>
         </a>
-        <!-- Tab 5: Account Hub (Authenticated Users) -->
+        <!-- Tab 4: Account Hub / Profile -->
         <a href="{% url 'users:account_hub' %}" class="vng-bottom-tab {% if request.resolver_match.url_name in 'account_hub,profile,password_change,delete_account' %}active{% endif %}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
-            <span>Account</span>
+            <span>{% trans "Profile" %}</span>
         </a>
         {% else %}
         <!-- Tab 3: For Business (SMEs) -->
@@ -1172,15 +1317,15 @@
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
             </svg>
-            <span>Business</span>
+            <span>{% trans "Business" %}</span>
         </a>
-        <!-- Tab 5: Report Fraud (Guests) -->
+        <!-- Tab 4: Report Fraud (Guests) -->
         <a href="{% url 'reports:create' %}" class="vng-bottom-tab {% if request.resolver_match.app_name == 'reports' or request.resolver_match.url_name == 'report' %}active{% endif %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 <path d="M12 8v4M12 16h.01"/>
             </svg>
-            <span>Report</span>
+            <span>{% trans "Report" %}</span>
         </a>
 
         {% endif %}
@@ -1194,20 +1339,20 @@
             <div style="width:52px;height:52px;background:#FEF2F2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             </div>
-            <h5 style="font-weight:700;margin-bottom:0.4rem;color:#111;">Sign out?</h5>
-            <p style="font-size:0.88rem;color:#6B7280;margin-bottom:1.5rem;">You will be returned to the login page.</p>
+            <h5 style="font-weight:700;margin-bottom:0.4rem;color:#111;">{% trans "Sign out?" %}</h5>
+            <p style="font-size:0.88rem;color:#6B7280;margin-bottom:1.5rem;">{% trans "You will be returned to the login page." %}</p>
             <div style="display:flex;gap:0.75rem;justify-content:center;">
                 <button type="button"
                     style="flex:1;padding:0.6rem 1rem;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;font-weight:600;font-size:0.9rem;cursor:pointer;color:#374151;"
                     onclick="document.getElementById('vng-logout-modal').style.display='none';document.getElementById('vng-logout-modal').setAttribute('hidden','');">
-                    Cancel
+                    {% trans "Cancel" %}
                 </button>
                 <form method="post" action="{% url 'users:logout' %}" style="flex:1;">
                     {% csrf_token %}
                     <button type="submit"
-                        data-loading-text="Wait…"
+                        data-loading-text="{% trans 'Wait…' %}"
                         style="width:100%;padding:0.6rem 1rem;border:none;border-radius:8px;background:#DC2626;color:#fff;font-weight:600;font-size:0.9rem;cursor:pointer;">
-                        Yes, sign out
+                        {% trans "Yes, sign out" %}
                     </button>
                 </form>
             </div>
@@ -1220,6 +1365,26 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script src="{% static 'js/employer/form-loading.js' %}"></script>
+    <!-- Native Django i18n Language Handler (Clean, instantaneous, zero external scripts) -->
+    <script>
+        function submitLanguageChange(lang) {
+            try {
+                // Clear any legacy googtrans cookies that may linger in user browser
+                var d = window.location.hostname;
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + d + ";";
+                if (d.indexOf('.') !== -1) {
+                    var rd = d.substring(d.indexOf('.'));
+                    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + rd + ";";
+                }
+                localStorage.setItem('verifyng_lang', lang);
+                document.cookie = "django_language=" + lang + "; path=/; max-age=31536000; SameSite=Lax";
+            } catch (e) {}
+
+            var next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = '/set-language/' + lang + '/?next=' + next;
+        }
+    </script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

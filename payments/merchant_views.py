@@ -416,6 +416,17 @@ class MerchantApplyView(LoginRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         profile = MerchantProfile.objects.filter(user=request.user).first()
+
+        # If previous application was rejected/cancelled, strictly purge stale rejected selfie
+        if profile and profile.status in ('rejected', 'cancelled'):
+            if profile.selfie_image:
+                try:
+                    profile.selfie_image.delete(save=False)
+                except Exception:
+                    pass
+                profile.selfie_image = None
+                profile.save(update_fields=['selfie_image'])
+
         form = MerchantApplicationForm(instance=profile, user=request.user)
         site_settings = SiteSettings.get()
         employer_prof = getattr(request.user, 'employer_profile', None)
@@ -423,9 +434,54 @@ class MerchantApplyView(LoginRequiredMixin, View):
         has_verified_id = bool(getattr(request.user, 'id_verification_status', None) == 'verified' or getattr(request.user, 'identity_verified', False))
         has_cac = has_verified_business
 
+        # Desktop Mobile Handoff: Generate QR code for mobile selfie flow
+        qr_data_url = ""
+        full_handoff_url = ""
+        needs_application = (not profile or profile.status == 'rejected')
+        if needs_application:
+            try:
+                import qrcode, io, base64, socket
+                from django.core.signing import TimestampSigner
+
+                signer = TimestampSigner(salt='mobile-verification-handoff')
+                token = signer.sign(f"{request.user.pk}:merchant_apply")
+
+                host = request.get_host()
+                if settings.DEBUG and any(lh in host.lower() for lh in ('localhost', '127.0.0.1')):
+                    try:
+                        local_ips = socket.gethostbyname_ex(socket.gethostname())[2]
+                        if local_ips:
+                            port = request.get_port()
+                            host = f"{local_ips[0]}:{port}" if port else local_ips[0]
+                    except Exception:
+                        pass
+
+                scheme = 'https' if request.is_secure() else 'http'
+                handoff_path = reverse('users:mobile_verification_handoff')
+                full_handoff_url = f"{scheme}://{host}{handoff_path}?token={token}"
+
+                qr = qrcode.QRCode(
+                    version=None,
+                    error_correction=qrcode.constants.ERROR_CORRECT_M,
+                    box_size=6,
+                    border=2,
+                )
+                qr.add_data(full_handoff_url)
+                qr.make(fit=True)
+                img = qr.make_image(fill_color="#0F172A", back_color="#FFFFFF")
+
+                buf = io.BytesIO()
+                img.save(buf, format="PNG")
+                qr_b64 = base64.b64encode(buf.getvalue()).decode('ascii')
+                qr_data_url = f"data:image/png;base64,{qr_b64}"
+            except Exception as e:
+                logger.warning("Could not generate merchant QR handoff: %s", e)
+
         context = {
             'form': form,
             'profile': profile,
+            'qr_data_url': qr_data_url,
+            'mobile_handoff_url': full_handoff_url,
             'site_settings': site_settings,
             'is_free': site_settings.is_service_free('merchant_badge'),
             'price': site_settings.get_service_price('merchant_badge'),
@@ -728,6 +784,18 @@ class AdminMerchantDetailView(SuperAdminRequiredMixin, View):
         site_settings = SiteSettings.get()
 
         if action == 'approve':
+            # Strict Compliance Enforcement: Cannot approve a rejected application!
+            if merchant.status == 'rejected':
+                messages.error(
+                    request,
+                    "Compliance Violation: This application has been declined/rejected and cannot be approved directly. "
+                    "Only 'Request More Information' is active until the vendor resubmits fresh evidence."
+                )
+                referer = request.META.get('HTTP_REFERER')
+                if referer:
+                    return redirect(referer)
+                return redirect('admin_portal:merchant_detail', pk=merchant.pk)
+
             merchant.status = 'active'
             merchant.rejection_reason = ""
             merchant.approved_at = timezone.now()
