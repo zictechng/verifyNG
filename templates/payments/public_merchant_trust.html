@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static humanize %}
+{% load static humanize i18n i18n i18n i18n %}
 
 {% block title %}Verified Merchant: {{ merchant.store_name }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -83,14 +83,14 @@
             </div>
           {% endif %}
           {% if merchant.status == 'active' %}
-            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Officially Verified Merchant">
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="{% trans "Officially Verified Merchant" %}">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
                 <path d="M10.29 2.308a2.23 2.23 0 0 1 3.42 0c.66.757 1.688 1.096 2.66.878a2.23 2.23 0 0 1 2.68 2.128c.046 1.002.637 1.892 1.528 2.302a2.23 2.23 0 0 1 1.282 3.167c-.49 1.008-.432 2.188.15 3.125a2.23 2.23 0 0 1-1.282 3.167c-.89.41-1.482 1.3-1.528 2.302a2.23 2.23 0 0 1-2.68 2.128c-.972-.218-2 .12-2.66.878a2.23 2.23 0 0 1-3.42 0c-.66-.757-1.688-1.096-2.66-.878a2.23 2.23 0 0 1-2.68-2.128c-.046-1.002-.637-1.892-1.528-2.302a2.23 2.23 0 0 1-1.282-3.167c.49-1.008.432-2.188-.15-3.125a2.23 2.23 0 0 1 1.282-3.167c.89-.41 1.482-1.3 1.528-2.302a2.23 2.23 0 0 1 2.68-2.128c.972.218 2-.12 2.66-.878Z" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>
                 <polyline points="8 12.5 10.75 15.25 16 10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </span>
           {% elif merchant.status == 'disputed' or merchant.status == 'under_dispute' %}
-            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Under Customer Dispute">
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="{% trans "Under Customer Dispute" %}">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
                 <circle cx="12" cy="12" r="11" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
                 <line x1="12" y1="8" x2="12" y2="13" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>
@@ -98,7 +98,7 @@
               </svg>
             </span>
           {% elif merchant.status == 'suspended' %}
-            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Seal Suspended">
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="{% trans "Seal Suspended" %}">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
                 <circle cx="12" cy="12" r="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
                 <line x1="8" y1="8" x2="16" y2="16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
@@ -106,7 +106,7 @@
               </svg>
             </span>
           {% elif merchant.status == 'rejected' %}
-            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Application Declined">
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="{% trans "Application Declined" %}">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
                 <circle cx="12" cy="12" r="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
                 <line x1="9" y1="9" x2="15" y2="15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
@@ -114,7 +114,7 @@
               </svg>
             </span>
           {% elif merchant.status == 'pending' %}
-            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="Verification Pending Review">
+            <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center" style="transform: translate(25%, 25%);" title="{% trans "Verification Pending Review" %}">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
                 <circle cx="12" cy="12" r="11" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
                 <polyline points="12 7 12 12 15 14" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
@@ -130,7 +130,7 @@
         <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
           <span class="d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill shadow-sm" style="background:#ffffff;border:1px solid #e2e8f0;">
             <span class="fw-bold font-monospace" style="color:#0f172a;font-size:0.92rem;">@{{ merchant.store_slug }}</span>
-            <span style="color:#cbd5e1;">&bull;</span>
+            <span style="color:#cbd5e1;">{% trans "&bull;" %}</span>
             <span class="fw-bold text-primary" style="font-size:0.9rem;">{{ merchant.category_display_name }}</span>
           </span>
 
@@ -176,7 +176,7 @@
         <div>
           <div class="fw-bold mb-0.5">Verification Application Pending Review</div>
           <div class="small">
-            This merchant's application was submitted on {{ merchant.created_at|date:"M d, Y" }} and is currently under review by our compliance desk. This store has <strong>not yet received an active Trust Seal</strong>. Buyers should exercise standard caution until verification is complete.
+            This merchant's application was submitted on {{ merchant.created_at|date:"M d, Y" }} and is currently under review by our compliance desk. This store has <strong>{% trans "not yet received an active Trust Seal" %}</strong>. Buyers should exercise standard caution until verification is complete.
           </div>
         </div>
       </div>
@@ -188,15 +188,15 @@
           </div>
           <div class="flex-grow-1">
             <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
-              <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">CONSUMER ALERT</span>
-              <span class="fw-bold fs-6">Verified Trust Seal Suspended</span>
+              <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">{% trans "CONSUMER ALERT" %}</span>
+              <span class="fw-bold fs-6">{% trans "Verified Trust Seal Suspended" %}</span>
             </div>
             <p class="mb-2 small" style="line-height:1.6;">
               The Verified Merchant Seal for <strong>{{ merchant.store_name }}</strong> (@{{ merchant.store_slug }}) was suspended by VerifyNG compliance. Reason: <strong>{{ merchant.rejection_reason|default:"Investigation into customer transaction disputes or policy non-compliance in progress." }}</strong>
             </p>
             <div class="p-2.5 rounded-3 bg-white border border-danger-subtle text-danger small fw-semibold mb-3 d-flex align-items-center gap-2">
               <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
-              <span>DO NOT PAY: Transactions with this store currently do NOT carry VerifyNG trust or dispute protection.</span>
+              <span>{% trans "DO NOT PAY: Transactions with this store currently do NOT carry VerifyNG trust or dispute protection." %}</span>
             </div>
             <a href="{% url 'reports:create' %}?merchant_slug={{ merchant.store_slug }}" class="btn btn-danger btn-sm rounded-pill px-3.5 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5">
               <i class="bi bi-shield-exclamation"></i> Open Dispute / Submit Receipt
@@ -247,7 +247,7 @@
             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold shadow-sm d-inline-flex align-items-center gap-1.5" onclick="shareTrustBadge('{{ full_bio_url }}', '{{ merchant.store_name|escapejs }}')" style="font-size:0.85rem;">
               <i class="bi bi-share"></i> Share
             </button>
-            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1.5 fw-semibold shadow-sm d-inline-flex align-items-center text-secondary" onclick="copySealLink('{{ full_bio_url }}')" title="Copy Link">
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1.5 fw-semibold shadow-sm d-inline-flex align-items-center text-secondary" onclick="copySealLink('{{ full_bio_url }}')" title="{% trans "Copy Link" %}">
               <i class="bi bi-link-45deg fs-6"></i>
             </button>
           </div>
@@ -287,7 +287,7 @@
                   {% if merchant.status == 'disputed' or merchant.status == 'under_dispute' %}
                     <span class="text-warning fw-bold">{{ fraud_reports_count|default:1 }} Active Dispute</span>
                   {% elif fraud_reports_count == 0 %}
-                    <span class="text-success">0 (Safe to Pay)</span>
+                    <span class="text-success">{% trans "0 (Safe to Pay)" %}</span>
                   {% else %}
                     <span class="text-danger">{{ fraud_reports_count }} Flagged Cases</span>
                   {% endif %}
@@ -337,7 +337,7 @@
         </div>
         <div class="card-body p-4">
           <p class="text-muted small mb-3">
-            Before paying online, verify that your payment is going to this specific account name. Imposter accounts often alter 1 or 2 digits.
+            {% trans "Before paying online, verify that your payment is going to this specific account name. Imposter accounts often alter 1 or 2 digits." %}
           </p>
           <div class="bg-light p-3 rounded-3 border">
             <div class="row g-2 align-items-center">
@@ -348,9 +348,9 @@
               <div class="col-sm-8 fw-bold {% if merchant.status == 'active' %}text-success{% elif merchant.status == 'suspended' %}text-danger{% else %}text-secondary{% endif %}">
                 {{ merchant.bank_account_name|default:"Official Account" }}
                 {% if merchant.status == 'suspended' %}
-                  <span class="badge bg-danger text-white ms-1 fw-bold" style="font-size:0.75rem;">(SUSPENDED — DO NOT PAY)</span>
+                  <span class="badge bg-danger text-white ms-1 fw-bold" style="font-size:0.75rem;">{% trans "(SUSPENDED — DO NOT PAY)" %}</span>
                 {% elif merchant.status != 'active' %}
-                  <span class="badge bg-secondary-subtle text-secondary ms-1 fw-semibold" style="font-size:0.75rem;">(Pending Verification)</span>
+                  <span class="badge bg-secondary-subtle text-secondary ms-1 fw-semibold" style="font-size:0.75rem;">{% trans "(Pending Verification)" %}</span>
                 {% endif %}
               </div>
 
@@ -416,7 +416,7 @@
             {% if merchant.website_or_linktree %}
               <a href="{{ merchant.website_or_linktree }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-2" style="max-width:100%;overflow:hidden;">
                 <i class="bi bi-globe flex-shrink-0 me-1"></i>
-                <span class="text-truncate">Website / Bio Link</span>
+                <span class="text-truncate">{% trans "Website / Bio Link" %}</span>
                 <i class="bi bi-arrow-up-right small text-muted flex-shrink-0 ms-1"></i>
               </a>
             {% endif %}
@@ -448,7 +448,7 @@
           <div class="p-3 rounded-3 mb-3" style="background:#f8fafc;border:1px dashed #cbd5e1;">
             <div class="d-flex align-items-center gap-2 mb-1">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
-              <span class="small fw-bold text-dark">48-Hour Resolution Protocol</span>
+              <span class="small fw-bold text-dark">{% trans "48-Hour Resolution Protocol" %}</span>
             </div>
             <div class="text-muted small" style="line-height:1.45;">
               Filing a dispute notifies the merchant directly with a countdown clock to resolve the issue. If unresolved, the merchant's trust badge is automatically placed on public probation.
@@ -458,7 +458,7 @@
           {% if request.user == merchant.user %}
             <div class="d-flex align-items-center gap-2 text-muted small p-2.5 rounded bg-light border">
               <i class="bi bi-info-circle-fill text-primary flex-shrink-0"></i>
-              <span>You are viewing your own store seal. Customer disputes lodged against your store will be delivered to your email and merchant dashboard.</span>
+              <span>{% trans "You are viewing your own store seal. Customer disputes lodged against your store will be delivered to your email and merchant dashboard." %}</span>
             </div>
           {% else %}
             <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pt-1">
@@ -468,7 +468,7 @@
               </div>
               <a href="{% url 'reports:create' %}?merchant_slug={{ merchant.store_slug }}" class="btn btn-outline-danger rounded-pill px-3.5 py-2 fw-semibold text-nowrap shadow-sm d-inline-flex align-items-center justify-content-center gap-2" style="font-size:0.88rem;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <span>Report / Open Dispute</span>
+                <span>{% trans "Report / Open Dispute" %}</span>
               </a>
             </div>
           {% endif %}
@@ -481,7 +481,7 @@
         <div class="py-2.5 px-4 bg-primary-subtle text-primary border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-person-badge-fill fs-5"></i>
-            <span class="fw-bold" style="font-size:0.92rem;">Store Owner Marketing Toolkit (Only visible to you)</span>
+            <span class="fw-bold" style="font-size:0.92rem;">{% trans "Store Owner Marketing Toolkit (Only visible to you)" %}</span>
           </div>
           <a href="{% url 'merchant_apply' %}" class="btn btn-xs btn-outline-primary rounded-pill px-3 py-1 fw-semibold" style="font-size:0.8rem;">
             <i class="bi bi-gear-fill me-1"></i> Manage Seal
@@ -494,32 +494,32 @@
             <i class="bi bi-megaphone-fill text-primary"></i> Share With Customers on WhatsApp &amp; Social Media
           </h6>
           <p class="text-muted small mb-3">
-            Send your official verification dossier to buyers on WhatsApp or Instagram DM before they pay to reassure them against scammers:
+            {% trans "Send your official verification dossier to buyers on WhatsApp or Instagram DM before they pay to reassure them against scammers:" %}
           </p>
 
           <div class="row g-2 mb-3">
             <div class="col-6 col-sm-3">
               <a href="{{ whatsapp_share_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success w-100 py-2 rounded-3 fw-semibold d-flex flex-column align-items-center justify-content-center gap-1 shadow-sm bg-white" style="font-size:0.85rem;">
                 <i class="bi bi-whatsapp fs-4 text-success"></i>
-                <span>WhatsApp</span>
+                <span>{% trans "WhatsApp" %}</span>
               </a>
             </div>
             <div class="col-6 col-sm-3">
               <a href="{{ twitter_share_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark w-100 py-2 rounded-3 fw-semibold d-flex flex-column align-items-center justify-content-center gap-1 shadow-sm bg-white" style="font-size:0.85rem;">
                 <i class="bi bi-twitter-x fs-4 text-dark"></i>
-                <span>X / Twitter</span>
+                <span>{% trans "X / Twitter" %}</span>
               </a>
             </div>
             <div class="col-6 col-sm-3">
               <a href="{{ fb_share_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary w-100 py-2 rounded-3 fw-semibold d-flex flex-column align-items-center justify-content-center gap-1 shadow-sm bg-white" style="font-size:0.85rem;">
                 <i class="bi bi-facebook fs-4 text-primary"></i>
-                <span>Facebook</span>
+                <span>{% trans "Facebook" %}</span>
               </a>
             </div>
             <div class="col-6 col-sm-3">
               <a href="{{ linkedin_share_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary w-100 py-2 rounded-3 fw-semibold d-flex flex-column align-items-center justify-content-center gap-1 shadow-sm bg-white" style="font-size:0.85rem;">
                 <i class="bi bi-linkedin fs-4 text-primary"></i>
-                <span>LinkedIn</span>
+                <span>{% trans "LinkedIn" %}</span>
               </a>
             </div>
           </div>
@@ -546,7 +546,7 @@
               ✓ Snippet Copied to Clipboard!
             </div>
           </div>
-          <p class="text-muted small mb-2">Add your live interactive verified seal badge to your website, Shopify, WooCommerce, or Linktree:</p>
+          <p class="text-muted small mb-2">{% trans "Add your live interactive verified seal badge to your website, Shopify, WooCommerce, or Linktree:" %}</p>
           <div class="input-group input-group-sm">
             <input type="text" class="form-control font-monospace bg-white" value="{{ embed_script_tag }}" id="embedSnippet" readonly>
             <button class="btn btn-primary px-3 fw-semibold" type="button" onclick="copyEmbedSnippet()">
@@ -558,7 +558,7 @@
         <div class="p-4 text-center">
           <div class="py-2">
             <i class="bi bi-hourglass-split fs-2 text-muted mb-2 d-block"></i>
-            <h6 class="fw-bold text-dark mb-1">Marketing Toolkit Unlocks When Seal is Active</h6>
+            <h6 class="fw-bold text-dark mb-1">{% trans "Marketing Toolkit Unlocks When Seal is Active" %}</h6>
             <p class="text-muted small mb-0 mx-auto" style="max-width:480px;">
               Your application is currently <strong>{{ merchant.get_status_display }}</strong>. Once approved by compliance, your shareable badge links, WhatsApp customer reassurance card, and website embed script will activate here.
             </p>

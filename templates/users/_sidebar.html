@@ -1,11 +1,11 @@
 
-{% load static %}
+{% load static i18n %}
 <!-- Mobile: Professional Sub-Navigation Bar (Stripe / GitHub App Pattern) -->
 <div class="col-12 d-md-none mb-3">
     <div class="d-flex align-items-center mb-2">
         <a href="{% url 'users:account_hub' %}" class="d-inline-flex align-items-center gap-1 text-decoration-none fw-semibold small text-muted" style="font-size:13px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            Back to Account
+            {% trans "Back to Account" %}
         </a>
     </div>
     <br/>
@@ -22,32 +22,32 @@
         <a href="{% url 'users:register_company' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold {% if active_section == 'register_company' %}text-primary border-bottom border-2 border-primary{% else %}text-muted{% endif %}"
            style="font-size:13.5px;margin-bottom:-1px;">
-            Switch to Employer
+            {% trans "Switch to Employer" %}
         </a>
         {% endif %}
         <a href="{% url 'users:profile' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold {% if active_section == 'profile' %}text-primary border-bottom border-2 border-primary{% else %}text-muted{% endif %}"
            style="font-size:13.5px;margin-bottom:-1px;">
-            Personal
+            {% trans "Personal" %}
         </a>
         <a href="{% url 'users:verify_account' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold {% if active_section == 'verify_account' %}text-primary border-bottom border-2 border-primary{% else %}text-muted{% endif %}"
            style="font-size:13.5px;margin-bottom:-1px;">
             {% if request.user.identity_verified or request.user.id_verification_status == 'verified' or has_approved_path_b %}
-                Verification Status
+                {% trans "Verification Status" %}
             {% else %}
-                Verify Account
+                {% trans "Verify Account" %}
             {% endif %}
         </a>
         <a href="{% url 'users:password_change' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold {% if active_section == 'settings' %}text-primary border-bottom border-2 border-primary{% else %}text-muted{% endif %}"
            style="font-size:13.5px;margin-bottom:-1px;">
-            Security
+            {% trans "Security" %}
         </a>
         <a href="{% url 'notifications:list' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold {% if active_section == 'notifications' %}text-primary border-bottom border-2 border-primary{% else %}text-muted{% endif %}"
            style="font-size:13.5px;margin-bottom:-1px;">
-            Notifications
+            {% trans "Notifications" %}
             {% if unread_notification_count > 0 %}
             <span class="badge rounded-pill bg-danger ms-1" style="font-size:9px;">{{ unread_notification_count }}</span>
             {% endif %}
@@ -55,12 +55,12 @@
         <a href="{% url 'payments:my_subscription' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold {% if active_section == 'subscription' %}text-primary border-bottom border-2 border-primary{% else %}text-muted{% endif %}"
            style="font-size:13.5px;margin-bottom:-1px;">
-            Subscription
+            {% trans "Subscription" %}
         </a>
         <a href="{% url 'payments:plans' %}"
            class="text-decoration-none pb-2 px-1 text-nowrap small fw-semibold text-muted"
            style="font-size:13.5px;margin-bottom:-1px;">
-            Plans
+            {% trans "Plans" %}
         </a>
     </div>
 </div>
@@ -82,50 +82,50 @@
             <a href="{% url 'users:profile' %}"
                class="vng-sidebar-link {% if active_section == 'profile' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-                Personal Profile
+                {% trans "Personal Profile" %}
             </a>
             <a href="{% url 'users:verify_account' %}"
                class="vng-sidebar-link {% if active_section == 'verify_account' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 {% if request.user.identity_verified or request.user.id_verification_status == 'verified' or has_approved_path_b %}
-                    Verification Status
+                    {% trans "Verification Status" %}
                 {% else %}
                     Verify Account
                 {% endif %}
                 {% if request.user.identity_verified or request.user.id_verification_status == 'verified' %}
-                    <span class="ms-auto badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size:10px;">Verified</span>
+                    <span class="ms-auto badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size:10px;">{% trans "Verified" %}</span>
                 {% elif request.user.id_verification_status == 'suspended' %}
-                    <span class="ms-auto badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size:10px;">Suspended</span>
+                    <span class="ms-auto badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size:10px;">{% trans "Suspended" %}</span>
                 {% elif request.user.id_verification_status == 'expired' %}
-                    <span class="ms-auto badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size:10px;">Expired</span>
+                    <span class="ms-auto badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size:10px;">{% trans "Expired" %}</span>
                 {% elif request.user.id_verification_status == 'rejected' %}
-                    <span class="ms-auto badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle" style="font-size:10px;">Declined</span>
+                    <span class="ms-auto badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle" style="font-size:10px;">{% trans "Declined" %}</span>
                 {% elif request.user.id_verification_status == 'pending' %}
-                    <span class="ms-auto badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle" style="font-size:10px;">Pending</span>
+                    <span class="ms-auto badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle" style="font-size:10px;">{% trans "Pending" %}</span>
                 {% endif %}
             </a>
             {% if request.user.role in 'employer,agency,business' %}
             <a href="{% url 'employer:profile' %}"
                class="vng-sidebar-link {% if active_section == 'company_profile' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 9h2"/><path d="M15 15h2"/></svg>
-                {% if request.user.role == 'agency' %}Agency Profile{% elif request.user.role == 'business' %}Business Profile{% else %}Company Profile{% endif %}
+                {% if request.user.role == 'agency' %}{% trans "Agency Profile" %}{% elif request.user.role == 'business' %}{% trans "Business Profile" %}{% else %}{% trans "Company Profile" %}{% endif %}
             </a>
             {% elif request.user.role == 'individual' %}
             <a href="{% url 'users:register_company' %}"
                class="vng-sidebar-link {% if active_section == 'register_company' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                Switch to Employer
+                {% trans "Switch to Employer" %}
             </a>
             {% endif %}
             <a href="{% url 'users:password_change' %}"
                class="vng-sidebar-link {% if active_section == 'settings' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                Password &amp; Security
+                {% trans "Password & Security" %}
             </a>
             <a href="{% url 'notifications:list' %}"
                class="vng-sidebar-link {% if active_section == 'notifications' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                Notifications
+                {% trans "Notifications" %}
                 {% if unread_notification_count > 0 %}
                 <span class="ms-auto badge rounded-pill" style="background:var(--vng-primary);font-size:10px;">{{ unread_notification_count }}</span>
                 {% endif %}
@@ -133,12 +133,12 @@
             <a href="{% url 'reports:my_reports' %}"
                class="vng-sidebar-link">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                My Fraud Reports
+                {% trans "My Fraud Reports" %}
             </a>
             <a href="{% url 'reports:my_disputes' %}"
                class="vng-sidebar-link {% if active_section == 'disputes' %}active{% endif %}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Disputes &amp; Allegations
+                {% trans "Disputes & Allegations" %}
                 {% if pending_allegations_count > 0 %}
                 <span class="ms-auto badge rounded-pill bg-danger" style="font-size:10px;">{{ pending_allegations_count }}</span>
                 {% endif %}
@@ -147,24 +147,24 @@
                 <a href="{% url 'payments:my_subscription' %}"
                    class="vng-sidebar-link {% if active_section == 'subscription' %}active{% endif %}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                    Subscription &amp; Plans
+                    {% trans "Subscription & Plans" %}
                 </a>
                 <a href="{% url 'payments:plans' %}"
                    class="vng-sidebar-link">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                    Buy / Upgrade Plan
+                    {% trans "Buy / Upgrade Plan" %}
                 </a>
                 <a href="{% url 'merchant_landing' %}"
                    class="vng-sidebar-link {% if active_section == 'merchant_seal' %}active{% endif %}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                    Merchant Trust Seal
+                    {% trans "Merchant Trust Seal" %}
                 </a>
             </div>
             <div class="mt-2 pt-2 border-top">
                 <a href="{% url 'users:delete_account' %}"
                    class="vng-sidebar-link vng-sidebar-link--danger {% if active_section == 'delete' %}active{% endif %}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                    Delete Account
+                    {% trans "Delete Account" %}
                 </a>
             </div>
         </nav>

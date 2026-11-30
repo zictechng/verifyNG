@@ -1,13 +1,13 @@
 
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Check — {{ check.full_name }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
     <div class="mb-4">
-        <a href="{% url 'employer:staff_check_list' %}" class="small text-muted text-decoration-none">← Back to Staff Checks</a>
+        <a href="{% url 'employer:staff_check_list' %}" class="small text-muted text-decoration-none">{% trans "← Back to Staff Checks" %}</a>
         <h1 class="h3 fw-bold mt-2 mb-1">{{ check.full_name }}</h1>
         <p class="text-muted small">Ref: {{ check.id|stringformat:"s"|slice:":8"|upper }}</p>
     </div>
@@ -20,41 +20,41 @@
             {# Status card #}
             <div class="vng-card p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h2 class="h6 fw-bold mb-0">Check Status</h2>
+                    <h2 class="h6 fw-bold mb-0">{% trans "Check Status" %}</h2>
                     {% if check.status == 'completed' %}
-                        <span class="badge bg-success fs-6">Completed</span>
+                        <span class="badge bg-success fs-6">{% trans "Completed" %}</span>
                     {% elif check.status == 'pending' %}
-                        <span class="badge bg-warning text-dark fs-6">Pending</span>
+                        <span class="badge bg-warning text-dark fs-6">{% trans "Pending" %}</span>
                     {% elif check.status == 'processing' %}
-                        <span class="badge bg-primary fs-6">Processing</span>
+                        <span class="badge bg-primary fs-6">{% trans "Processing" %}</span>
                     {% elif check.status == 'cancelled' %}
-                        <span class="badge bg-secondary fs-6">Cancelled</span>
+                        <span class="badge bg-secondary fs-6">{% trans "Cancelled" %}</span>
                     {% else %}
-                        <span class="badge bg-danger fs-6">Failed</span>
+                        <span class="badge bg-danger fs-6">{% trans "Failed" %}</span>
                     {% endif %}
                 </div>
 
                 <dl class="row mb-0">
-                    <dt class="col-sm-4 text-muted fw-normal small">Check level</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "Check level" %}</dt>
                     <dd class="col-sm-8">{{ check.get_check_type_display }}</dd>
 
-                    <dt class="col-sm-4 text-muted fw-normal small">Purpose</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "Purpose" %}</dt>
                     <dd class="col-sm-8">{{ check.purpose|default:"—" }}</dd>
 
-                    <dt class="col-sm-4 text-muted fw-normal small">Phone</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "Phone" %}</dt>
                     <dd class="col-sm-8">{{ check.phone_number|default:"—" }}</dd>
 
-                    <dt class="col-sm-4 text-muted fw-normal small">NIN</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "NIN" %}</dt>
                     <dd class="col-sm-8">{% if check.nin_hash %}Provided (hashed){% else %}—{% endif %}</dd>
 
-                    <dt class="col-sm-4 text-muted fw-normal small">Email</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "Email" %}</dt>
                     <dd class="col-sm-8">{{ check.email|default:"—" }}</dd>
 
-                    <dt class="col-sm-4 text-muted fw-normal small">Submitted</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "Submitted" %}</dt>
                     <dd class="col-sm-8">{{ check.created_at|date:"d M Y, H:i" }}</dd>
 
                     {% if check.completed_at %}
-                    <dt class="col-sm-4 text-muted fw-normal small">Completed</dt>
+                    <dt class="col-sm-4 text-muted fw-normal small">{% trans "Completed" %}</dt>
                     <dd class="col-sm-8">{{ check.completed_at|date:"d M Y, H:i" }}</dd>
                     {% endif %}
                 </dl>
@@ -63,7 +63,7 @@
             {# Result summary (shown when completed) #}
             {% if check.status == 'completed' %}
             <div class="vng-card p-4 mb-4">
-                <h2 class="h6 fw-bold mb-3">Check Result</h2>
+                <h2 class="h6 fw-bold mb-3">{% trans "Check Result" %}</h2>
 
                 {# Fraud flag alert #}
                 {% if check.fraud_flags > 0 %}
@@ -91,14 +91,14 @@
             {% elif check.status == 'pending' %}
             <div class="vng-card p-4 mb-4 text-center">
                 <div class="mb-2" style="font-size:2rem;">⏳</div>
-                <p class="fw-semibold mb-1">Check in queue</p>
-                <p class="text-muted small mb-0">Our team is processing this request. You will be notified by email when it's complete.</p>
+                <p class="fw-semibold mb-1">{% trans "Check in queue" %}</p>
+                <p class="text-muted small mb-0">{% trans "Our team is processing this request. You will be notified by email when it's complete." %}</p>
             </div>
             {% elif check.status == 'processing' %}
             <div class="vng-card p-4 mb-4 text-center">
                 <div class="mb-2" style="font-size:2rem;">🔄</div>
-                <p class="fw-semibold mb-1">Processing now</p>
-                <p class="text-muted small mb-0">Verification is in progress.</p>
+                <p class="fw-semibold mb-1">{% trans "Processing now" %}</p>
+                <p class="text-muted small mb-0">{% trans "Verification is in progress." %}</p>
             </div>
             {% endif %}
 
@@ -110,9 +110,9 @@
             {# Monitoring card #}
             {% if check.status == 'completed' %}
             <div class="vng-card p-4 mb-4">
-                <h2 class="h6 fw-bold mb-2">Ongoing Monitoring</h2>
+                <h2 class="h6 fw-bold mb-2">{% trans "Ongoing Monitoring" %}</h2>
                 <p class="small text-muted mb-3">
-                    Enable monitoring to be alerted if this person's fraud status or verification changes.
+                    {% trans "Enable monitoring to be alerted if this person's fraud status or verification changes." %}
                 </p>
 
                 <div id="monitor-status-block">
@@ -146,13 +146,13 @@
             {# Cancel card (only for pending/processing) #}
             {% if check.status in 'pending processing' %}
             <div class="vng-card p-4 mb-4">
-                <h2 class="h6 fw-bold mb-2">Cancel This Check</h2>
-                <p class="small text-muted mb-3">Cancel a check you no longer need. This cannot be undone.</p>
+                <h2 class="h6 fw-bold mb-2">{% trans "Cancel This Check" %}</h2>
+                <p class="small text-muted mb-3">{% trans "Cancel a check you no longer need. This cannot be undone." %}</p>
                 <button class="btn btn-outline-danger w-100"
                         id="cancel-check-btn"
                         data-url="{% url 'employer:staff_check_cancel' check.id %}"
                         onclick="cancelCheck(this)">
-                    Cancel Check
+                    {% trans "Cancel Check" %}
                 </button>
             </div>
             {% endif %}
@@ -229,7 +229,7 @@ function cancelCheck(btn) {
         }
         showToast(data.message, data.ok);
         if (data.ok) {
-            btn.closest('.vng-card').innerHTML = '<p class="text-muted small p-4 mb-0">This check has been cancelled.</p>';
+            btn.closest('.vng-card').innerHTML = '<p class="text-muted small p-4 mb-0">{% trans "This check has been cancelled." %}</p>';
         } else {
             btn.disabled = false;
         }

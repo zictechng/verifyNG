@@ -1,6 +1,6 @@
 
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Certificate Monitoring Services (TrustPass) | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -9,11 +9,11 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <span class="vng-badge-trust mb-2">Employer Portal</span>
-            <h1 class="h3 fw-bold mb-1">Certificate Monitoring Services (TrustPass)</h1>
-            <p class="small text-muted mb-0">Staff members and TrustPass certificates whose verification status is being monitored and tracked automatically.</p>
+            <span class="vng-badge-trust mb-2">{% trans "Employer Portal" %}</span>
+            <h1 class="h3 fw-bold mb-1">{% trans "Certificate Monitoring Services (TrustPass)" %}</h1>
+            <p class="small text-muted mb-0">{% trans "Staff members and TrustPass certificates whose verification status is being monitored and tracked automatically." %}</p>
         </div>
-        <a href="{% url 'employer:staff_check_list' %}" class="btn btn-vng-outline">← All Checks</a>
+        <a href="{% url 'employer:staff_check_list' %}" class="btn btn-vng-outline">{% trans "← All Checks" %}</a>
     </div>
 
     <div class="vng-card">
@@ -22,11 +22,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Name</th>
-                        <th>Check Type</th>
-                        <th>Monitor Status</th>
-                        <th>Last Checked</th>
-                        <th>Next Check</th>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Check Type" %}</th>
+                        <th>{% trans "Monitor Status" %}</th>
+                        <th>{% trans "Last Checked" %}</th>
+                        <th>{% trans "Next Check" %}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -41,18 +41,18 @@
                         </td>
                         <td>
                             {% if monitor.monitor_status == 'active' %}
-                                <span class="badge bg-success">Active</span>
+                                <span class="badge bg-success">{% trans "Active" %}</span>
                             {% elif monitor.monitor_status == 'paused' %}
-                                <span class="badge bg-secondary">Paused</span>
+                                <span class="badge bg-secondary">{% trans "Paused" %}</span>
                             {% else %}
-                                <span class="badge bg-danger">Cancelled</span>
+                                <span class="badge bg-danger">{% trans "Cancelled" %}</span>
                             {% endif %}
                         </td>
                         <td class="small text-muted">{{ monitor.last_checked|date:"d M Y"|default:"Not yet" }}</td>
                         <td class="small text-muted">{{ monitor.next_check|date:"d M Y"|default:"—" }}</td>
                         <td>
                             <a href="{% url 'employer:staff_check_detail' monitor.check_request.id %}"
-                               class="btn btn-vng-outline btn-vng-sm">View Check</a>
+                               class="btn btn-vng-outline btn-vng-sm">{% trans "View Check" %}</a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -62,11 +62,11 @@
         {% else %}
         <div class="text-center py-5">
             <div class="mb-3" style="font-size:2.5rem;">📡</div>
-            <h5 class="fw-semibold mb-1">No staff on monitoring</h5>
+            <h5 class="fw-semibold mb-1">{% trans "No staff on monitoring" %}</h5>
             <p class="text-muted small mb-4">
-                Complete a staff check then enable monitoring from the check detail page.
+                {% trans "Complete a staff check then enable monitoring from the check detail page." %}
             </p>
-            <a href="{% url 'employer:staff_check_list' %}" class="btn btn-vng-primary">Go to Staff Checks</a>
+            <a href="{% url 'employer:staff_check_list' %}" class="btn btn-vng-primary">{% trans "Go to Staff Checks" %}</a>
         </div>
         {% endif %}
     </div>

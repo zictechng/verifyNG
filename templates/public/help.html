@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Help & Support | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -23,9 +23,9 @@
 
     <!-- Title Header -->
     <div class="mb-4">
-        <h1 class="h3 fw-bold mb-1" style="color:#011B33;">Help &amp; Support Desk</h1>
+        <h1 class="h3 fw-bold mb-1" style="color:#011B33;">{% trans "Help &amp; Support Desk" %}</h1>
         <p class="text-muted mb-0" style="font-size: 0.95rem; line-height: 1.55;">
-            Have a question, technical issue, billing inquiry, or complaint? Submit your ticket directly to our compliance and technical support teams.
+            {% trans "Have a question, technical issue, billing inquiry, or complaint? Submit your ticket directly to our compliance and technical support teams." %}
         </p>
     </div>
 
@@ -44,7 +44,7 @@
                            id="help_name"
                            value="{{ name|default:'' }}" 
                            class="form-control {% if errors.name %}is-invalid{% endif %}" 
-                           placeholder="e.g. Adebayo Johnson" 
+                           placeholder="{% trans "e.g. Adebayo Johnson" %}" 
                            required 
                            minlength="2">
                     <div class="invalid-feedback">
@@ -61,7 +61,7 @@
                            id="help_email"
                            value="{{ email|default:'' }}" 
                            class="form-control {% if errors.email %}is-invalid{% endif %}" 
-                           placeholder="name@example.com" 
+                           placeholder="{% trans "name@example.com" %}" 
                            required>
                     <div class="invalid-feedback">
                         {{ errors.email|default:"Please provide a valid email address." }}
@@ -77,13 +77,13 @@
                         id="help_category"
                         class="form-select w-100 {% if errors.category %}is-invalid{% endif %}" 
                         required>
-                    <option value="">-- Select Category --</option>
-                    <option value="Account & Login Assistance" {% if category == 'Account & Login Assistance' %}selected{% endif %}>Account &amp; Login Assistance</option>
-                    <option value="Identity & NIN Verification" {% if category == 'Identity & NIN Verification' %}selected{% endif %}>Identity &amp; NIN Verification</option>
-                    <option value="Employer / Agency Screening" {% if category == 'Employer / Agency Screening' %}selected{% endif %}>Employer / Agency Screening</option>
-                    <option value="Billing & Subscription Plans" {% if category == 'Billing & Subscription Plans' %}selected{% endif %}>Billing &amp; Subscription Plans</option>
-                    <option value="Report an Issue / Scam Complaint" {% if category == 'Report an Issue / Scam Complaint' %}selected{% endif %}>Report an Issue / Scam Complaint</option>
-                    <option value="General Support" {% if category == 'General Support' %}selected{% endif %}>General Support</option>
+                    <option value="">{% trans "-- Select Category --" %}</option>
+                    <option value="Account & Login Assistance" {% if category == 'Account & Login Assistance' %}selected{% endif %}>{% trans "Account &amp; Login Assistance" %}</option>
+                    <option value="Identity & NIN Verification" {% if category == 'Identity & NIN Verification' %}selected{% endif %}>{% trans "Identity &amp; NIN Verification" %}</option>
+                    <option value="Employer / Agency Screening" {% if category == 'Employer / Agency Screening' %}selected{% endif %}>{% trans "Employer / Agency Screening" %}</option>
+                    <option value="Billing & Subscription Plans" {% if category == 'Billing & Subscription Plans' %}selected{% endif %}>{% trans "Billing &amp; Subscription Plans" %}</option>
+                    <option value="Report an Issue / Scam Complaint" {% if category == 'Report an Issue / Scam Complaint' %}selected{% endif %}>{% trans "Report an Issue / Scam Complaint" %}</option>
+                    <option value="General Support" {% if category == 'General Support' %}selected{% endif %}>{% trans "General Support" %}</option>
                 </select>
                 <div class="invalid-feedback">
                     {{ errors.category|default:"Please select an inquiry category." }}
@@ -92,14 +92,14 @@
 
             <div class="mb-3">
                 <label class="form-label small fw-semibold text-dark mb-1">
-                    Subject (Optional)
+                    {% trans "Subject (Optional)" %}
                 </label>
                 <input type="text" 
                        name="subject" 
                        id="help_subject"
                        value="{{ subject|default:'' }}" 
                        class="form-control" 
-                       placeholder="Brief summary of your inquiry">
+                       placeholder="{% trans "Brief summary of your inquiry" %}">
             </div>
 
             <div class="mb-4">
@@ -110,7 +110,7 @@
                           id="help_message"
                           rows="5" 
                           class="form-control {% if errors.message %}is-invalid{% endif %}" 
-                          placeholder="Please describe your question or issue in detail..." 
+                          placeholder="{% trans "Please describe your question or issue in detail..." %}" 
                           required 
                           minlength="10">{{ message|default:'' }}</textarea>
                 <div class="invalid-feedback">

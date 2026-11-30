@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Submit a Verification Request — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -50,8 +50,8 @@
 
             <!-- Page Header -->
             <div class="text-center mb-4">
-                <span class="vng-badge-trust mb-2">Identity Verification</span>
-                <h1 class="h3 fw-bold">Submit a Verification Request</h1>
+                <span class="vng-badge-trust mb-2">{% trans "Identity Verification" %}</span>
+                <h1 class="h3 fw-bold">{% trans "Submit a Verification Request" %}</h1>
                 <p class="small text-muted mb-0">
                     Request an official identity, employment, address, or credential verification.
                     A {{ site_config.site_name|default:"VerifyNG" }} officer will review and complete the request.
@@ -64,7 +64,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2">
                     <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                <strong>Please correct the following:</strong>
+                <strong>{% trans "Please correct the following:" %}</strong>
                 <ul class="mb-0 mt-1 ps-3">
                     {% for error in form.non_field_errors %}
                     <li class="small">{{ error }}</li>
@@ -85,9 +85,9 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
                     <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
                 </svg>
-                <strong>Turnaround time:</strong> Verification requests are typically processed within 2–5 business days.
+                <strong>{% trans "Turnaround time:" %}</strong> Verification requests are typically processed within 2–5 business days.
                 You will receive an email notification once the review is complete.
-                All requests are tracked in your <a href="{% url 'dashboard:index' %}" class="text-decoration-none fw-semibold">member dashboard</a>.
+                All requests are tracked in your <a href="{% url 'dashboard:index' %}" class="text-decoration-none fw-semibold">{% trans "member dashboard" %}</a>.
             </div>
 
             <form method="post" id="publicVerifyForm" enctype="multipart/form-data" novalidate
@@ -100,7 +100,7 @@
                 <!-- ── Section 1: Subject Details ── -->
                 <div class="vng-card p-4 mb-4">
                     <h6 class="fw-bold text-uppercase small text-muted mb-3 border-bottom pb-2">
-                        Who Are You Verifying?
+                        {% trans "Who Are You Verifying?" %}
                     </h6>
 
                     <div class="row g-3">
@@ -133,7 +133,7 @@
                             </label>
                             {{ form.verification_type }}
                             <div class="form-text">
-                                <em>Full Check</em> runs all available verification types in a single request.
+                                <em>{% trans "Full Check" %}</em> runs all available verification types in a single request.
                             </div>
                             {% if form.verification_type.errors %}
                             <div class="invalid-feedback d-block">{{ form.verification_type.errors|join:", " }}</div>
@@ -145,7 +145,7 @@
                 <!-- ── Section 2: Identifier (Optional) ── -->
                 <div class="vng-card p-4 mb-4">
                     <h6 class="fw-bold text-uppercase small text-muted mb-3 border-bottom pb-2">
-                        ID or Registration Number (NIN, CAC, Bank, Phone) <span class="fw-normal text-muted">(Optional but recommended)</span>
+                        ID or Registration Number (NIN, CAC, Bank, Phone) <span class="fw-normal text-muted">{% trans "(Optional but recommended)" %}</span>
                     </h6>
                     <p class="small text-muted mb-3">
                         Providing a known identifier (phone number, email, or CAC registration) allows
@@ -157,7 +157,7 @@
                         <!-- Identifier Type -->
                         <div class="col-md-5">
                             <label for="{{ form.identifier_type.id_for_label }}" class="form-label small fw-semibold">
-                                Document / Reference Type
+                                {% trans "Document / Reference Type" %}
                             </label>
                             <select id="{{ form.identifier_type.id_for_label }}"
                                     name="{{ form.identifier_type.html_name }}"
@@ -175,7 +175,7 @@
                         <!-- Identifier Value — visible only when a type is chosen -->
                         <div class="col-md-7" x-show="showIdentifier()" x-cloak>
                             <label for="{{ form.identifier_value.id_for_label }}" class="form-label small fw-semibold">
-                                Reference Number or Code
+                                {% trans "Reference Number or Code" %}
                             </label>
                             {{ form.identifier_value }}
                             {% if form.identifier_value.errors %}
@@ -188,11 +188,11 @@
                 <!-- ── Section 3: Notes ── -->
                 <div class="vng-card p-4 mb-4">
                     <h6 class="fw-bold text-uppercase small text-muted mb-3 border-bottom pb-2">
-                        Additional Notes <span class="fw-normal text-muted">(Optional)</span>
+                        Additional Notes <span class="fw-normal text-muted">{% trans "(Optional)" %}</span>
                     </h6>
 
                     <label for="{{ form.notes.id_for_label }}" class="form-label small fw-semibold">
-                        Background / Requirements
+                        {% trans "Background / Requirements" %}
                     </label>
                     {{ form.notes }}
                     <div class="form-text">
@@ -207,9 +207,9 @@
                 <div class="vng-card p-4 mb-4">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
                         <h6 class="fw-bold text-uppercase small text-muted mb-0">
-                            Supporting Documents <span class="fw-normal text-muted">(Optional but Recommended)</span>
+                            Supporting Documents <span class="fw-normal text-muted">{% trans "(Optional but Recommended)" %}</span>
                         </h6>
-                        <span class="badge bg-light text-muted border fw-normal" style="font-size:0.75rem;">Max 10MB per file &bull; PDF, PNG, JPG, DOC</span>
+                        <span class="badge bg-light text-muted border fw-normal" style="font-size:0.75rem;">{% trans "Max 10MB per file &bull; PDF, PNG, JPG, DOC" %}</span>
                     </div>
                     
                     <div id="publicVerificationDropzone" 
@@ -256,10 +256,10 @@
                 <!-- Submit -->
                 <div class="d-flex gap-3 justify-content-between align-items-center">
                     <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4">
-                        &larr; Cancel
+                        {% trans "&larr; Cancel" %}
                     </a>
                     <button type="submit" id="btnSubmitPublicVerify" class="btn btn-vng-primary px-5 py-2 d-inline-flex align-items-center justify-content-center">
-                        <span class="btn-text">Submit Request &rarr;</span>
+                        <span class="btn-text">{% trans "Submit Request &rarr;" %}</span>
                         <span class="btn-spinner d-none">
                             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                             Submitting...
@@ -382,7 +382,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div>
                             <div class="d-flex align-items-center gap-1.5 mb-0.5">
                                 <span class="badge ${badgeClass} text-uppercase" style="font-size:0.65rem;letter-spacing:0.5px;">${badgeText}</span>
-                                <span class="fw-semibold text-dark text-truncate small" style="max-width:300px;" title="${file.name}">${file.name}</span>
+                                <span class="fw-semibold text-dark text-truncate small" style="max-width:300px;" title="{% trans "${file.name}" %}">${file.name}</span>
                             </div>
                             <div class="text-muted" style="font-size:0.75rem;">${sizeStr}</div>
                         </div>

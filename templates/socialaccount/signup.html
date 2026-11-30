@@ -1,16 +1,16 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Complete Registration — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Complete Registration" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
     <div class="row justify-content-center">
         <div class="col-lg-5 col-md-7">
             <div class="text-center mb-4">
-                <span class="vng-badge-trust mb-2">Member Portal</span>
-                <h1 class="h3 fw-bold">Complete Registration</h1>
-                <p class="small text-muted mb-0">Almost done! Confirm your details to connect your Google account.</p>
+                <span class="vng-badge-trust mb-2">{% trans "Member Portal" %}</span>
+                <h1 class="h3 fw-bold">{% trans "Complete Registration" %}</h1>
+                <p class="small text-muted mb-0">{% trans "Almost done! Confirm your details to connect your Google account." %}</p>
             </div>
 
             <div class="vng-card p-4 p-md-5">
@@ -40,13 +40,13 @@
                     {% endfor %}
 
                     <button type="submit" class="btn btn-vng-primary w-100 py-2 mt-3">
-                        Complete Sign Up &rarr;
+                        {% trans "Complete Sign Up →" %}
                     </button>
                 </form>
 
                 <div class="text-center mt-4 pt-3 border-top">
                     <p class="small text-muted mb-0">
-                        Already have an account? <a href="{% url 'users:login' %}" class="fw-semibold text-primary text-decoration-none">Sign in</a>
+                        {% trans "Already have an account?" %} <a href="{% url 'users:login' %}" class="fw-semibold text-primary text-decoration-none">{% trans "Sign in" %}</a>
                     </p>
                 </div>
             </div>

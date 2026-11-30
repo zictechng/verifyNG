@@ -4,6 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="google" content="notranslate">
+    <script>
+        (function() {
+            try {
+                var d = window.location.hostname;
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + d + ";";
+                if (d.indexOf('.') !== -1) {
+                    var rd = d.substring(d.indexOf('.'));
+                    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + rd + ";";
+                }
+            } catch(e) {}
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>{% block title %}{{ site_config.site_name|default:"VerifyNG" }} — {{ site_config.site_tagline|default:"Public Trust & Safety Platform" }}{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}{{ site_config.site_tagline|default:'Verify information, check potential fraud risks, and report suspicious experiences across Nigeria.' }}{% endblock %}">

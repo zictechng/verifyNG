@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 {% load humanize %}
 
 {% block title %}Order Review: {{ plan.name }} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -43,13 +43,13 @@
         <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
           <div>
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold px-2.5 py-1 text-uppercase" style="font-size: 0.75rem;">
-              Step 1 of 2: Order Review
+              {% trans "Step 1 of 2: Order Review" %}
             </span>
-            <h2 class="h4 fw-bold mt-2 mb-1" style="color: var(--vng-ink);">Confirm Subscription Order</h2>
-            <p class="text-muted small mb-0">Review your plan details before proceeding to payment.</p>
+            <h2 class="h4 fw-bold mt-2 mb-1" style="color: var(--vng-ink);">{% trans "Confirm Subscription Order" %}</h2>
+            <p class="text-muted small mb-0">{% trans "Review your plan details before proceeding to payment." %}</p>
           </div>
           <div class="text-start text-sm-end flex-shrink-0">
-            <span class="text-muted small d-block" style="font-size: 0.75rem;">Billing Cycle</span>
+            <span class="text-muted small d-block" style="font-size: 0.75rem;">{% trans "Billing Cycle" %}</span>
             <span class="fw-bold text-dark">{{ plan.get_interval_display }}</span>
           </div>
         </div>
@@ -108,7 +108,7 @@
 
         <!-- Billed Account -->
         <div class="mb-4">
-          <h6 class="small fw-bold text-uppercase text-muted letter-spacing-1 mb-2">Billed Account</h6>
+          <h6 class="small fw-bold text-uppercase text-muted letter-spacing-1 mb-2">{% trans "Billed Account" %}</h6>
           <div class="p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: #fff; border: 1px solid #E2E8F0;">
             <div class="d-flex align-items-center gap-3">
               <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 38px; height: 38px; background: #2563EB;">
@@ -120,11 +120,11 @@
               </div>
             </div>
             {% if request.user.identity_verified or request.user.id_verification_status == 'verified' %}
-              <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 0.75rem;">Verified Member</span>
+              <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 0.75rem;">{% trans "Verified Member" %}</span>
             {% elif request.user.id_verification_status == 'pending' %}
-              <span class="badge bg-warning-subtle text-warning border border-warning-subtle fw-semibold" style="font-size: 0.75rem;">Pending Review</span>
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle fw-semibold" style="font-size: 0.75rem;">{% trans "Pending Review" %}</span>
             {% else %}
-              <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.75rem;">Registered Account</span>
+              <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.75rem;">{% trans "Registered Account" %}</span>
             {% endif %}
           </div>
         </div>
@@ -134,15 +134,15 @@
           <table class="table table-borderless table-sm small mb-0">
             <tbody>
               <tr>
-                <td class="text-muted">Subscription Subtotal</td>
+                <td class="text-muted">{% trans "Subscription Subtotal" %}</td>
                 <td class="text-end fw-semibold">{% if plan.is_free %}₦0{% else %}₦{{ plan.price_naira|floatformat:0|intcomma }}{% endif %}</td>
               </tr>
               <tr>
-                <td class="text-muted">Payment Processing Fee</td>
+                <td class="text-muted">{% trans "Payment Processing Fee" %}</td>
                 <td class="text-end text-success fw-semibold">₦0 (Covered by {{ site_config.site_name|default:"VerifyNG" }})</td>
               </tr>
               <tr class="border-top">
-                <td class="pt-2 fw-bold text-dark fs-6">Total Due Today:</td>
+                <td class="pt-2 fw-bold text-dark fs-6">{% trans "Total Due Today:" %}</td>
                 <td class="pt-2 text-end fw-bold text-primary fs-5">
                   {% if plan.is_free %}
                     Free (₦0)
@@ -161,29 +161,29 @@
             <form action="{% url 'payments:checkout_review' plan.slug %}" method="post">
               {% csrf_token %}
               <button type="submit" class="btn btn-vng-primary w-100 py-3 fw-bold fs-6 shadow-sm" style="border-radius: 9999px;">
-                Confirm &amp; Activate Free Plan &rarr;
+                {% trans "Confirm &amp; Activate Free Plan &rarr;" %}
               </button>
             </form>
             <a href="{% url 'payments:plans' %}" class="btn btn-vng-outline py-2 text-center" style="border-radius: 9999px; font-size: 0.9rem;">
-              Cancel &amp; Return to Plans
+              {% trans "Cancel &amp; Return to Plans" %}
             </a>
           </div>
 
         {% else %}
           <!-- Paid Plan: Dual Payment Tabs (Paystack vs Direct Transfer) -->
-          <h6 class="small fw-bold text-uppercase text-muted letter-spacing-1 mb-2">Select Payment Method</h6>
+          <h6 class="small fw-bold text-uppercase text-muted letter-spacing-1 mb-2">{% trans "Select Payment Method" %}</h6>
 
           <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-3 bg-light border" id="paymentMethodTabs" role="tablist">
             <li class="nav-item" role="presentation">
               <button class="nav-link active fw-bold small py-2 d-flex align-items-center justify-content-center gap-2" id="paystack-tab" data-bs-toggle="pill" data-bs-target="#paystackTabPane" type="button" role="tab">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                <span>Paystack Online (Instant)</span>
+                <span>{% trans "Paystack Online (Instant)" %}</span>
               </button>
             </li>
             <li class="nav-item" role="presentation">
               <button class="nav-link fw-bold small py-2 d-flex align-items-center justify-content-center gap-2" id="manual-tab" data-bs-toggle="pill" data-bs-target="#manualTabPane" type="button" role="tab">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 9V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><rect x="9" y="9" width="12" height="10" rx="2"/></svg>
-                <span>Direct Bank Transfer (Manual)</span>
+                <span>{% trans "Direct Bank Transfer (Manual)" %}</span>
               </button>
             </li>
           </ul>
@@ -194,7 +194,7 @@
               <div class="alert alert-light border small text-muted mb-3 d-flex align-items-start gap-2">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" class="flex-shrink-0 mt-0.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <div>
-                  <strong>Instant Automated Activation:</strong> Pay with Nigerian debit cards, USSD, or direct bank transfer via Paystack. Your plan will activate immediately upon payment.
+                  <strong>{% trans "Instant Automated Activation:" %}</strong> Pay with Nigerian debit cards, USSD, or direct bank transfer via Paystack. Your plan will activate immediately upon payment.
                 </div>
               </div>
 
@@ -225,7 +225,7 @@
                   <div class="col-8">
                     <span class="font-monospace fw-bold text-primary fs-6" id="acctNumText">{{ site_config.company_bank_account_number|default:"0123456789" }}</span>
                     <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-2" onclick="copyAcctNum()" style="font-size:0.72rem;">
-                      Copy
+                      {% trans "Copy" %}
                     </button>
                   </div>
 
@@ -266,7 +266,7 @@
                          name="manual_transfer_ref" 
                          id="id_manual_transfer_ref" 
                          class="form-control form-control-sm" 
-                         placeholder="e.g. Chukwuemeka Obi / NIP-394820491" 
+                         placeholder="{% trans "e.g. Chukwuemeka Obi / NIP-394820491" %}" 
                          value="{{ pending_sub.manual_transfer_ref|default:'' }}"
                          required>
                   <div class="form-text" style="font-size:0.75rem;">Enter the account name you transferred from or the transaction session ID.</div>
@@ -287,19 +287,19 @@
 
                 <button type="submit" class="btn btn-success w-100 py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 9999px;">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span>Submit Transfer for Admin Verification &rarr;</span>
+                  <span>{% trans "Submit Transfer for Admin Verification &rarr;" %}</span>
                 </button>
               </form>
 
               <div class="text-center mt-2">
-                <small class="text-muted" style="font-size:0.75rem;">Reconciled by finance administration. You will receive an email notification once approved.</small>
+                <small class="text-muted" style="font-size:0.75rem;">{% trans "Reconciled by finance administration. You will receive an email notification once approved." %}</small>
               </div>
             </div>
           </div>
 
           <div class="text-center">
             <a href="{% url 'payments:plans' %}" id="cancelBtn" class="btn btn-vng-outline py-2 px-4" style="border-radius: 9999px; font-size: 0.9rem;">
-              Cancel &amp; Return to Plans
+              {% trans "Cancel &amp; Return to Plans" %}
             </a>
           </div>
         {% endif %}
@@ -316,7 +316,7 @@ function handleCheckoutSubmit(btn, loadingText) {
   btn.classList.add('disabled');
   btn.style.pointerEvents = 'none';
   btn.style.opacity = '0.85';
-  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" style="width:1.2rem;height:1.2rem;border-width:0.18em;"></span><span>' + (loadingText || 'Connecting to Paystack...') + '</span>';
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" style="width:1.2rem;height:1.2rem;border-width:0.18em;"></span><span>{% trans "' + (loadingText || 'Connecting to Paystack...') + '" %}</span>';
   var cancelBtn = document.getElementById('cancelBtn');
   if (cancelBtn) {
     cancelBtn.style.pointerEvents = 'none';

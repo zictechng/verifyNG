@@ -1,7 +1,8 @@
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}My Submitted Reports | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "My Submitted Reports" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -10,15 +11,15 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             {% if request.user.role in 'employer,agency,business' %}
-                <a href="{% url 'employer:dashboard' %}" class="text-decoration-none small text-muted">&larr; Back to Dashboard</a>
+                <a href="{% url 'employer:dashboard' %}" class="text-decoration-none small text-muted">{% trans "← Back to Dashboard" %}</a>
             {% else %}
-                <a href="{% url 'dashboard:index' %}" class="text-decoration-none small text-muted">&larr; Back to Member Portal</a>
+                <a href="{% url 'dashboard:index' %}" class="text-decoration-none small text-muted">{% trans "← Back to Member Portal" %}</a>
             {% endif %}
-            <h1 class="h3 fw-bold mt-1 mb-1">My Submitted Fraud Reports</h1>
-            <p class="small text-muted mb-0">Track the review status of reports you have filed, or add further supporting documentary evidence.</p>
+            <h1 class="h3 fw-bold mt-1 mb-1">{% trans "My Submitted Fraud Reports" %}</h1>
+            <p class="small text-muted mb-0">{% trans "Track the review status of reports you have filed, or add further supporting documentary evidence." %}</p>
         </div>
         <a href="{% url 'reports:create' %}" class="btn btn-vng-primary btn-vng-sm align-self-start align-self-md-center text-nowrap">
-            + File New Report
+            {% trans "+ File New Report" %}
         </a>
     </div>
 
@@ -26,7 +27,7 @@
         {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
             </div>
         {% endfor %}
     {% endif %}
@@ -36,25 +37,25 @@
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center h-100">
                 <div class="h4 fw-bold mb-0 text-primary">{{ total_count|default:paginator.count|default:0 }}</div>
-                <div class="small text-muted" style="font-size:0.8rem;">Total Submitted</div>
+                <div class="small text-muted" style="font-size:0.8rem;">{% trans "Total Submitted" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center h-100">
                 <div class="h4 fw-bold mb-0 text-warning">{{ review_count|default:0 }}</div>
-                <div class="small text-muted" style="font-size:0.8rem;">Under Review</div>
+                <div class="small text-muted" style="font-size:0.8rem;">{% trans "Under Review" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center h-100">
                 <div class="h4 fw-bold mb-0 text-success">{{ published_count|default:0 }}</div>
-                <div class="small text-muted" style="font-size:0.8rem;">Published</div>
+                <div class="small text-muted" style="font-size:0.8rem;">{% trans "Published" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center h-100">
                 <div class="h4 fw-bold mb-0 text-info">{{ resolved_count|default:0 }}</div>
-                <div class="small text-muted" style="font-size:0.8rem;">Resolved / Closed</div>
+                <div class="small text-muted" style="font-size:0.8rem;">{% trans "Resolved / Closed" %}</div>
             </div>
         </div>
     </div>
@@ -66,13 +67,13 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Reference</th>
-                            <th>Suspect / Subject</th>
-                            <th>Report Title</th>
-                            <th>Status</th>
-                            <th>Evidence</th>
-                            <th>Submitted</th>
-                            <th class="pe-4 text-end">Action</th>
+                            <th class="ps-4">{% trans "Reference" %}</th>
+                            <th>{% trans "Suspect / Subject" %}</th>
+                            <th>{% trans "Report Title" %}</th>
+                            <th>{% trans "Status" %}</th>
+                            <th>{% trans "Evidence" %}</th>
+                            <th>{% trans "Submitted" %}</th>
+                            <th class="pe-4 text-end">{% trans "Action" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,22 +91,22 @@
                                     {{ report.title }}
                                 </div>
                                 {% if report.incident_date %}
-                                    <div class="text-muted" style="font-size:0.75rem;">Incident: {{ report.incident_date|date:"M j, Y" }}</div>
+                                    <div class="text-muted" style="font-size:0.75rem;">{% trans "Incident:" %} {{ report.incident_date|date:"M j, Y" }}</div>
                                 {% endif %}
                             </td>
                             <td>
                                 {% if report.state == 'submitted' %}
-                                    <span class="badge bg-secondary">Submitted</span>
+                                    <span class="badge bg-secondary">{% trans "Submitted" %}</span>
                                 {% elif report.state == 'under_review' %}
-                                    <span class="badge bg-primary">Under Review</span>
+                                    <span class="badge bg-primary">{% trans "Under Review" %}</span>
                                 {% elif report.state == 'published' %}
-                                    <span class="badge bg-success">Published</span>
+                                    <span class="badge bg-success">{% trans "Published" %}</span>
                                 {% elif report.state == 'disputed' %}
-                                    <span class="badge bg-warning text-dark">Disputed</span>
+                                    <span class="badge bg-warning text-dark">{% trans "Disputed" %}</span>
                                 {% elif report.state == 'resolved' %}
-                                    <span class="badge bg-info text-dark">Resolved</span>
+                                    <span class="badge bg-info text-dark">{% trans "Resolved" %}</span>
                                 {% elif report.state == 'rejected' %}
-                                    <span class="badge bg-danger">Declined</span>
+                                    <span class="badge bg-danger">{% trans "Declined" %}</span>
                                 {% else %}
                                     <span class="badge bg-secondary">{{ report.get_state_display }}</span>
                                 {% endif %}
@@ -140,17 +141,17 @@
                     </span>
                     <div>
                         {% if report.state == 'submitted' %}
-                            <span class="badge bg-secondary">Submitted</span>
+                            <span class="badge bg-secondary">{% trans "Submitted" %}</span>
                         {% elif report.state == 'under_review' %}
-                            <span class="badge bg-primary">Under Review</span>
+                            <span class="badge bg-primary">{% trans "Under Review" %}</span>
                         {% elif report.state == 'published' %}
-                            <span class="badge bg-success">Published</span>
+                            <span class="badge bg-success">{% trans "Published" %}</span>
                         {% elif report.state == 'disputed' %}
-                            <span class="badge bg-warning text-dark">Disputed</span>
+                            <span class="badge bg-warning text-dark">{% trans "Disputed" %}</span>
                         {% elif report.state == 'resolved' %}
-                            <span class="badge bg-info text-dark">Resolved</span>
+                            <span class="badge bg-info text-dark">{% trans "Resolved" %}</span>
                         {% elif report.state == 'rejected' %}
-                            <span class="badge bg-danger">Declined</span>
+                            <span class="badge bg-danger">{% trans "Declined" %}</span>
                         {% else %}
                             <span class="badge bg-secondary">{{ report.get_state_display }}</span>
                         {% endif %}
@@ -176,7 +177,7 @@
                     </div>
                     {% if report.incident_date %}
                         <div class="text-muted" style="font-size:0.78rem;">
-                            Date of Incident: {{ report.incident_date|date:"M j, Y" }}
+                            Date of {% trans "Incident:" %} {{ report.incident_date|date:"M j, Y" }}
                         </div>
                     {% endif %}
                 </div>
@@ -185,7 +186,7 @@
                 <div class="d-flex align-items-center justify-content-between gap-2 small text-muted pb-3 mb-3 border-bottom">
                     <span class="d-inline-flex align-items-center gap-1" style="font-size:0.8rem;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                        {{ report.evidence_files.count }} evidence file{{ report.evidence_files.count|pluralize }}
+                        {% if report.evidence_files.count == 1 %}{% trans "1 evidence file" %}{% else %}{% blocktrans with count=report.evidence_files.count %}{{ count }} evidence files{% endblocktrans %}{% endif %}
                     </span>
                     <span style="font-size:0.8rem;">{{ report.created_at|date:"M j, Y" }}</span>
                 </div>
@@ -201,7 +202,7 @@
         <!-- Pagination -->
         {% if is_paginated %}
         <div class="d-flex justify-content-center py-3">
-            <nav aria-label="Reports pagination">
+            <nav aria-label="{% trans 'Reports pagination' %}">
                 <ul class="pagination pagination-sm mb-0">
                     {% if page_obj.has_previous %}
                         <li class="page-item">
@@ -237,12 +238,12 @@
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>
                 </div>
             </div>
-            <h5 class="fw-bold mb-1">No Fraud Reports Submitted Yet</h5>
+            <h5 class="fw-bold mb-1">{% trans "No Fraud Reports Submitted Yet" %}</h5>
             <p class="text-muted small mb-4 mx-auto" style="max-width:440px;">
-                You have not filed any suspicious activity or fraud reports under your account. If you encountered an unfulfilled transaction or scam, document it to protect the public.
+                {% trans "You have not filed any suspicious activity or fraud reports under your account. If you encountered an unfulfilled transaction or scam, document it to protect the public." %}
             </p>
             <a href="{% url 'reports:create' %}" class="btn btn-vng-primary btn-vng-sm px-4">
-                + Report Fraudulent Activity
+                {% trans "+ Report Fraudulent Activity" %}
             </a>
         </div>
     {% endif %}

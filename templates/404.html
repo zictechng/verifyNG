@@ -1,7 +1,7 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Page Not Found (404) — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Page Not Found (404)" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-5 my-md-4">
@@ -10,109 +10,72 @@
             
             <!-- Graphic / Badge -->
             <div class="mb-4 d-inline-flex align-items-center justify-content-center position-relative">
-                <div style="width: 116px; height: 116px; border-radius: 50%; background: #EEF4FF; border: 8px solid #E0ECFD; display: flex; align-items: center; justify-content: center;">
-                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        <line x1="11" y1="8" x2="11" y2="8.01"></line>
-                        <line x1="11" y1="11" x2="11" y2="14"></line>
+                <div style="width: 116px; height: 116px; border-radius: 50%; background: #EFF6FF; border: 8px solid #DBEAFE; display: flex; align-items: center; justify-content: center;">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
+                        <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                        <line x1="15" y1="9" x2="15.01" y2="9"></line>
                     </svg>
                 </div>
             </div>
 
             <div class="mb-3">
-                <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background: #EAF1FF; color: #2457D6; font-size: 0.95rem; letter-spacing: 0.05em; text-transform: uppercase;">
-                    Error 404 • Page Not Found
+                <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background: #E0E7FF; color: #3730A3; font-size: 0.95rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    {% trans "Error 404 • Page Not Found" %}
                 </span>
             </div>
 
-            <h2 class="h2 fw-bold mb-3" style="color: #0F172A; letter-spacing: -0.02em; font-size: calc(1.2rem + 1vw);">
-                We couldn't find the page you're looking for
-            </h2>
+            <h1 class="h2 fw-bold mb-3" style="color: #0F172A; letter-spacing: -0.02em; font-size: calc(1.5rem + 1vw);">
+                {% trans "We couldn't find the page you're looking for" %}
+            </h1>
 
             <p class="mb-4 mx-auto" style="max-width: 620px; font-size: 1.25rem !important; line-height: 1.7 !important; color: #1E293B !important; font-weight: 450;">
-                The link you followed may be broken, mistyped, or the page may have been moved or updated. 
+                {% trans "The link you followed may be broken, mistyped, or the page may have been moved or removed from our directory." %}
             </p>
 
-            <!-- Quick Search Form Card -->
-            <div class="card border-0 shadow-sm p-3.5 p-md-4 mb-4 text-start" style="border-radius: 18px; background: #FFFFFF; border: 1px solid #CBD5E1 !important;">
-                <label for="errorSearchInput" class="form-label fw-bold mb-2.5 d-flex align-items-center gap-2" style="font-size: 1.2rem !important; color: #0F172A !important; line-height: 1.5;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2.5" class="flex-shrink-0">
+            <!-- Search Suggestion Box -->
+            <div class="card border-0 shadow-sm p-4 mx-auto mb-4 text-start" style="max-width: 580px; background: #F8FAFC; border-radius: 16px; border: 1px solid #E2E8F0 !important;">
+                <label for="globalQuickSearch" class="form-label fw-bold text-dark mb-2" style="font-size: 1.05rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="me-1 text-primary" style="vertical-align: -2px;">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    Looking for a specific person, phone, NIN, bank account, or business?
+                    {% trans "Search the Public Trust Directory" %}
                 </label>
-
-                <form action="{% url 'check' %}" method="get" class="d-flex flex-column flex-sm-row gap-2 mt-1">
-                    <div class="input-group flex-grow-1">
-                        <span class="input-group-text bg-white border-end-0 px-3" style="border-color: #CBD5E1;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                        </span>
-                        <input type="text" 
-                               id="errorSearchInput" 
-                               name="q"
-                               required 
-                               class="form-control border-start-0 ps-0" 
-                               placeholder="Enter phone number, NIN (11 digits), bank account, CAC RC number..." 
-                               aria-label="Search" 
-                               style="border-color: #CBD5E1; font-size: 1.075rem !important; min-height: 52px;">
-                    </div>
-                    <button type="submit" 
-                            class="btn btn-primary px-4 fw-semibold text-nowrap d-inline-flex align-items-center justify-content-center gap-2" 
-                            style="background-color: var(--vng-primary); border-color: var(--vng-primary); min-height: 52px; font-size: 1.075rem !important; border-radius: 10px;">
-                        <span>Search Database</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <form action="{% url 'check' %}" method="get" class="d-flex gap-2">
+                    <input type="text" id="globalQuickSearch" name="q" class="form-control form-control-lg" placeholder="{% trans "Enter phone number, NIN (11 digits), bank account, CAC RC number…" %}" style="font-size: 1.05rem; border-radius: 10px;" required>
+                    <button type="submit" class="btn btn-primary px-3.5 d-flex align-items-center justify-content-center shadow-sm" style="border-radius: 10px; background: var(--vng-primary); border-color: var(--vng-primary);" aria-label="{% trans "Search" %}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>
                     </button>
                 </form>
-
-                <!-- Search Suggestions / Supported Identifiers -->
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2 border-top" style="font-size: 0.95rem; color: #475569;">
-                    <span class="fw-semibold text-secondary" style="font-size: 0.95rem;">Supported Queries:</span>
-                    <span class="badge bg-light text-dark border px-2.5 py-1.5" style="font-size: 0.9rem; font-weight: 500;">📱 Phone Number</span>
-                    <span class="badge bg-light text-dark border px-2.5 py-1.5" style="font-size: 0.9rem; font-weight: 500;">🪪 NIN (11 Digits)</span>
-                    <span class="badge bg-light text-dark border px-2.5 py-1.5" style="font-size: 0.9rem; font-weight: 500;">💳 Bank Account (10 Digits)</span>
-                    <span class="badge bg-light text-dark border px-2.5 py-1.5" style="font-size: 0.9rem; font-weight: 500;">🏢 CAC RC / BN Number</span>
+                <div class="small text-muted mt-2" style="font-size: 0.9rem;">
+                    {% trans "You can look up phone numbers, bank accounts, CAC entities, or merchant credentials directly." %}
                 </div>
             </div>
 
-            <!-- Helpful Navigation Shortcuts (Spacious, Mobile-Responsive Grid) -->
+            <!-- Action buttons (Spacious, Mobile-Responsive Grid) -->
             <div class="mt-4 pt-2 mb-3">
-                
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-auto g-2.5 g-md-3 justify-content-center">
+                <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-auto g-2.5 g-md-3 justify-content-center">
                     <div class="col">
-                        <a href="{% url 'home' %}" class="btn btn-light border w-100 px-4 py-2.5 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm" style="border-radius: 12px; color: #0F172A; background: #FFFFFF; font-size: 1.05rem !important; min-height: 50px;">
+                        <a href="{% url 'home' %}" class="btn btn-primary w-100 px-4 py-2.5 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm" style="background-color: var(--vng-primary); border-color: var(--vng-primary); border-radius: 12px; font-size: 1.05rem !important; min-height: 50px;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
                                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
                             </svg>
-                            <span>Back to Home</span>
+                            <span>{% trans "Return to Home" %}</span>
                         </a>
                     </div>
 
                     <div class="col">
-                        <a href="{% url 'check' %}" class="btn btn-light border w-100 px-4 py-2.5 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm" style="border-radius: 12px; color: #0F172A; background: #FFFFFF; font-size: 1.05rem !important; min-height: 50px;">
+                        <a href="{% url 'reports:create' %}" class="btn btn-outline-danger w-100 px-4 py-2.5 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm" style="border-radius: 12px; font-size: 1.05rem !important; min-height: 50px;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
-                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                             </svg>
-                            <span>Check a Record</span>
-                        </a>
-                    </div>
-
-                    <div class="col">
-                        <a href="{% url 'report' %}" class="btn btn-light border w-100 px-4 py-2.5 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm" style="border-radius: 12px; color: #B91C1C; background: #FEF2F2; border-color: #FECACA !important; font-size: 1.05rem !important; min-height: 50px;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                <line x1="12" y1="9" x2="12" y2="13"></line>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                            </svg>
-                            <span>Report Fraud</span>
+                            <span>{% trans "Report Fraud" %}</span>
                         </a>
                     </div>
 
@@ -121,7 +84,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                             </svg>
-                            <span>Contact Support</span>
+                            <span>{% trans "Contact Support" %}</span>
                         </a>
                     </div>
                 </div>

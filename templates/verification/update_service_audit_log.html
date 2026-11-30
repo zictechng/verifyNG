@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Status Check Audit Log | {{ cert.certificate_id }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -79,7 +79,7 @@
     <div class="d-none d-print-block mb-4 pb-3 border-bottom">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">VERIFY<span style="color:#2563EB;">NG</span></div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">VERIFY<span style="color:#2563EB;">{% trans "NG" %}</span></div>
                 <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748B; font-weight: 600;">Workforce Trust &amp; Continuous Update Service</div>
             </div>
             <div class="text-end">
@@ -89,18 +89,18 @@
         </div>
 
         <h2 style="font-size: 1.15rem; font-weight: 700; color: #0F172A; margin-top: 1rem; margin-bottom: 0.5rem;">
-            Official Status Check Audit Report
+            {% trans "Official Status Check Audit Report" %}
         </h2>
         <p style="font-size: 11px; color: #475569; margin-bottom: 0.75rem;">
-            Certified independent audit trail of third-party employers, screening agencies, and authorised organisations who have accessed and verified candidate credential standing.
+            {% trans "Certified independent audit trail of third-party employers, screening agencies, and authorised organisations who have accessed and verified candidate credential standing." %}
         </p>
 
         <div class="p-2.5 rounded bg-light border" style="font-size: 11.5px; background: #F8FAFC !important;">
             <div class="row g-2">
-                <div class="col-6"><strong>Certificate ID:</strong> <span class="font-monospace text-primary fw-bold">{{ cert.certificate_id }}</span></div>
-                <div class="col-6"><strong>Certificate Holder:</strong> {{ candidate_name }}</div>
-                <div class="col-6"><strong>Current Standing:</strong> <span class="text-success fw-bold">Active / Verified Standing</span></div>
-                <div class="col-6"><strong>Total Inquiries Recorded:</strong> <strong>{{ total_checks_count }}</strong> check{{ total_checks_count|pluralize }} across <strong>{{ unique_employers_count }}</strong> organisation{{ unique_employers_count|pluralize }}</div>
+                <div class="col-6"><strong>{% trans "Certificate ID:" %}</strong> <span class="font-monospace text-primary fw-bold">{{ cert.certificate_id }}</span></div>
+                <div class="col-6"><strong>{% trans "Certificate Holder:" %}</strong> {{ candidate_name }}</div>
+                <div class="col-6"><strong>{% trans "Current Standing:" %}</strong> <span class="text-success fw-bold">{% trans "Active / Verified Standing" %}</span></div>
+                <div class="col-6"><strong>{% trans "Total Inquiries Recorded:" %}</strong> <strong>{{ total_checks_count }}</strong> check{{ total_checks_count|pluralize }} across <strong>{{ unique_employers_count }}</strong> organisation{{ unique_employers_count|pluralize }}</div>
             </div>
         </div>
     </div>
@@ -118,7 +118,7 @@
     <!-- Header -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
         <div>
-            <h1 class="h3 fw-bold text-dark mb-1">Status Check History</h1>
+            <h1 class="h3 fw-bold text-dark mb-1">{% trans "Status Check History" %}</h1>
             <p class="text-muted small mb-0">
                 Independent audit trail of all employers and organisations who have verified certificate <strong class="font-monospace text-dark">{{ cert.certificate_id }}</strong>.
             </p>
@@ -130,7 +130,7 @@
                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                     <rect x="6" y="14" width="12" height="8"/>
                 </svg>
-                <span>Print Audit Log</span>
+                <span>{% trans "Print Audit Log" %}</span>
             </button>
         </div>
     </div>
@@ -141,11 +141,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-4 py-3 fw-semibold small text-muted">Checking Organisation / Employer</th>
-                        <th class="py-3 fw-semibold small text-muted">Latest Check (UTC)</th>
-                        <th class="py-3 fw-semibold small text-muted">Check Type</th>
-                        <th class="py-3 fw-semibold small text-muted text-center">Result</th>
-                        <th class="pe-4 py-3 fw-semibold small text-muted text-end th-history d-print-none">History</th>
+                        <th class="ps-4 py-3 fw-semibold small text-muted">{% trans "Checking Organisation / Employer" %}</th>
+                        <th class="py-3 fw-semibold small text-muted">{% trans "Latest Check (UTC)" %}</th>
+                        <th class="py-3 fw-semibold small text-muted">{% trans "Check Type" %}</th>
+                        <th class="py-3 fw-semibold small text-muted text-center">{% trans "Result" %}</th>
+                        <th class="pe-4 py-3 fw-semibold small text-muted text-end th-history d-print-none">{% trans "History" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -177,7 +177,7 @@
                             </td>
                             <td class="py-3 text-center">
                                 <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 fw-semibold">
-                                    ✓ Status Checked
+                                    {% trans "✓ Status Checked" %}
                                 </span>
                             </td>
                             <td class="pe-4 py-3 text-end td-history d-print-none">
@@ -187,7 +187,7 @@
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                                     </button>
                                 {% else %}
-                                    <span class="text-muted small">1 check</span>
+                                    <span class="text-muted small">{% trans "1 check" %}</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -229,17 +229,17 @@
 
                 <div class="rounded-3 p-3 mb-3 border" style="background: #F8FAFC;">
                     <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom" style="border-color: #E2E8F0 !important;">
-                        <span class="text-muted small">Latest Check</span>
+                        <span class="text-muted small">{% trans "Latest Check" %}</span>
                         <span class="font-monospace text-dark fw-bold small">{{ item.latest_log.queried_at|date:"d M Y, H:i" }}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom" style="border-color: #E2E8F0 !important;">
-                        <span class="text-muted small">Check Type</span>
+                        <span class="text-muted small">{% trans "Check Type" %}</span>
                         <span class="text-dark small fw-medium">{{ item.latest_log.get_purpose_display|default:item.latest_log.purpose }}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center pt-0.5">
-                        <span class="text-muted small">Result</span>
+                        <span class="text-muted small">{% trans "Result" %}</span>
                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size: 11px;">
-                            ✓ Status Checked
+                            {% trans "✓ Status Checked" %}
                         </span>
                     </div>
                 </div>
@@ -274,13 +274,13 @@
                         <div class="modal-header border-bottom pb-3">
                             <div>
                                 <h5 class="modal-title fw-bold text-dark fs-6" id="auditModalLabel-{{ forloop.counter }}">
-                                    Status Check History
+                                    {% trans "Status Check History" %}
                                 </h5>
                                 <div class="text-muted small mt-0.5">
                                     {{ item.name }} &bull; <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">{{ item.count }} verification events</span>
                                 </div>
                             </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
                         </div>
 
                         <!-- Modal Body -->
@@ -302,7 +302,7 @@
                                             <div class="fw-bold text-dark small d-flex align-items-center gap-2">
                                                 <span>Check #{{ forloop.revcounter }}</span>
                                                 {% if forloop.first %}
-                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 10px;">Latest</span>
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 10px;">{% trans "Latest" %}</span>
                                                 {% endif %}
                                             </div>
                                             <div class="font-monospace text-dark fw-semibold small" style="font-size: 12px;">
@@ -315,7 +315,7 @@
                                                 Type: {{ log.get_purpose_display|default:log.purpose|title }}
                                             </span>
                                             <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 11px;">
-                                                ✓ Status Checked
+                                                {% trans "✓ Status Checked" %}
                                             </span>
                                         </div>
                                     </div>
@@ -329,7 +329,7 @@
                                 Official Audit Record &bull; {{ site_config.site_name|default:"VerifyNG" }}
                             </span>
                             <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3.5" data-bs-dismiss="modal">
-                                Close
+                                {% trans "Close" %}
                             </button>
                         </div>
 
@@ -351,10 +351,10 @@
                     <table class="table table-sm table-bordered mb-0" style="font-size: 10.5px;">
                         <thead class="table-light">
                             <tr>
-                                <th style="width: 70px;">Event</th>
-                                <th>Date &amp; Time (UTC)</th>
-                                <th>Check Purpose</th>
-                                <th>Verification Status</th>
+                                <th style="width: 70px;">{% trans "Event" %}</th>
+                                <th>{% trans "Date &amp; Time (UTC)" %}</th>
+                                <th>{% trans "Check Purpose" %}</th>
+                                <th>{% trans "Verification Status" %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -363,7 +363,7 @@
                                     <td>#{{ forloop.revcounter }}</td>
                                     <td class="font-monospace">{{ log.queried_at|date:"d M Y, H:i:s" }}</td>
                                     <td>{{ log.get_purpose_display|default:log.purpose|title }}</td>
-                                    <td>Status Checked &bull; Verified Online</td>
+                                    <td>{% trans "Status Checked &bull; Verified Online" %}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -375,7 +375,7 @@
 
     <!-- Regulatory Data Privacy Statement -->
     <div class="p-3 rounded-3 border bg-light text-muted small" style="font-size: 12px; line-height: 1.5;">
-        <strong>Data Protection Notice:</strong> In accordance with the Nigeria Data Protection Act (NDPA) and international safeguarding regulations, you have the legal right to monitor every third party who accesses your workforce credentials.
+        <strong>{% trans "Data Protection Notice:" %}</strong> In accordance with the Nigeria Data Protection Act (NDPA) and international safeguarding regulations, you have the legal right to monitor every third party who accesses your workforce credentials.
     </div>
 
 </div>

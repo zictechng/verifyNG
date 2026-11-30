@@ -14,7 +14,7 @@
                 {% trans "Welcome," %} {{ request.user.get_full_name|default:request.user.username }}
             </h1>
             <p class="small text-muted mb-0">
-                Manage your reports, track verifications, and access {{ site_config.site_name|default:"VerifyNG" }} services.
+                {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}Manage your reports, track verifications, and access {{ site_name }} services.{% endblocktrans %}
             </p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
@@ -36,7 +36,7 @@
                 <line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
             <div>
-                <strong class="text-danger" style="font-size: 14px;">Customer Dispute Notice:</strong>
+                <strong class="text-danger" style="font-size: 14px;">{% trans "Customer Dispute Notice:" %}</strong>
                 <span class="text-danger-emphasis small">
                     You have <strong>{{ pending_allegations_count }}</strong> active dispute case{{ pending_allegations_count|pluralize }} on record.
                 </span>
@@ -44,7 +44,7 @@
         </div>
         <div class="d-flex align-items-center">
             <a href="{% url 'reports:my_disputes' %}" class="btn btn-danger btn-sm py-1 px-3 rounded-pill fw-semibold text-nowrap" style="font-size: 12.5px;">
-                View in Disputes Table &rarr;
+                {% trans "View in Disputes Table →" %}
             </a>
         </div>
         <button type="button"
@@ -78,10 +78,16 @@
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">Pre-Paid Payment Active</span>
-                            <span class="text-muted small">Ready to use anytime</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">{% trans "Pre-Paid Payment Active" %}</span>
+                            <span class="text-muted small">{% trans "Ready to use anytime" %}</span>
                         </div>
-                        <h6 class="mb-0 fw-bold text-dark">You have {{ unconsumed_orders|length }} active payment{{ unconsumed_orders|length|pluralize }} ready to use</h6>
+                        <h6 class="mb-0 fw-bold text-dark">
+                            {% if unconsumed_orders|length == 1 %}
+                                {% trans "You have 1 active payment ready to use" %}
+                            {% else %}
+                                {% blocktrans with count=unconsumed_orders|length %}You have {{ count }} active payments ready to use{% endblocktrans %}
+                            {% endif %}
+                        </h6>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -106,10 +112,10 @@
                 <circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/>
             </svg>
             <div>
-                <div class="fw-semibold" style="color:#92400E;">Profile Verification Suspended</div>
+                <div class="fw-semibold" style="color:#92400E;">{% trans "Profile Verification Suspended" %}</div>
                 <div class="small" style="color:#92400E;">
-                    Your profile verification standing has been placed on hold by platform compliance.
-                    <a href="{% url 'users:verify_account' %}" style="color:#B45309;font-weight:600;text-decoration:underline;">Review verification status &rarr;</a>
+                    {% trans "Your profile verification standing has been placed on hold by platform compliance." %}
+                    <a href="{% url 'users:verify_account' %}" style="color:#B45309;font-weight:600;text-decoration:underline;">{% trans "Review verification status →" %}</a>
                 </div>
             </div>
         </div>
@@ -120,10 +126,10 @@
                 <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
             </svg>
             <div>
-                <div class="fw-semibold" style="color:#334155;">Profile Verification Expired</div>
+                <div class="fw-semibold" style="color:#334155;">{% trans "Profile Verification Expired" %}</div>
                 <div class="small" style="color:#475569;">
-                    Your profile verification has reached its validity period. Please submit an updated document to restore verified status.
-                    <a href="{% url 'users:verify_account' %}" style="color:#1E293B;font-weight:600;text-decoration:underline;">Renew verification &rarr;</a>
+                    {% trans "Your profile verification has reached its validity period. Please submit an updated document to restore verified status." %}
+                    <a href="{% url 'users:verify_account' %}" style="color:#1E293B;font-weight:600;text-decoration:underline;">{% trans "Renew verification →" %}</a>
                 </div>
             </div>
         </div>
@@ -135,10 +141,10 @@
                 <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
             <div class="flex-grow-1 pe-2">
-                <div class="fw-semibold" style="color:#991B1B;">Profile Verification Declined</div>
+                <div class="fw-semibold" style="color:#991B1B;">{% trans "Profile Verification Declined" %}</div>
                 <div class="small" style="color:#991B1B;">
                     {{ request.user.id_rejection_reason|default:"Your credentials could not be authenticated." }}
-                    <a href="{% url 'users:verify_account' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">Upload updated ID proof &rarr;</a>
+                    <a href="{% url 'users:verify_account' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">{% trans "Upload updated ID proof →" %}</a>
                 </div>
             </div>
             <button type="button"
@@ -157,10 +163,10 @@
                 <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
             </svg>
             <div class="flex-grow-1 pe-2">
-                <div class="fw-semibold" style="color:#1E40AF;">Verification Under Compliance Review</div>
+                <div class="fw-semibold" style="color:#1E40AF;">{% trans "Verification Under Compliance Review" %}</div>
                 <div class="small" style="color:#1E40AF;">
-                    Your account verification is being reviewed by compliance. You'll receive an update once your account is approved.
-                    <a href="{% url 'users:verify_account' %}" style="color:#1E40AF;font-weight:600;text-decoration:underline;">Check status &rarr;</a>
+                    {% trans "Your account verification is being reviewed by compliance. You'll receive an update once your account is approved." %}
+                    <a href="{% url 'users:verify_account' %}" style="color:#1E40AF;font-weight:600;text-decoration:underline;">{% trans "Check status →" %}</a>
                 </div>
             </div>
             <button type="button"
@@ -179,11 +185,11 @@
                 <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
             <div>
-                <div class="fw-semibold" style="color:#92400E;">Account verification required</div>
+                <div class="fw-semibold" style="color:#92400E;">{% trans "Account verification required" %}</div>
                 <div class="small" style="color:#92400E;">
-                    Verify your account on your
-                    <a href="{% url 'users:verify_account' %}" style="color:#92400E;font-weight:600;text-decoration:underline;">verification page</a>
-                    to activate your profile and unlock platform services.
+                    {% trans "Verify your account on your" %}
+                    <a href="{% url 'users:verify_account' %}" style="color:#92400E;font-weight:600;text-decoration:underline;">{% trans "verification page" %}</a>
+                    {% trans "to activate your profile and unlock platform services." %}
                 </div>
             </div>
         </div>
@@ -243,13 +249,13 @@
 
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pe-md-4">
             <div>
-                <span class="badge bg-success-subtle text-success mb-2 fw-semibold">For Business &amp; HR</span>
-                <h3 class="h6 fw-bold mb-1 text-dark">Represent an Organisation or Hiring Team?</h3>
-                <p class="small text-muted mb-0">Switch your account to an Employer Portal to screen staff, conduct bulk checks, and manage verifications.</p>
+                <span class="badge bg-success-subtle text-success mb-2 fw-semibold">{% trans "For Business & HR" %}</span>
+                <h3 class="h6 fw-bold mb-1 text-dark">{% trans "Represent an Organisation or Hiring Team?" %}</h3>
+                <p class="small text-muted mb-0">{% trans "Switch your account to an Employer Portal to screen staff, conduct bulk checks, and manage verifications." %}</p>
             </div>
             <div class="flex-shrink-0">
                 <a href="{% url 'users:register_company' %}" class="btn btn-vng-primary btn-sm px-3 py-2 text-decoration-none">
-                    Register Organisation &rarr;
+                    {% trans "Register Organisation →" %}
                 </a>
             </div>
         </div>
@@ -286,7 +292,7 @@
                         </svg>
                         <div>
                             <div class="fw-semibold" style="font-size:14px;">{% trans "Account Verified" %}</div>
-                            <div class="small text-muted">Verified identity profile active &bull; {{ request.user.get_role_display|default:"Individual" }}</div>
+                            <div class="small text-muted">{% trans "Verified identity profile active" %} &bull; {{ request.user.get_role_display|default:"Individual" }}</div>
                         </div>
                     </div>
                     <div class="mt-auto">
@@ -303,7 +309,7 @@
                         </svg>
                         <div>
                             <div class="fw-semibold text-warning-emphasis" style="font-size:14px;">{% trans "Verification Suspended" %}</div>
-                            <div class="small text-muted">Verified badge paused &bull; Check registered email</div>
+                            <div class="small text-muted">{% trans "Verified badge paused • Check registered email" %}</div>
                         </div>
                     </div>
                     <div class="mt-auto">
@@ -319,7 +325,7 @@
                         </svg>
                         <div>
                             <div class="fw-semibold text-secondary" style="font-size:14px;">{% trans "Verification Expired" %}</div>
-                            <div class="small text-muted">Document validity elapsed &bull; Renewal required</div>
+                            <div class="small text-muted">{% trans "Document validity elapsed • Renewal required" %}</div>
                         </div>
                     </div>
                     <div class="mt-auto">
@@ -335,7 +341,7 @@
                         </svg>
                         <div>
                             <div class="fw-semibold text-primary" style="font-size:14px;">{% trans "Under Compliance Review" %}</div>
-                            <div class="small text-muted">Document submitted &bull; Queued for compliance vetting</div>
+                            <div class="small text-muted">{% trans "Document submitted • Queued for compliance vetting" %}</div>
                         </div>
                     </div>
                     <div class="mt-auto">
@@ -352,7 +358,7 @@
                         </svg>
                         <div>
                             <div class="fw-semibold text-danger" style="font-size:14px;">{% trans "Verification Declined" %}</div>
-                            <div class="small text-muted">Document declined &bull; Resubmission required</div>
+                            <div class="small text-muted">{% trans "Document declined • Resubmission required" %}</div>
                         </div>
                     </div>
                     <div class="mt-auto">
@@ -369,7 +375,7 @@
                         </svg>
                         <div>
                             <div class="fw-semibold" style="font-size:14px;">{% trans "Verify Your Account" %}</div>
-                            <div class="small text-muted">Verify your profile to unlock all platform services</div>
+                            <div class="small text-muted">{% trans "Verify your profile to unlock all platform services" %}</div>
                         </div>
                     </div>
                     <div class="mt-auto">
@@ -381,24 +387,24 @@
 
                 {% if dashboard_merchant %}
                 <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
-                    <span class="small text-muted">Merchant Badge</span>
+                    <span class="small text-muted">{% trans "Merchant Badge" %}</span>
                     {% if dashboard_merchant.status == 'active' %}
-                        <span class="badge bg-success">Active 🟢</span>
+                        <span class="badge bg-success">{% trans "Active 🟢" %}</span>
                     {% elif dashboard_merchant.status == 'disputed' or dashboard_merchant.status == 'under_dispute' %}
-                        <span class="badge bg-warning text-dark">Under Dispute 🟡</span>
+                        <span class="badge bg-warning text-dark">{% trans "Under Dispute 🟡" %}</span>
                     {% elif dashboard_merchant.status == 'suspended' %}
-                        <span class="badge bg-danger">Suspended 🔴</span>
+                        <span class="badge bg-danger">{% trans "Suspended 🔴" %}</span>
                     {% elif dashboard_merchant.status == 'pending' %}
-                        <span class="badge bg-primary">In Review ⏳</span>
+                        <span class="badge bg-primary">{% trans "In Review ⏳" %}</span>
                     {% elif dashboard_merchant.status == 'rejected' %}
-                        <span class="badge bg-danger">Declined</span>
+                        <span class="badge bg-danger">{% trans "Declined" %}</span>
                     {% else %}
                         <span class="badge bg-secondary">{{ dashboard_merchant.get_status_display }}</span>
                     {% endif %}
                 </div>
                 <div class="mt-2.5">
                     <a href="{% url 'public_merchant_trust' dashboard_merchant.store_slug %}" target="_blank" rel="noopener" class="btn btn-vng-outline btn-sm w-100 py-1" style="font-size: 12.5px;">
-                        View Trust Badge Page &rarr;
+                        {% trans "View Trust Badge Page →" %}
                     </a>
                 </div>
                 {% endif %}
@@ -419,7 +425,7 @@
                     </svg>
                     <div>
                         <div class="fw-semibold" style="font-size:14px;">{% trans "Clearance Certificates" %}</div>
-                        <div class="small text-muted">Verified background vetting &amp; TrustPass credentials</div>
+                        <div class="small text-muted">{% trans "Verified background vetting & TrustPass credentials" %}</div>
                     </div>
                 </div>
 
@@ -459,7 +465,7 @@
                 </div>
                 <h6 class="fw-bold mb-2">{% trans "Check a Record" %}</h6>
                 <p class="small text-muted mb-3">
-                    Verify phone numbers, CAC records, or identities against the {{ site_config.site_name|default:"VerifyNG" }} database.
+                    {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}Verify phone numbers, CAC records, or identities against the {{ site_name }} database.{% endblocktrans %}
                 </p>
                 <a href="{% url 'check' %}" class="btn btn-vng-outline btn-sm w-100">
                     {% trans "Launch Lookup →" %}
@@ -472,15 +478,15 @@
         <div class="col-md-4">
             <div class="vng-card p-4 h-100" style="border-left: 3px solid var(--vng-success);">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="small fw-bold" style="color: var(--vng-success);">Officer Desk</span>
-                    <span class="badge bg-success">Verification Queue</span>
+                    <span class="small fw-bold" style="color: var(--vng-success);">{% trans "Officer Desk" %}</span>
+                    <span class="badge bg-success">{% trans "Verification Queue" %}</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 mb-3">
-                    <span class="small text-muted">Active Queue:</span>
+                    <span class="small text-muted">{% trans "Active Queue:" %}</span>
                     <span class="small fw-bold">{{ pending_verification_count|default:0 }}</span>
                 </div>
                 <a href="{% url 'verification:officer_queue' %}" class="btn btn-success btn-sm w-100">
-                    Open Officer Queue &rarr;
+                    {% trans "Open Officer Queue →" %}
                 </a>
             </div>
         </div>
@@ -491,19 +497,19 @@
         <div class="col-md-4">
             <div class="vng-card p-4 h-100" style="border-left: 3px solid var(--vng-primary);">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="small fw-bold text-primary">Moderator Desk</span>
-                    <span class="badge bg-primary">Staff Operations</span>
+                    <span class="small fw-bold text-primary">{% trans "Moderator Desk" %}</span>
+                    <span class="badge bg-primary">{% trans "Staff Operations" %}</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 border-bottom mb-1">
-                    <span class="small text-muted">Pending Reports:</span>
+                    <span class="small text-muted">{% trans "Pending Reports:" %}</span>
                     <span class="small fw-bold">{{ pending_moderation_count }}</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 mb-3">
-                    <span class="small text-muted">Open Disputes:</span>
+                    <span class="small text-muted">{% trans "Open Disputes:" %}</span>
                     <span class="small fw-bold text-danger">{{ open_disputes_count }}</span>
                 </div>
                 <a href="{% url 'reports:moderation_queue' %}" class="btn btn-primary btn-vng-sm w-100">
-                    Open Moderation Queue &rarr;
+                    {% trans "Open Moderation Queue →" %}
                 </a>
             </div>
         </div>
@@ -522,8 +528,8 @@
             <table class="table table-sm mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="fw-semibold small">Certificate ID</th>
-                        <th class="fw-semibold small d-none d-md-table-cell">Subject</th>
+                        <th class="fw-semibold small">{% trans "Certificate ID" %}</th>
+                        <th class="fw-semibold small d-none d-md-table-cell">{% trans "Subject" %}</th>
                         <th class="fw-semibold small">{% trans "Status" %}</th>
                         <th></th>
                     </tr>
@@ -548,10 +554,10 @@
                             <div class="d-flex align-items-center justify-content-end gap-1">
                                 {% if cert.is_monitoring_valid %}
                                     <a href="{% url 'verification:update_service_portal' %}?cert={{ cert.certificate_id }}"
-                                       class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:11.5px;">Update Service</a>
+                                       class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:11.5px;">{% trans "Update Service" %}</a>
                                 {% elif cert.in_grace_period %}
                                     <a href="{% url 'verification:update_service_join' %}?cert={{ cert.certificate_id }}"
-                                       class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:11.5px;">Join Update</a>
+                                       class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:11.5px;">{% trans "Join Update" %}</a>
                                 {% endif %}
                                 <a href="{% url 'verification:my_certificate' cert.certificate_id %}"
                                    class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:11.5px;">{% trans "View" %}</a>

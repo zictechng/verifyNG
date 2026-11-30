@@ -1,4 +1,5 @@
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 
 {% block title %}Report Suspicious Activity | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -56,9 +57,9 @@
 
             <!-- Header -->
             <div class="text-center mb-4">
-                <span class="vng-badge-trust mb-2">Community Protection Engine</span>
-                <h1 class="h3 fw-bold">Report Fraudulent or Suspicious Business Activity</h1>
-                <p class="small text-muted mb-0">Help protect the community from bad actors by documenting unfulfilled transactions, scams, or fraudulent businesses.</p>
+                <span class="vng-badge-trust mb-2">{% trans "Community Protection Engine" %}</span>
+                <h1 class="h3 fw-bold">{% trans "Report Fraudulent or Suspicious Business Activity" %}</h1>
+                <p class="small text-muted mb-0">{% trans "Help protect the community from bad actors by documenting unfulfilled transactions, scams, or fraudulent businesses." %}</p>
             </div>
 
             <!-- Fraud Impact & Protection Banner -->
@@ -73,12 +74,12 @@
                     </div>
                     <div class="flex-grow-1 min-w-0">
                         <div class="fw-bold text-dark mb-1" style="font-size: 0.885rem; letter-spacing: -0.01em;">
-                            Your report protects honest businesses and stops repeat scammers
+                            {% trans "Your report protects honest businesses and stops repeat scammers" %}
                         </div>
                         <div class="text-secondary" style="font-size: 0.95rem; line-height: 1.45;">
                             Documenting fraud creates an official due-diligence record on {{ site_config.site_name|default:"VerifyNG" }} that alerts 
                             future victims before they lose their hard-earned money. <br/>
-                            <b>Report it, stop scammers, and protect the next victims.</b>
+                            <b>{% trans "Report it, stop scammers, and protect the next victims." %}</b>
                         </div>
                     </div>
                 </div>
@@ -99,12 +100,12 @@
                         {% endif %}
                         <div class="flex-grow-1 min-w-0">
                             <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                                <span class="badge bg-warning text-dark fw-bold px-2.5 py-1 rounded-pill" style="font-size:0.75rem;letter-spacing:0.5px;">VERIFIED MERCHANT DISPUTE</span>
+                                <span class="badge bg-warning text-dark fw-bold px-2.5 py-1 rounded-pill" style="font-size:0.75rem;letter-spacing:0.5px;">{% trans "VERIFIED MERCHANT DISPUTE" %}</span>
                                 <span class="font-monospace small fw-semibold text-secondary">@{{ verified_merchant.store_slug }}</span>
                             </div>
                             <h5 class="fw-bold text-dark mb-1 text-truncate">{{ verified_merchant.store_name }}</h5>
                             <div class="text-secondary small" style="line-height:1.45;">
-                                This merchant has authenticated KYC and settlement bank account (<span class="font-monospace fw-bold text-dark">{{ verified_merchant.masked_bank_account }}</span> - {{ verified_merchant.bank_name }}) on file. Filing this dispute notifies the merchant and places their seal on 48-hour probation.
+                                {% trans "This merchant has authenticated KYC and settlement bank account (" %}<span class="font-monospace fw-bold text-dark">{{ verified_merchant.masked_bank_account }}</span> - {{ verified_merchant.bank_name }}) on file. Filing this dispute notifies the merchant and places their seal on 48-hour probation.
                             </div>
                         </div>
                     </div>
@@ -272,10 +273,10 @@
                         </button>
                     </div>
                     <div class="d-flex justify-content-between text-muted small px-1">
-                        <span :class="step === 1 ? 'fw-bold text-primary' : ''">1. Suspect Info</span>
-                        <span :class="step === 2 ? 'fw-bold text-primary' : ''">2. Incident Details</span>
-                        <span :class="step === 3 ? 'fw-bold text-primary' : ''">3. Evidence</span>
-                        <span :class="step === 4 ? 'fw-bold text-primary' : ''">4. Review & Submit</span>
+                        <span :class="step === 1 ? 'fw-bold text-primary' : ''">{% trans "1. Suspect Info" %}</span>
+                        <span :class="step === 2 ? 'fw-bold text-primary' : ''">{% trans "2. Incident Details" %}</span>
+                        <span :class="step === 3 ? 'fw-bold text-primary' : ''">{% trans "3. Evidence" %}</span>
+                        <span :class="step === 4 ? 'fw-bold text-primary' : ''">{% trans "4. Review & Submit" %}</span>
                     </div>
                 </div>
 
@@ -316,20 +317,20 @@
                     <!-- ========================================== -->
                     <div x-show="step === 1" x-transition>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 1 of 4</span>
-                            <h5 class="fw-bold mb-0">Suspect Details & Contact Information</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 1 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Suspect Details & Contact Information" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Provide known details regarding the alleged person or company. Providing phone numbers, account numbers, or CAC details allows other citizens to immediately detect this entity during verification checks.
+                            {% trans "Provide known details regarding the alleged person or company. Providing phone numbers, account numbers, or CAC details allows other citizens to immediately detect this entity during verification checks." %}
                         </p>
 
                         <!-- Subject Name (Required) -->
                         <div class="mb-3">
-                            <label for="{{ form.subject_name.id_for_label }}" class="form-label small fw-semibold">Suspect Full Name or Business Name <span class="text-danger">*</span></label>
+                            <label for="{{ form.subject_name.id_for_label }}" class="form-label small fw-semibold">{% trans "Suspect Full Name or Business Name" %} <span class="text-danger">*</span></label>
                             <input type="text" name="subject_name" id="{{ form.subject_name.id_for_label }}" 
                                    class="form-control" 
                                    :class="{'is-invalid': errors.subjectName}"
-                                   placeholder="Full name of person or business" 
+                                   placeholder="{% trans 'Full name of person or business' %}" 
                                    x-model="subjectName" 
                                    @input="errors.subjectName = ''"
                                    value="{{ form.subject_name.value|default:'' }}">
@@ -340,7 +341,7 @@
                         </div>
                         <!-- Entity Type -->
                         <div class="mb-3">
-                            <label for="{{ form.subject_type.id_for_label }}" class="form-label small fw-semibold">Target Type (Person or Business) <span class="text-danger">*</span></label>
+                            <label for="{{ form.subject_type.id_for_label }}" class="form-label small fw-semibold">{% trans "Target Type (Person or Business)" %} <span class="text-danger">*</span></label>
                             <select name="subject_type" 
                                     id="{{ form.subject_type.id_for_label }}" 
                                     class="form-select" 
@@ -359,12 +360,12 @@
                         <div class="p-3 bg-light rounded border mb-4">
                             <div class="d-flex align-items-center gap-2 mb-2">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                <span class="fw-semibold small text-primary">Contact & Financial Details to Flag (Optional)</span>
+                                <span class="fw-semibold small text-primary">{% trans "Contact & Financial Details to Flag (Optional)" %}</span>
                             </div>
-                            <p class="text-muted small mb-3">All details entered below are cryptographically peppered & hashed (HMAC-SHA256). Any citizen querying these exact details will be alerted to this record once published.</p>
+                            <p class="text-muted small mb-3">{% trans "All details entered below are cryptographically peppered & hashed (HMAC-SHA256). Any citizen querying these exact details will be alerted to this record once published." %}</p>
                             <!-- Suspect Phone -->
                             <div class="mb-3">
-                                <label for="{{ form.suspect_phone.id_for_label }}" class="form-label small fw-semibold">Suspect Phone Number</label>
+                                <label for="{{ form.suspect_phone.id_for_label }}" class="form-label small fw-semibold">{% trans "Suspect Phone Number" %}</label>
                                 <input type="text" name="suspect_phone" id="{{ form.suspect_phone.id_for_label }}" 
                                        class="form-control" 
                                        :class="{'is-invalid': errors.phone}"
@@ -373,7 +374,7 @@
                                        @input="errors.phone = ''"
                                        value="{{ form.suspect_phone.value|default:'' }}">
                                 <div class="invalid-feedback d-block" x-show="errors.phone" x-text="errors.phone" x-cloak></div>
-                                <div class="form-text small" x-show="!errors.phone">Nigerian 11-digit mobile or international +234 format.</div>
+                                <div class="form-text small" x-show="!errors.phone">{% trans "Nigerian 11-digit mobile or international +234 format." %}</div>
                                 {% if form.suspect_phone.errors %}
                                     <div class="text-danger small mt-1">{{ form.suspect_phone.errors.0 }}</div>
                                 {% endif %}
@@ -381,11 +382,11 @@
                             <!-- Bank Account & Bank Name -->
                             <div class="row g-2 mb-3">
                                 <div class="col-sm-6">
-                                    <label for="{{ form.suspect_bank_account.id_for_label }}" class="form-label small fw-semibold">Bank Account Number (NUBAN)</label>
+                                    <label for="{{ form.suspect_bank_account.id_for_label }}" class="form-label small fw-semibold">{% trans "Bank Account Number (NUBAN)" %}</label>
                                     <input type="text" name="suspect_bank_account" id="{{ form.suspect_bank_account.id_for_label }}" 
                                            class="form-control font-monospace" 
                                            :class="{'is-invalid': errors.bankAccount}"
-                                           placeholder="10-digit NUBAN" 
+                                           placeholder="{% trans '10-digit NUBAN' %}" 
                                            maxlength="10" 
                                            x-model="bankAccount" 
                                            @input="bankAccount = bankAccount.replace(/\D/g, ''); errors.bankAccount = ''"
@@ -396,14 +397,14 @@
                                     {% endif %}
                                 </div>
                                 <div class="col-sm-6">
-                                    <label for="{{ form.suspect_bank_name.id_for_label }}" class="form-label small fw-semibold">Bank / Fintech Name</label>
-                                    <input type="text" name="suspect_bank_name" id="{{ form.suspect_bank_name.id_for_label }}" class="form-control" placeholder="e.g. OPay, GTBank, Kuda, Zenith" list="nigerian_banks_list" x-model="bankName" value="{{ form.suspect_bank_name.value|default:'' }}">
+                                    <label for="{{ form.suspect_bank_name.id_for_label }}" class="form-label small fw-semibold">{% trans "Bank / Fintech Name" %}</label>
+                                    <input type="text" name="suspect_bank_name" id="{{ form.suspect_bank_name.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. OPay, GTBank, Kuda, Zenith' %}" list="nigerian_banks_list" x-model="bankName" value="{{ form.suspect_bank_name.value|default:'' }}">
                                 </div>
                             </div>
                             <!-- CAC Number & Email -->
                             <div class="row g-2">
                                 <div class="col-sm-6" x-show="subjectType === 'business'" x-cloak>
-                                    <label for="{{ form.suspect_cac_number.id_for_label }}" class="form-label small fw-semibold">CAC Registration / RC Number</label>
+                                    <label for="{{ form.suspect_cac_number.id_for_label }}" class="form-label small fw-semibold">{% trans "CAC Registration / RC Number" %}</label>
                                     <input type="text" name="suspect_cac_number" id="{{ form.suspect_cac_number.id_for_label }}" 
                                            class="form-control" 
                                            :class="{'is-invalid': errors.cac}"
@@ -417,11 +418,11 @@
                                     {% endif %}
                                 </div>
                                 <div :class="subjectType === 'business' ? 'col-sm-6' : 'col-12'">
-                                    <label for="{{ form.suspect_email.id_for_label }}" class="form-label small fw-semibold">Suspect Email Address</label>
+                                    <label for="{{ form.suspect_email.id_for_label }}" class="form-label small fw-semibold">{% trans "Suspect Email Address" %}</label>
                                     <input type="email" name="suspect_email" id="{{ form.suspect_email.id_for_label }}" 
                                            class="form-control" 
                                            :class="{'is-invalid': errors.email}"
-                                           placeholder="e.g. suspect@domain.com" 
+                                           placeholder="{% trans 'e.g. suspect@domain.com' %}" 
                                            x-model="email" 
                                            @input="errors.email = ''"
                                            value="{{ form.suspect_email.value|default:'' }}">
@@ -445,18 +446,18 @@
                     <!-- ========================================== -->
                     <div x-show="step === 2" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 2 of 4</span>
-                            <h5 class="fw-bold mb-0">Incident Details, Location & Narrative</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 2 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Incident Details, Location & Narrative" %}</h5>
                         </div>
-                        <p class="small text-muted mb-4">Describe the encounter objectively. Include relevant transaction dates, operating locations, and specific claims.</p>
+                        <p class="small text-muted mb-4">{% trans "Describe the encounter objectively. Include relevant transaction dates, operating locations, and specific claims." %}</p>
 
                         <!-- Title -->
                         <div class="mb-3">
-                            <label for="{{ form.title.id_for_label }}" class="form-label small fw-semibold">Report Title / Summary <span class="text-danger">*</span></label>
+                            <label for="{{ form.title.id_for_label }}" class="form-label small fw-semibold">{% trans "Report Title / Summary" %} <span class="text-danger">*</span></label>
                             <input type="text" name="title" id="{{ form.title.id_for_label }}" 
                                    class="form-control" 
                                    :class="{'is-invalid': errors.title}"
-                                   placeholder="Summary title (e.g. Unfulfilled electronics purchase after full transfer)" 
+                                   placeholder="{% trans 'Summary title (e.g. Unfulfilled electronics purchase after full transfer)' %}" 
                                    x-model="title" 
                                    @input="errors.title = ''"
                                    value="{{ form.title.value|default:'' }}">
@@ -468,14 +469,14 @@
 
                         <!-- Incident Date -->
                         <div class="mb-3">
-                            <label for="{{ form.incident_date.id_for_label }}" class="form-label small fw-semibold">Date of Incident (Optional)</label>
+                            <label for="{{ form.incident_date.id_for_label }}" class="form-label small fw-semibold">{% trans "Date of Incident (Optional)" %}</label>
                             <input type="date" name="incident_date" id="{{ form.incident_date.id_for_label }}" class="form-control" value="{{ form.incident_date.value|date:'Y-m-d'|default:'' }}">
                         </div>
 
                         <!-- Total Financial Loss -->
                         <div class="mb-3">
                             <label for="{{ form.amount_lost.id_for_label }}" class="form-label small fw-semibold">
-                                Total Financial Loss / Transferred Amount (₦) (Optional)
+                                {% trans "Total Financial Loss / Transferred Amount (₦) (Optional)" %}
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light fw-bold" style="color: var(--vng-ink); border-color: #CBD5E1;">₦</span>
@@ -494,10 +495,10 @@
 
                         <!-- Location, State, City -->
                         <div class="p-3 bg-light rounded border mb-3">
-                            <h6 class="fw-bold small text-secondary mb-2">Location & Jurisdiction Context (Optional)</h6>
+                            <h6 class="fw-bold small text-secondary mb-2">{% trans "Location & Jurisdiction Context (Optional)" %}</h6>
                             <div class="row g-2 mb-2">
                                 <div class="col-sm-6">
-                                    <label for="{{ form.suspect_state.id_for_label }}" class="form-label small fw-semibold">State</label>
+                                    <label for="{{ form.suspect_state.id_for_label }}" class="form-label small fw-semibold">{% trans "State" %}</label>
                                     <select name="suspect_state" id="{{ form.suspect_state.id_for_label }}" class="form-select" x-model="state">
                                         {% for val, label in form.suspect_state.field.choices %}
                                             <option value="{{ val }}" {% if form.suspect_state.value == val %}selected{% endif %}>{{ label }}</option>
@@ -505,27 +506,27 @@
                                     </select>
                                 </div>
                                 <div class="col-sm-6">
-                                    <label for="{{ form.suspect_city.id_for_label }}" class="form-label small fw-semibold">City / LGA / Area</label>
-                                    <input type="text" name="suspect_city" id="{{ form.suspect_city.id_for_label }}" class="form-control" placeholder="e.g. Ikeja, Lekki, Wuse 2" x-model="city" value="{{ form.suspect_city.value|default:'' }}">
+                                    <label for="{{ form.suspect_city.id_for_label }}" class="form-label small fw-semibold">{% trans "City / LGA / Area" %}</label>
+                                    <input type="text" name="suspect_city" id="{{ form.suspect_city.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. Ikeja, Lekki, Wuse 2' %}" x-model="city" value="{{ form.suspect_city.value|default:'' }}">
                                 </div>
                             </div>
                             <div class="mb-0">
-                                <label for="{{ form.suspect_location.id_for_label }}" class="form-label small fw-semibold">Physical / Operating Address</label>
-                                <input type="text" name="suspect_location" id="{{ form.suspect_location.id_for_label }}" class="form-control" placeholder="e.g. Shop 24 Alaba Market, or office address" x-model="location" value="{{ form.suspect_location.value|default:'' }}">
+                                <label for="{{ form.suspect_location.id_for_label }}" class="form-label small fw-semibold">{% trans "Physical / Operating Address" %}</label>
+                                <input type="text" name="suspect_location" id="{{ form.suspect_location.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. Shop 24 Alaba Market, or office address' %}" x-model="location" value="{{ form.suspect_location.value|default:'' }}">
                             </div>
                         </div>
 
                         <!-- Allegation Narrative -->
                         <div class="mb-4">
-                            <label for="{{ form.allegation.id_for_label }}" class="form-label small fw-semibold">Detailed Allegation Narrative <span class="text-danger">*</span></label>
+                            <label for="{{ form.allegation.id_for_label }}" class="form-label small fw-semibold">{% trans "Detailed Allegation Narrative" %} <span class="text-danger">*</span></label>
                             <textarea name="allegation" id="{{ form.allegation.id_for_label }}" rows="5" 
                                       class="form-control" 
                                       :class="{'is-invalid': errors.allegation}"
-                                      placeholder="Explain what happened clearly and chronologically..." 
+                                      placeholder="{% trans 'Explain what happened clearly and chronologically...' %}" 
                                       x-model="allegation" 
                                       @input="if (allegation.trim().length >= 30) errors.allegation = ''">{{ form.allegation.value|default:'' }}</textarea>
                             <div class="invalid-feedback d-block" x-show="errors.allegation" x-text="errors.allegation" x-cloak></div>
-                            <div class="form-text small" x-show="!errors.allegation">Provide a detailed chronological factual statement (minimum 30 characters).</div>
+                            <div class="form-text small" x-show="!errors.allegation">{% trans "Provide a detailed chronological factual statement (minimum 30 characters)." %}</div>
                             {% if form.allegation.errors %}
                                 <div class="text-danger small mt-1">{{ form.allegation.errors.0 }}</div>
                             {% endif %}
@@ -544,14 +545,14 @@
                     <!-- ========================================== -->
                     <div x-show="step === 3" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 3 of 4</span>
-                            <h5 class="fw-bold mb-0">Supporting Evidence (Optional)</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 3 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Supporting Evidence (Optional)" %}</h5>
                         </div>
-                        <p class="small text-muted mb-4">Attach receipts, bank transfer confirmation screenshots, WhatsApp / chat exports, or invoices. Confidentiality protocols restrict access exclusively to authorized moderators.</p>
+                        <p class="small text-muted mb-4">{% trans "Attach receipts, bank transfer confirmation screenshots, WhatsApp / chat exports, or invoices. Confidentiality protocols restrict access exclusively to authorized moderators." %}</p>
 
                         <!-- Evidence Category -->
                         <div class="mb-3">
-                            <label for="{{ form.evidence_type.id_for_label }}" class="form-label small fw-semibold">Evidence Category</label>
+                            <label for="{{ form.evidence_type.id_for_label }}" class="form-label small fw-semibold">{% trans "Evidence Category" %}</label>
                             <select name="evidence_type" id="{{ form.evidence_type.id_for_label }}" class="form-select">
                                 {% for val, label in form.evidence_type.field.choices %}
                                     <option value="{{ val }}" {% if form.evidence_type.value == val %}selected{% endif %}>{{ label }}</option>
@@ -561,11 +562,11 @@
 
                         <!-- File Upload Drop Zone -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Upload File (Max 10 MB)</label>
+                            <label class="form-label small fw-semibold">{% trans "Upload File (Max 10 MB)" %}</label>
                             <div class="vng-dropzone" 
                                  tabindex="0" 
                                  role="button" 
-                                 aria-label="Upload evidence file"
+                                 aria-label="{% trans 'Upload evidence file' %}"
                                  :class="{'is-active': activeClick, 'border-danger bg-danger-subtle': errors.file}"
                                  @pointerdown="activeClick = true"
                                  @pointerup="setTimeout(() => activeClick = false, 200)"
@@ -592,7 +593,7 @@
                                             </div>
                                         </div>
                                         <div class="fw-semibold small text-dark mb-1">Drag &amp; drop or click to choose file</div>
-                                        <div class="text-muted small">PDF, PNG, JPG, DOCX (up to 10 MB)</div>
+                                        <div class="text-muted small">{% trans "PDF, PNG, JPG, DOCX (up to 10 MB)" %}</div>
                                     </div>
                                 </template>
                                 <template x-if="fileName">
@@ -615,8 +616,8 @@
 
                         <!-- Evidence Description -->
                         <div class="mb-4">
-                            <label for="{{ form.evidence_description.id_for_label }}" class="form-label small fw-semibold">Evidence Description (Optional)</label>
-                            <input type="text" name="evidence_description" id="{{ form.evidence_description.id_for_label }}" class="form-control" placeholder="e.g. Bank app transaction receipt showing debit" value="{{ form.evidence_description.value|default:'' }}">
+                            <label for="{{ form.evidence_description.id_for_label }}" class="form-label small fw-semibold">{% trans "Evidence Description (Optional)" %}</label>
+                            <input type="text" name="evidence_description" id="{{ form.evidence_description.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. Bank app transaction receipt showing debit' %}" value="{{ form.evidence_description.value|default:'' }}">
                         </div>
 
                         <!-- Step 3 Navigation -->
@@ -633,44 +634,44 @@
                     <!-- ========================================== -->
                     <div x-show="step === 4" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 4 of 4</span>
-                            <h5 class="fw-bold mb-0">Review Summary & Submit Report</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 4 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Review Summary & Submit Report" %}</h5>
                         </div>
-                        <p class="small text-muted mb-4">Please review the details below before formal dispatch to moderation desk.</p>
+                        <p class="small text-muted mb-4">{% trans "Please review the details below before formal dispatch to moderation desk." %}</p>
 
                         <!-- Review Summary Card -->
                         <div class="card bg-light border-0 p-3 mb-4">
-                            <h6 class="fw-bold text-dark small text-uppercase mb-3">Report Overview</h6>
+                            <h6 class="fw-bold text-dark small text-uppercase mb-3">{% trans "Report Overview" %}</h6>
                             <dl class="row small mb-0">
-                                <dt class="col-sm-4 text-muted">Suspect / Subject:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Suspect / Subject:" %}</dt>
                                 <dd class="col-sm-8 fw-semibold" x-text="subjectName + (subjectType ? ' (' + subjectType + ')' : '')"></dd>
 
-                                <dt class="col-sm-4 text-muted">Suspect Details / Accounts:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Suspect Details / Accounts:" %}</dt>
                                 <dd class="col-sm-8">
                                     <template x-if="phone"><span class="badge bg-secondary me-1" x-text="'Phone: ' + phone"></span></template>
                                     <template x-if="bankAccount"><span class="badge bg-secondary me-1" x-text="'Acct: ' + bankAccount + (bankName ? ' (' + bankName + ')' : '')"></span></template>
                                     <template x-if="subjectType === 'business' && cac"><span class="badge bg-secondary me-1" x-text="'CAC: ' + cac"></span></template>
                                     <template x-if="email"><span class="badge bg-secondary me-1" x-text="'Email: ' + email"></span></template>
-                                    <template x-if="!phone && !bankAccount && !(subjectType === 'business' && cac) && !email"><span class="text-muted">None specified</span></template>
+                                    <template x-if="!phone && !bankAccount && !(subjectType === 'business' && cac) && !email"><span class="text-muted">{% trans "None specified" %}</span></template>
                                 </dd>
 
-                                <dt class="col-sm-4 text-muted">Title:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Title:" %}</dt>
                                 <dd class="col-sm-8 fw-semibold" x-text="title"></dd>
 
-                                <dt class="col-sm-4 text-muted">Financial Loss:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Financial Loss:" %}</dt>
                                 <dd class="col-sm-8 fw-bold text-danger">
                                     <span x-text="amountLost ? '₦' + Number(amountLost).toLocaleString() : 'None declared'"></span>
                                 </dd>
 
-                                <dt class="col-sm-4 text-muted">Location:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Location:" %}</dt>
                                 <dd class="col-sm-8">
                                     <span x-text="[location, city, state].filter(Boolean).join(', ') || 'Not specified'"></span>
                                 </dd>
 
-                                <dt class="col-sm-4 text-muted">Allegation Preview:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Allegation Preview:" %}</dt>
                                 <dd class="col-sm-8 text-muted" x-text="allegation.length > 120 ? allegation.substring(0, 120) + '...' : allegation"></dd>
 
-                                <dt class="col-sm-4 text-muted">Evidence Attached:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Evidence Attached:" %}</dt>
                                 <dd class="col-sm-8">
                                     <span x-text="fileName ? fileName + ' (' + fileSize + ')' : 'None provided'"></span>
                                 </dd>
@@ -681,7 +682,7 @@
                         <div class="form-check mb-4 p-3 rounded-3 border border-secondary-subtle" style="background:#f8fafc;">
                             <input class="form-check-input ms-0 me-2" type="checkbox" id="declarationCheck" x-model="declared" required>
                             <label class="form-check-label small text-dark" for="declarationCheck" style="line-height:1.5;">
-                                <strong>Statutory Declaration &amp; Complainant Covenant:</strong> I solemnly declare under penalty of perjury, civil defamation liability, and criminal prosecution (under the <em>Criminal Code Act</em> and the <em>Cybercrimes (Prohibition, Prevention, etc.) Act 2015</em>) that this report is true, factual, and backed by genuine transaction evidence. I acknowledge that filing false or malicious allegations is a criminal offense punishable by law.
+                                <strong>Statutory Declaration &amp; Complainant Covenant:</strong> {% trans "I solemnly declare under penalty of perjury, civil defamation liability, and criminal prosecution (under the" %} <em>{% trans "Criminal Code Act" %}</em> {% trans "and the" %} <em>{% trans "Cybercrimes (Prohibition, Prevention, etc.) Act 2015" %}</em>{% trans ") that this report is true, factual, and backed by genuine transaction evidence. I acknowledge that filing false or malicious allegations is a criminal offense punishable by law." %}
                             </label>
                         </div>
 
@@ -692,12 +693,12 @@
                                 <button type="submit" class="btn btn-vng-primary px-4 py-2 d-inline-flex align-items-center justify-content-center" :disabled="!declared || submitting">
                                     <span x-show="!submitting">Submit Report to Moderation Desk &rarr;</span>
                                     <span x-show="submitting" x-cloak class="spinner-border spinner-border-sm me-2"></span>
-                                    <span x-show="submitting" x-cloak>Submitting Report...</span>
+                                    <span x-show="submitting" x-cloak>{% trans "Submitting Report..." %}</span>
                                 </button>
                             </div>
                             <div class="text-end mt-2" x-show="!declared" x-cloak>
                                 <span class="text-muted small">
-                                    <i class="bi bi-info-circle me-1"></i>Please check the good-faith declaration checkbox to submit.
+                                    <i class="bi bi-info-circle me-1"></i>{% trans "Please check the good-faith declaration checkbox to submit." %}
                                 </span>
                             </div>
                         </div>

@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static humanize %}
+{% load static humanize i18n %}
 
 {% block title %}Apply for Verified Merchant Seal | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -869,11 +869,11 @@
     <div class="col-lg-9 col-xl-8">
 
       <!-- Breadcrumb -->
-      <nav aria-label="breadcrumb" class="mb-4">
+      <nav aria-label="{% trans "breadcrumb" %}" class="mb-4">
         <ol class="breadcrumb" style="font-size:0.92rem;">
-          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'merchant_landing' %}">Merchant Trust Seal</a></li>
-          <li class="breadcrumb-item active" aria-current="page">Verification Application</li>
+          <li class="breadcrumb-item"><a href="{% url 'home' %}">{% trans "Home" %}</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'merchant_landing' %}">{% trans "Merchant Trust Seal" %}</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{% trans "Verification Application" %}</li>
         </ol>
       </nav>
 
@@ -916,7 +916,7 @@
                     {% elif profile.status == 'suspended' %}
                       Your seal has been temporarily suspended. Reason: {{ profile.rejection_reason|default:"Policy violation" }}
                     {% elif profile.status == 'rejected' %}
-                      <strong>Action Required &bull; Compliance Feedback:</strong> {{ profile.rejection_reason|default:"Additional information or clearer documentation is required. Please review the guidance below, update your details, and capture a fresh live selfie to resubmit." }}
+                      <strong>{% trans "Action Required &bull; Compliance Feedback:" %}</strong> {{ profile.rejection_reason|default:"Additional information or clearer documentation is required. Please review the guidance below, update your details, and capture a fresh live selfie to resubmit." }}
                     {% else %}
                       Application status: {{ profile.get_status_display }}
                     {% endif %}
@@ -951,27 +951,27 @@
                     <i class="bi bi-phone"></i>
                   </div>
                   <div>
-                    <h6 class="fw-bold text-dark mb-0" style="font-size: 1rem;">Apply on Mobile Phone</h6>
-                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">Required for Live Selfie</span>
+                    <h6 class="fw-bold text-dark mb-0" style="font-size: 1rem;">{% trans "Apply on Mobile Phone" %}</h6>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">{% trans "Required for Live Selfie" %}</span>
                   </div>
                 </div>
 
                 <p class="text-muted small mb-3" style="line-height: 1.5; font-size: 0.84rem;">
-                  Scan the QR code with your smartphone camera to open and complete your application.
+                  {% trans "Scan the QR code with your smartphone camera to open and complete your application." %}
                 </p>
 
                 <div class="d-flex flex-column gap-1.5 mb-3">
                   <div class="d-flex align-items-center gap-2 small text-secondary" style="font-size:0.82rem;">
                     <span class="badge bg-light text-dark rounded-circle border p-0 d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;font-size:10px;">1</span>
-                    <span>Open your phone's camera</span>
+                    <span>{% trans "Open your phone's camera" %}</span>
                   </div>
                   <div class="d-flex align-items-center gap-2 small text-secondary" style="font-size:0.82rem;">
                     <span class="badge bg-light text-dark rounded-circle border p-0 d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;font-size:10px;">2</span>
-                    <span>Point at the QR code and tap link</span>
+                    <span>{% trans "Point at the QR code and tap link" %}</span>
                   </div>
                   <div class="d-flex align-items-center gap-2 small text-secondary" style="font-size:0.82rem;">
                     <span class="badge bg-light text-dark rounded-circle border p-0 d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;font-size:10px;">3</span>
-                    <span>Fill details &amp; take live selfie</span>
+                    <span>{% trans "Fill details &amp; take live selfie" %}</span>
                   </div>
                 </div>
 
@@ -1001,7 +1001,7 @@
                 </div>
                 <div class="d-flex align-items-center justify-content-center gap-1.5 mt-2">
                   <span class="spinner-grow spinner-grow-sm text-primary" role="status" style="width: 6px; height: 6px;"></span>
-                  <span class="small text-muted" style="font-size: 11px;" id="merchantDesktopQrStatus">Waiting for mobile submission...</span>
+                  <span class="small text-muted" style="font-size: 11px;" id="merchantDesktopQrStatus">{% trans "Waiting for mobile submission..." %}</span>
                 </div>
               </div>
             </div>
@@ -1066,10 +1066,10 @@
       <div class="card border rounded-4 shadow-sm overflow-hidden bg-white mb-4">
         <div class="card-header bg-white py-3.5 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div>
-            <h4 class="fw-bold text-dark mb-0.5" style="font-size:1.25rem;" x-text="stepTitles[currentStep] || 'Store Identity & Category'">Store Identity &amp; Category</h4>
-            <p class="text-muted small mb-0" x-text="stepSubtitles[currentStep] || 'Choose registration category and establish public store name.'">Choose registration category and establish public store name.</p>
+            <h4 class="fw-bold text-dark mb-0.5" style="font-size:1.25rem;" x-text="stepTitles[currentStep] || 'Store Identity & Category'">{% trans "Store Identity &amp; Category" %}</h4>
+            <p class="text-muted small mb-0" x-text="stepSubtitles[currentStep] || 'Choose registration category and establish public store name.'">{% trans "Choose registration category and establish public store name." %}</p>
           </div>
-          <span class="badge bg-primary-subtle text-primary px-3 py-1.5 rounded-pill fw-bold" style="font-size:0.82rem;" x-text="'Step ' + currentStep + ' of 5'">Step 1 of 5</span>
+          <span class="badge bg-primary-subtle text-primary px-3 py-1.5 rounded-pill fw-bold" style="font-size:0.82rem;" x-text="'Step ' + currentStep + ' of 5'">{% trans "Step 1 of 5" %}</span>
         </div>
 
         <div class="card-body p-3.5 p-md-4">
@@ -1080,7 +1080,7 @@
                 <i class="bi bi-exclamation-circle-fill fs-5 text-danger flex-shrink-0"></i>
                 <div class="fw-semibold" style="font-size:0.92rem;" x-text="errorMessage"></div>
               </div>
-              <button type="button" class="btn-close flex-shrink-0" @click="clearError()" aria-label="Close"></button>
+              <button type="button" class="btn-close flex-shrink-0" @click="clearError()" aria-label="{% trans "Close" %}"></button>
             </div>
           </template>
 
@@ -1089,7 +1089,7 @@
             <div class="alert alert-danger rounded-3 mb-4 p-3 shadow-sm border-danger" role="alert">
               <div class="d-flex align-items-center gap-2 mb-2">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <h6 class="fw-bold mb-0 text-danger" style="font-size:0.95rem;">Please review highlighted errors:</h6>
+                <h6 class="fw-bold mb-0 text-danger" style="font-size:0.95rem;">{% trans "Please review highlighted errors:" %}</h6>
               </div>
               <ul class="mb-0 ps-4 small text-danger">
                 {% for field in form %}
@@ -1120,7 +1120,7 @@
                     <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('individual')">
                       <input class="form-check-input" type="radio" name="merchant_type" id="typeIndividual" value="individual" {% if not form.instance.merchant_type or form.instance.merchant_type == 'individual' %}checked{% endif %}>
                       <label class="form-check-label fw-bold text-dark ms-2" for="typeIndividual" style="cursor:pointer;font-size:0.98rem;">
-                        Individual Hustler / Social Seller
+                        {% trans "Individual Hustler / Social Seller" %}
                       </label>
                       <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
                         For solopreneurs, Instagram/WhatsApp vendors, and independent merchants without CAC registration.
@@ -1131,7 +1131,7 @@
                     <div class="form-check p-3.5 border rounded-3 h-100 bg-light" style="cursor:pointer;" onclick="selectType('cac_business')">
                       <input class="form-check-input" type="radio" name="merchant_type" id="typeCAC" value="cac_business" {% if form.instance.merchant_type == 'cac_business' or form.instance.merchant_type == 'business' %}checked{% endif %}>
                       <label class="form-check-label fw-bold text-dark ms-2" for="typeCAC" style="cursor:pointer;font-size:0.98rem;">
-                        Registered Business (CAC / Pan-African Registry)
+                        {% trans "Registered Business (CAC / Pan-African Registry)" %}
                       </label>
                       <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
                         For registered enterprises or incorporated companies across Africa. Apply with your business registration details.
@@ -1148,9 +1148,9 @@
                     <i class="bi bi-person-badge-fill fs-5"></i>
                   </div>
                   <div class="flex-grow-1">
-                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.98rem;">Government Official Identity Verification</h6>
+                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.98rem;">{% trans "Government Official Identity Verification" %}</h6>
                     <p class="text-muted mb-0 small">
-                      To safeguard buyers against fraud and activate your trust seal, individual vendors must submit a recognized government identity document.
+                      {% trans "To safeguard buyers against fraud and activate your trust seal, individual vendors must submit a recognized government identity document." %}
                     </p>
                   </div>
                 </div>
@@ -1161,16 +1161,16 @@
                     <div class="col-md-4">
                       <label class="form-label-lg" for="merchantIdCountry">Issuing Country <span class="text-danger">*</span></label>
                       <select name="id_country" id="merchantIdCountry" class="form-select" x-model="idCountry" @change="onIdCountryChange()">
-                        <option value="NG">Nigeria 🇳🇬</option>
-                        <option value="GH">Ghana 🇬🇭</option>
-                        <option value="KE">Kenya 🇰🇪</option>
-                        <option value="ZA">South Africa 🇿🇦</option>
-                        <option value="RW">Rwanda 🇷🇼</option>
-                        <option value="CI">Côte d'Ivoire 🇨🇮</option>
-                        <option value="SN">Senegal 🇸🇳</option>
-                        <option value="CM">Cameroon 🇨🇲</option>
-                        <option value="BJ">Benin 🇧🇯</option>
-                        <option value="other">Other African Country 🌍</option>
+                        <option value="NG">{% trans "Nigeria 🇳🇬" %}</option>
+                        <option value="GH">{% trans "Ghana 🇬🇭" %}</option>
+                        <option value="KE">{% trans "Kenya 🇰🇪" %}</option>
+                        <option value="ZA">{% trans "South Africa 🇿🇦" %}</option>
+                        <option value="RW">{% trans "Rwanda 🇷🇼" %}</option>
+                        <option value="CI">{% trans "Côte d'Ivoire 🇨🇮" %}</option>
+                        <option value="SN">{% trans "Senegal 🇸🇳" %}</option>
+                        <option value="CM">{% trans "Cameroon 🇨🇲" %}</option>
+                        <option value="BJ">{% trans "Benin 🇧🇯" %}</option>
+                        <option value="other">{% trans "Other African Country 🌍" %}</option>
                       </select>
                     </div>
                     <div class="col-md-4">
@@ -1183,7 +1183,7 @@
                     </div>
                     <div class="col-md-4">
                       <label class="form-label-lg" for="merchantIdNumber">ID Number <span class="text-danger">*</span></label>
-                      <input type="text" name="id_number" id="merchantIdNumber" class="form-control font-monospace" :placeholder="getIdPlaceholder()" value="{{ form.id_number.value|default:'' }}">
+                      <input type="text" name="id_number" id="merchantIdNumber" class="form-control font-monospace" :placeholder="{% trans "getIdPlaceholder()" %}" value="{{ form.id_number.value|default:'' }}">
                       {% if form.id_number.errors %}<div class="text-danger small mt-1">{{ form.id_number.errors }}</div>{% endif %}
                     </div>
                     <div class="col-12">
@@ -1213,9 +1213,9 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                   </div>
                   <div class="flex-grow-1">
-                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.95rem;">Corporate Registered Business Mode (Pan-African)</h6>
+                    <h6 class="fw-bold text-dark mb-0.5" style="font-size:0.95rem;">{% trans "Corporate Registered Business Mode (Pan-African)" %}</h6>
                     <p class="text-muted mb-0 small">
-                      Your seal will feature a <strong>Verified Corporate Entity Badge</strong> and authenticated registration credentials.
+                      Your seal will feature a <strong>{% trans "Verified Corporate Entity Badge" %}</strong> and authenticated registration credentials.
                     </p>
                   </div>
                 </div>
@@ -1230,10 +1230,10 @@
                       </label>
                     </div>
                     <div class="mt-2 text-muted small ps-4">
-                      <strong>Verified Business:</strong> <span class="fw-bold text-dark">{{ employer_prof.company_name }}</span>
-                      {% if employer_prof.company_rc_number %} &bull; <strong>Reg No:</strong> <span class="font-monospace fw-bold text-dark">{{ employer_prof.company_rc_number }}</span>{% endif %}
-                      &bull; <strong>Country:</strong> {{ employer_prof.get_country_display|default:employer_prof.country|default:"Nigeria" }}
-                      &bull; <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold">Verified</span>
+                      <strong>{% trans "Verified Business:" %}</strong> <span class="fw-bold text-dark">{{ employer_prof.company_name }}</span>
+                      {% if employer_prof.company_rc_number %} &bull; <strong>{% trans "Reg No:" %}</strong> <span class="font-monospace fw-bold text-dark">{{ employer_prof.company_rc_number }}</span>{% endif %}
+                      &bull; <strong>{% trans "Country:" %}</strong> {{ employer_prof.get_country_display|default:employer_prof.country|default:"Nigeria" }}
+                      &bull; <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold">{% trans "Verified" %}</span>
                     </div>
                   </div>
                 {% endif %}
@@ -1244,22 +1244,22 @@
                     <div class="col-md-5">
                       <label class="form-label-lg" for="merchantBusinessCountry">Country of Incorporation <span class="text-danger">*</span></label>
                       <select name="business_country" id="merchantBusinessCountry" class="form-select" x-model="businessCountry">
-                        <option value="NG">Nigeria 🇳🇬 (CAC)</option>
-                        <option value="GH">Ghana 🇬🇭 (ORC)</option>
-                        <option value="KE">Kenya 🇰🇪 (BRS)</option>
-                        <option value="ZA">South Africa 🇿🇦 (CIPC)</option>
-                        <option value="RW">Rwanda 🇷🇼 (RDB)</option>
-                        <option value="CI">Côte d'Ivoire 🇨🇮 (RCCM)</option>
-                        <option value="SN">Senegal 🇸🇳 (RCCM)</option>
-                        <option value="CM">Cameroon 🇨🇲 (RCCM)</option>
-                        <option value="BJ">Benin 🇧🇯 (APIEx)</option>
-                        <option value="other">Other African Country 🌍</option>
+                        <option value="NG">{% trans "Nigeria 🇳🇬 (CAC)" %}</option>
+                        <option value="GH">{% trans "Ghana 🇬🇭 (ORC)" %}</option>
+                        <option value="KE">{% trans "Kenya 🇰🇪 (BRS)" %}</option>
+                        <option value="ZA">{% trans "South Africa 🇿🇦 (CIPC)" %}</option>
+                        <option value="RW">{% trans "Rwanda 🇷🇼 (RDB)" %}</option>
+                        <option value="CI">{% trans "Côte d'Ivoire 🇨🇮 (RCCM)" %}</option>
+                        <option value="SN">{% trans "Senegal 🇸🇳 (RCCM)" %}</option>
+                        <option value="CM">{% trans "Cameroon 🇨🇲 (RCCM)" %}</option>
+                        <option value="BJ">{% trans "Benin 🇧🇯 (APIEx)" %}</option>
+                        <option value="other">{% trans "Other African Country 🌍" %}</option>
                       </select>
                       <div class="small text-muted mt-1" x-text="getBizRegistry().name"></div>
                     </div>
                     <div class="col-md-7">
                       <label class="form-label-lg" for="merchantBusinessRegNumber">Registration Number <span class="text-danger">*</span></label>
-                      <input type="text" name="business_reg_number" id="merchantBusinessRegNumber" class="form-control font-monospace" :placeholder="getBizRegistry().placeholder" value="{{ form.business_reg_number.value|default:'' }}">
+                      <input type="text" name="business_reg_number" id="merchantBusinessRegNumber" class="form-control font-monospace" :placeholder="{% trans "getBizRegistry().placeholder" %}" value="{{ form.business_reg_number.value|default:'' }}">
                       {% if form.business_reg_number.errors %}<div class="text-danger small mt-1">{{ form.business_reg_number.errors }}</div>{% endif %}
                     </div>
                     <div class="col-12">
@@ -1293,8 +1293,8 @@
                 <div class="col-md-5">
                   <label class="form-label-lg" for="merchantStoreSlug">Store Handle / Bio Link <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <span class="input-group-text bg-light text-muted small d-none d-sm-inline">verifyng.com/trust-seal/v/</span>
-                    <span class="input-group-text bg-light text-muted small d-inline d-sm-none">verifyng.com/v/</span>
+                    <span class="input-group-text bg-light text-muted small d-none d-sm-inline">{% trans "verifyng.com/trust-seal/v/" %}</span>
+                    <span class="input-group-text bg-light text-muted small d-inline d-sm-none">{% trans "verifyng.com/v/" %}</span>
                     {{ form.store_slug }}
                   </div>
                   <div id="slugFeedbackArea" class="mt-1.5" style="display:none;"></div>
@@ -1311,60 +1311,60 @@
                   <label class="form-label-lg" for="merchantWhatsapp">Official WhatsApp Line <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <select class="form-select flex-shrink-0 whatsapp-dial-select" x-model="whatsappDialCode" id="merchantWhatsappDialCode" name="whatsapp_dial_code">
-                      <option value="+234">🇳🇬 +234 · Nigeria</option>
-                      <option value="+213">🇩🇿 +213 · Algeria</option>
-                      <option value="+244">🇦🇴 +244 · Angola</option>
-                      <option value="+229">🇧🇯 +229 · Benin</option>
-                      <option value="+267">🇧🇼 +267 · Botswana</option>
-                      <option value="+226">🇧🇫 +226 · Burkina Faso</option>
-                      <option value="+257">🇧🇮 +257 · Burundi</option>
-                      <option value="+238">🇨🇻 +238 · Cabo Verde</option>
-                      <option value="+237">🇨🇲 +237 · Cameroon</option>
-                      <option value="+236">🇨🇫 +236 · Central African Rep.</option>
-                      <option value="+235">🇹🇩 +235 · Chad</option>
-                      <option value="+269">🇰🇲 +269 · Comoros</option>
-                      <option value="+242">🇨🇬 +242 · Congo</option>
-                      <option value="+243">🇨🇩 +243 · DR Congo</option>
-                      <option value="+225">🇨🇮 +225 · Côte d'Ivoire</option>
-                      <option value="+253">🇩🇯 +253 · Djibouti</option>
-                      <option value="+20">🇪🇬 +20 · Egypt</option>
-                      <option value="+240">🇬🇶 +240 · Equatorial Guinea</option>
-                      <option value="+291">🇪🇷 +291 · Eritrea</option>
-                      <option value="+268">🇸🇿 +268 · Eswatini</option>
-                      <option value="+251">🇪🇹 +251 · Ethiopia</option>
-                      <option value="+241">🇬🇦 +241 · Gabon</option>
-                      <option value="+220">🇬🇲 +220 · Gambia</option>
-                      <option value="+233">🇬🇭 +233 · Ghana</option>
-                      <option value="+224">🇬🇳 +224 · Guinea</option>
-                      <option value="+245">🇬🇼 +245 · Guinea-Bissau</option>
-                      <option value="+254">🇰🇪 +254 · Kenya</option>
-                      <option value="+266">🇱🇸 +266 · Lesotho</option>
-                      <option value="+231">🇱🇷 +231 · Liberia</option>
-                      <option value="+218">🇱🇾 +218 · Libya</option>
-                      <option value="+261">🇲🇬 +261 · Madagascar</option>
-                      <option value="+265">🇲🇼 +265 · Malawi</option>
-                      <option value="+223">🇲🇱 +223 · Mali</option>
-                      <option value="+222">🇲🇷 +222 · Mauritania</option>
-                      <option value="+230">🇲🇺 +230 · Mauritius</option>
-                      <option value="+212">🇲🇦 +212 · Morocco</option>
-                      <option value="+258">🇲🇿 +258 · Mozambique</option>
-                      <option value="+264">🇳🇦 +264 · Namibia</option>
-                      <option value="+227">🇳🇪 +227 · Niger</option>
-                      <option value="+250">🇷🇼 +250 · Rwanda</option>
-                      <option value="+239">🇸🇹 +239 · São Tomé &amp; Príncipe</option>
-                      <option value="+221">🇸🇳 +221 · Senegal</option>
-                      <option value="+248">🇸🇨 +248 · Seychelles</option>
-                      <option value="+232">🇸🇱 +232 · Sierra Leone</option>
-                      <option value="+252">🇸🇴 +252 · Somalia</option>
-                      <option value="+27">🇿🇦 +27 · South Africa</option>
-                      <option value="+211">🇸🇸 +211 · South Sudan</option>
-                      <option value="+249">🇸🇩 +249 · Sudan</option>
-                      <option value="+255">🇹🇿 +255 · Tanzania</option>
-                      <option value="+228">🇹🇬 +228 · Togo</option>
-                      <option value="+216">🇹🇳 +216 · Tunisia</option>
-                      <option value="+256">🇺🇬 +256 · Uganda</option>
-                      <option value="+260">🇿🇲 +260 · Zambia</option>
-                      <option value="+263">🇿🇼 +263 · Zimbabwe</option>
+                      <option value="+234">{% trans "🇳🇬 +234 · Nigeria" %}</option>
+                      <option value="+213">{% trans "🇩🇿 +213 · Algeria" %}</option>
+                      <option value="+244">{% trans "🇦🇴 +244 · Angola" %}</option>
+                      <option value="+229">{% trans "🇧🇯 +229 · Benin" %}</option>
+                      <option value="+267">{% trans "🇧🇼 +267 · Botswana" %}</option>
+                      <option value="+226">{% trans "🇧🇫 +226 · Burkina Faso" %}</option>
+                      <option value="+257">{% trans "🇧🇮 +257 · Burundi" %}</option>
+                      <option value="+238">{% trans "🇨🇻 +238 · Cabo Verde" %}</option>
+                      <option value="+237">{% trans "🇨🇲 +237 · Cameroon" %}</option>
+                      <option value="+236">{% trans "🇨🇫 +236 · Central African Rep." %}</option>
+                      <option value="+235">{% trans "🇹🇩 +235 · Chad" %}</option>
+                      <option value="+269">{% trans "🇰🇲 +269 · Comoros" %}</option>
+                      <option value="+242">{% trans "🇨🇬 +242 · Congo" %}</option>
+                      <option value="+243">{% trans "🇨🇩 +243 · DR Congo" %}</option>
+                      <option value="+225">{% trans "🇨🇮 +225 · Côte d'Ivoire" %}</option>
+                      <option value="+253">{% trans "🇩🇯 +253 · Djibouti" %}</option>
+                      <option value="+20">{% trans "🇪🇬 +20 · Egypt" %}</option>
+                      <option value="+240">{% trans "🇬🇶 +240 · Equatorial Guinea" %}</option>
+                      <option value="+291">{% trans "🇪🇷 +291 · Eritrea" %}</option>
+                      <option value="+268">{% trans "🇸🇿 +268 · Eswatini" %}</option>
+                      <option value="+251">{% trans "🇪🇹 +251 · Ethiopia" %}</option>
+                      <option value="+241">{% trans "🇬🇦 +241 · Gabon" %}</option>
+                      <option value="+220">{% trans "🇬🇲 +220 · Gambia" %}</option>
+                      <option value="+233">{% trans "🇬🇭 +233 · Ghana" %}</option>
+                      <option value="+224">{% trans "🇬🇳 +224 · Guinea" %}</option>
+                      <option value="+245">{% trans "🇬🇼 +245 · Guinea-Bissau" %}</option>
+                      <option value="+254">{% trans "🇰🇪 +254 · Kenya" %}</option>
+                      <option value="+266">{% trans "🇱🇸 +266 · Lesotho" %}</option>
+                      <option value="+231">{% trans "🇱🇷 +231 · Liberia" %}</option>
+                      <option value="+218">{% trans "🇱🇾 +218 · Libya" %}</option>
+                      <option value="+261">{% trans "🇲🇬 +261 · Madagascar" %}</option>
+                      <option value="+265">{% trans "🇲🇼 +265 · Malawi" %}</option>
+                      <option value="+223">{% trans "🇲🇱 +223 · Mali" %}</option>
+                      <option value="+222">{% trans "🇲🇷 +222 · Mauritania" %}</option>
+                      <option value="+230">{% trans "🇲🇺 +230 · Mauritius" %}</option>
+                      <option value="+212">{% trans "🇲🇦 +212 · Morocco" %}</option>
+                      <option value="+258">{% trans "🇲🇿 +258 · Mozambique" %}</option>
+                      <option value="+264">{% trans "🇳🇦 +264 · Namibia" %}</option>
+                      <option value="+227">{% trans "🇳🇪 +227 · Niger" %}</option>
+                      <option value="+250">{% trans "🇷🇼 +250 · Rwanda" %}</option>
+                      <option value="+239">{% trans "🇸🇹 +239 · São Tomé &amp; Príncipe" %}</option>
+                      <option value="+221">{% trans "🇸🇳 +221 · Senegal" %}</option>
+                      <option value="+248">{% trans "🇸🇨 +248 · Seychelles" %}</option>
+                      <option value="+232">{% trans "🇸🇱 +232 · Sierra Leone" %}</option>
+                      <option value="+252">{% trans "🇸🇴 +252 · Somalia" %}</option>
+                      <option value="+27">{% trans "🇿🇦 +27 · South Africa" %}</option>
+                      <option value="+211">{% trans "🇸🇸 +211 · South Sudan" %}</option>
+                      <option value="+249">{% trans "🇸🇩 +249 · Sudan" %}</option>
+                      <option value="+255">{% trans "🇹🇿 +255 · Tanzania" %}</option>
+                      <option value="+228">{% trans "🇹🇬 +228 · Togo" %}</option>
+                      <option value="+216">{% trans "🇹🇳 +216 · Tunisia" %}</option>
+                      <option value="+256">{% trans "🇺🇬 +256 · Uganda" %}</option>
+                      <option value="+260">{% trans "🇿🇲 +260 · Zambia" %}</option>
+                      <option value="+263">{% trans "🇿🇼 +263 · Zimbabwe" %}</option>
                     </select>
                     {{ form.whatsapp_number }}
                     <button type="button" class="btn btn-outline-success fw-semibold px-2 px-sm-3 whatsapp-btn-action" @click="sendWhatsappOtp()" :disabled="whatsappOtpLoading || isWhatsappVerified">
@@ -1380,18 +1380,18 @@
                   <!-- WhatsApp OTP Input Row -->
                   <div x-show="whatsappOtpSent && !isWhatsappVerified" class="mt-2.5 p-3 rounded-3 bg-light border shadow-xs" x-cloak x-transition>
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                      <label class="form-label fw-bold text-dark small mb-0">Enter 6-Digit WhatsApp Code</label>
-                      <span class="badge bg-warning-subtle text-warning border border-warning-subtle small">Expires in 10m</span>
+                      <label class="form-label fw-bold text-dark small mb-0">{% trans "Enter 6-Digit WhatsApp Code" %}</label>
+                      <span class="badge bg-warning-subtle text-warning border border-warning-subtle small">{% trans "Expires in 10m" %}</span>
                     </div>
                     <div class="input-group input-group-sm mb-1.5" style="max-width:100%; width:280px;">
-                      <input type="text" id="merchantWhatsappOtpInput" class="form-control font-monospace text-center fw-bold fs-6" placeholder="000000" maxlength="6" x-model="whatsappOtpCode" @keyup.enter="verifyWhatsappOtp()">
+                      <input type="text" id="merchantWhatsappOtpInput" class="form-control font-monospace text-center fw-bold fs-6" placeholder="{% trans "000000" %}" maxlength="6" x-model="whatsappOtpCode" @keyup.enter="verifyWhatsappOtp()">
                       <button type="button" class="btn btn-success fw-bold px-3" @click="verifyWhatsappOtp()" :disabled="whatsappVerifyLoading">
                         <span class="spinner-border spinner-border-sm me-1" x-show="whatsappVerifyLoading"></span>
                         Verify
                       </button>
                     </div>
                     <div class="small text-muted" x-show="devWhatsappCode" style="font-size:0.8rem;">
-                      <span class="text-primary fw-bold">Test/Dev Code:</span> <code class="fw-bold" x-text="devWhatsappCode"></code>
+                      <span class="text-primary fw-bold">{% trans "Test/Dev Code:" %}</span> <code class="fw-bold" x-text="devWhatsappCode"></code>
                     </div>
                   </div>
 
@@ -1401,7 +1401,7 @@
                       <i class="bi bi-patch-check-fill me-1"></i> WhatsApp Line Verified
                     </span>
                     <button type="button" class="btn btn-link btn-sm text-secondary p-0 ms-2 small text-decoration-none" @click="resetWhatsappVerification()">
-                      Change Number
+                      {% trans "Change Number" %}
                     </button>
                   </div>
 
@@ -1410,13 +1410,13 @@
               </div>
 
               <div class="mb-4">
-                <label class="form-label-lg">Store Description</label>
+                <label class="form-label-lg">{% trans "Store Description" %}</label>
                 {{ form.description }}
               </div>
 
               <!-- Store Logo Dropzone -->
               <div class="mb-3">
-                <label class="form-label-lg mb-2">Store Logo / Profile Photo</label>
+                <label class="form-label-lg mb-2">{% trans "Store Logo / Profile Photo" %}</label>
                 <div class="vng-dropzone" id="logoDropzone" onclick="document.getElementById('id_logo_image').click();" role="button" tabindex="0">
                   <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
                   <div class="fw-bold text-dark">Click to upload store logo or drag &amp; drop here</div>
@@ -1446,7 +1446,7 @@
                     </label>
                   </div>
                   <p class="text-muted mb-0" style="font-size:0.9rem; line-height:1.6; margin-left: 0; padding-left: 0.25rem;">
-                    Displays your operating state, city, and physical address on your public trust badge to reassure customers of your dispatch point.
+                    {% trans "Displays your operating state, city, and physical address on your public trust badge to reassure customers of your dispatch point." %}
                   </p>
                 </div>
 
@@ -1454,15 +1454,15 @@
                 <div id="locationFieldsContainer" style="display:none;" class="vng-padded-card bg-white border-top">
                   <div class="row g-3 mb-2">
                     <div class="col-md-6">
-                      <label class="form-label-lg" for="merchantOperatingState">Operating State <span class="text-muted small fw-normal">(Nigeria)</span></label>
+                      <label class="form-label-lg" for="merchantOperatingState">Operating State <span class="text-muted small fw-normal">{% trans "(Nigeria)" %}</span></label>
                       {{ form.operating_state }}
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label-lg" for="merchantCityTown">City / Town</label>
+                      <label class="form-label-lg" for="merchantCityTown">{% trans "City / Town" %}</label>
                       {{ form.city_town }}
                     </div>
                     <div class="col-12">
-                      <label class="form-label-lg" for="merchantPhysicalAddress">Physical Store, Studio, or Office Address <span class="text-muted small fw-normal">(Optional)</span></label>
+                      <label class="form-label-lg" for="merchantPhysicalAddress">Physical Store, Studio, or Office Address <span class="text-muted small fw-normal">{% trans "(Optional)" %}</span></label>
                       {{ form.physical_address }}
                     </div>
                   </div>
@@ -1474,7 +1474,7 @@
                 <i class="bi bi-share text-primary"></i> Anti-Clone Social Media Accounts
               </h5>
               <p class="vng-instruction-text mb-3 small">
-                Provide the accounts you sell from so imposters cannot impersonate your business.
+                {% trans "Provide the accounts you sell from so imposters cannot impersonate your business." %}
               </p>
 
               <div class="row g-3 mb-3">
@@ -1510,7 +1510,7 @@
                   <i class="bi bi-bank text-primary"></i> Settlement Bank Account (Pan-African Support)
                 </h5>
                 <p class="vng-instruction-text mb-3 small">
-                  The bank or Mobile Money account where your buyers send payments across Africa.
+                  {% trans "The bank or Mobile Money account where your buyers send payments across Africa." %}
                 </p>
               </div>
 
@@ -1519,16 +1519,16 @@
                   <div class="col-md-5">
                     <label class="form-label-lg" for="merchantBankCountry">Settlement Country <span class="text-danger">*</span></label>
                     <select name="bank_country" id="merchantBankCountry" class="form-select" x-model="bankCountry" @change="onBankCountryChange()">
-                      <option value="NG">Nigeria 🇳🇬</option>
-                      <option value="GH">Ghana 🇬🇭</option>
-                      <option value="KE">Kenya 🇰🇪</option>
-                      <option value="ZA">South Africa 🇿🇦</option>
-                      <option value="RW">Rwanda 🇷🇼</option>
-                      <option value="CI">Côte d'Ivoire 🇨🇮</option>
-                      <option value="SN">Senegal 🇸🇳</option>
-                      <option value="CM">Cameroon 🇨🇲</option>
-                      <option value="BJ">Benin 🇧🇯</option>
-                      <option value="other">Other African Country 🌍</option>
+                      <option value="NG">{% trans "Nigeria 🇳🇬" %}</option>
+                      <option value="GH">{% trans "Ghana 🇬🇭" %}</option>
+                      <option value="KE">{% trans "Kenya 🇰🇪" %}</option>
+                      <option value="ZA">{% trans "South Africa 🇿🇦" %}</option>
+                      <option value="RW">{% trans "Rwanda 🇷🇼" %}</option>
+                      <option value="CI">{% trans "Côte d'Ivoire 🇨🇮" %}</option>
+                      <option value="SN">{% trans "Senegal 🇸🇳" %}</option>
+                      <option value="CM">{% trans "Cameroon 🇨🇲" %}</option>
+                      <option value="BJ">{% trans "Benin 🇧🇯" %}</option>
+                      <option value="other">{% trans "Other African Country 🌍" %}</option>
                     </select>
                   </div>
 
@@ -1538,7 +1538,7 @@
                       <div class="row g-2">
                         <div class="col-sm-6">
                           <label class="form-label-lg" for="merchantBankName">Bank Name <span class="text-danger">*</span></label>
-                          <input list="bankList" name="bank_name" id="merchantBankName" class="form-control" placeholder="Type or select bank" value="{{ form.bank_name.value|default:'' }}" required>
+                          <input list="bankList" name="bank_name" id="merchantBankName" class="form-control" placeholder="{% trans "Type or select bank" %}" value="{{ form.bank_name.value|default:'' }}" required>
                           <datalist id="bankList">
                             {% for b in nigerian_banks %}
                               <option value="{{ b.name }}">{{ b.name }}</option>
@@ -1548,7 +1548,7 @@
                         <div class="col-sm-6">
                           <label class="form-label-lg" for="merchantBankAccount">10-Digit NUBAN <span class="text-danger">*</span></label>
                           <div class="input-group">
-                            <input type="text" name="bank_account" id="merchantBankAccount" class="form-control font-monospace" placeholder="10-digit NUBAN" maxlength="10" value="{{ form.bank_account.value|default:'' }}" required>
+                            <input type="text" name="bank_account" id="merchantBankAccount" class="form-control font-monospace" placeholder="{% trans "10-digit NUBAN" %}" maxlength="10" value="{{ form.bank_account.value|default:'' }}" required>
                             <button type="button" class="btn btn-outline-primary fw-semibold px-2.5" id="btnVerifyBank" onclick="verifyBankLive()">
                               <span id="bankVerifySpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
                               Verify
@@ -1565,15 +1565,15 @@
                       <div class="row g-2">
                         <div class="col-sm-6">
                           <label class="form-label-lg" for="merchantBankName">Bank / MoMo Provider <span class="text-danger">*</span></label>
-                          <input type="text" name="bank_name" id="merchantBankName" class="form-control" placeholder="e.g. MTN MoMo, M-Pesa, Wave, Ecobank, Absa" value="{{ form.bank_name.value|default:'' }}" required>
+                          <input type="text" name="bank_name" id="merchantBankName" class="form-control" placeholder="{% trans "e.g. MTN MoMo, M-Pesa, Wave, Ecobank, Absa" %}" value="{{ form.bank_name.value|default:'' }}" required>
                         </div>
                         <div class="col-sm-6">
                           <label class="form-label-lg" for="merchantBankAccount">Account / MoMo Number <span class="text-danger">*</span></label>
-                          <input type="text" name="bank_account" id="merchantBankAccount" class="form-control font-monospace" placeholder="Account or MoMo number" maxlength="35" value="{{ form.bank_account.value|default:'' }}" required>
+                          <input type="text" name="bank_account" id="merchantBankAccount" class="form-control font-monospace" placeholder="{% trans "Account or MoMo number" %}" maxlength="35" value="{{ form.bank_account.value|default:'' }}" required>
                         </div>
                         <div class="col-12 mt-2">
                           <label class="form-label-lg" for="merchantBankAccountName">Official Account Holder Name <span class="text-danger">*</span></label>
-                          <input type="text" name="bank_account_name" id="merchantBankAccountName" class="form-control" placeholder="Full legal name as registered with institution" value="{{ form.bank_account_name.value|default:'' }}">
+                          <input type="text" name="bank_account_name" id="merchantBankAccountName" class="form-control" placeholder="{% trans "Full legal name as registered with institution" %}" value="{{ form.bank_account_name.value|default:'' }}">
                         </div>
                       </div>
                     </div>
@@ -1588,7 +1588,7 @@
                   <div class="col-12" id="bankResolveNotice" style="display:none;">
                     <div class="alert alert-info d-flex align-items-center gap-2 mb-0 py-2 small">
                       <i class="bi bi-info-circle-fill text-primary fs-5"></i>
-                      <div><span id="bankResolveNoticeMsg" class="fw-semibold">Bank details recorded.</span> You can proceed with your application; compliance will verify your payout account.</div>
+                      <div><span id="bankResolveNoticeMsg" class="fw-semibold">{% trans "Bank details recorded." %}</span> You can proceed with your application; compliance will verify your payout account.</div>
                     </div>
                   </div>
                 </div>
@@ -1598,12 +1598,12 @@
                 <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 mb-2">
                   <input class="form-check-input m-0 flex-shrink-0" type="checkbox" role="switch" name="display_bank_on_seal" id="id_display_bank_on_seal" {% if form.display_bank_on_seal.value != False %}checked{% endif %} style="cursor:pointer;width:2.6rem;height:1.35rem;">
                   <label class="form-check-label fw-bold text-dark mb-0" for="id_display_bank_on_seal" style="cursor:pointer;font-size:0.95rem;">
-                    Display verified settlement account name &amp; masked payout details on public seal
+                    {% trans "Display verified settlement account name &amp; masked payout details on public seal" %}
                   </label>
                 </div>
                 <div class="text-muted small" style="font-size:0.85rem;line-height:1.6; padding-left:0.25rem;">
                   <i class="bi bi-shield-check text-primary me-1"></i>
-                  <strong>NDPA 2023 Consent Notice:</strong> By submitting, you authorize VerifyNG to display your verified settlement account name, bank/provider name, and masked account number on your public trust badge to authenticate commercial transactions for buyers.
+                  <strong>{% trans "NDPA 2023 Consent Notice:" %}</strong> By submitting, you authorize VerifyNG to display your verified settlement account name, bank/provider name, and masked account number on your public trust badge to authenticate commercial transactions for buyers.
                 </div>
               </div>
             </div>
@@ -1618,10 +1618,10 @@
                     <i class="bi bi-camera-fill fs-3"></i>
                   </div>
                   <h5 class="fw-bold text-dark mb-1" style="font-size:1.25rem;">
-                    Live Selfie &amp; Biometric Verification
+                    {% trans "Live Selfie &amp; Biometric Verification" %}
                   </h5>
                   <p class="vng-instruction-text mb-0 small mx-auto" style="max-width: 480px;">
-                    Take a live front-camera selfie to confirm physical presence and authenticate your trust badge.
+                    {% trans "Take a live front-camera selfie to confirm physical presence and authenticate your trust badge." %}
                   </p>
                 </div>
 
@@ -1630,7 +1630,7 @@
                     <div class="d-flex align-items-center gap-3">
                       <img src="{{ profile.selfie_image.url }}" alt="Verified" class="rounded-3 border object-fit-cover" style="width:58px;height:58px;">
                       <div>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 small">✓ Photo Verified &amp; On File</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 small">{% trans "✓ Photo Verified &amp; On File" %}</span>
                         <div class="fw-bold text-dark small">Biometric Photo Encrypted</div>
                       </div>
                     </div>
@@ -1650,7 +1650,7 @@
                     <!-- High-Visibility Responsive Status Badge -->
                     <div id="selfieStatusBadgeWrap" class="position-absolute bottom-0 start-50 translate-middle-x mb-3 w-100 text-center px-2 d-none pointer-events-none" style="z-index: 25;">
                       <span id="selfieOvalStatusBadge" class="d-inline-flex align-items-center justify-content-center gap-2 px-3 py-2 rounded-pill fw-bold shadow">
-                        <span id="selfieStatusIcon" style="font-size: 15px;">👤</span> <span id="selfieStatusMsg">Center face inside oval</span>
+                        <span id="selfieStatusIcon" style="font-size: 15px;">👤</span> <span id="selfieStatusMsg">{% trans "Center face inside oval" %}</span>
                       </span>
                     </div>
 
@@ -1663,7 +1663,7 @@
                       <div class="text-white-50" style="font-size:12px;">Position face in good lighting. Click below to start camera.</div>
                       <div class="mt-2.5 px-2.5 py-1.5 rounded-3 d-inline-flex align-items-center gap-1.5 text-start" style="background: rgba(255,255,255,0.08); font-size: 11.5px; color: #E2E8F0; max-width: 92%;">
                         <span style="font-size: 14px; flex-shrink: 0;">💡</span>
-                        <span><strong>Tip:</strong> If your phone screen flashes, turn <strong>OFF</strong> the flash (⚡️ icon) in the camera corner to prevent dark shadows.</span>
+                        <span><strong>{% trans "Tip:" %}</strong> If your phone screen flashes, turn <strong>{% trans "OFF" %}</strong> the flash (⚡️ icon) in the camera corner to prevent dark shadows.</span>
                       </div>
                     </div>
 
@@ -1680,7 +1680,7 @@
                       Launch Selfie Camera
                     </button>
                     <button type="button" id="btnTakeSelfiePhoto" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm d-none" onclick="takeSelfiePhoto()">
-                      📸 Take Snapshot
+                      {% trans "📸 Take Snapshot" %}
                     </button>
                     <button type="button" id="btnRetakeSelfiePhoto" class="btn btn-outline-light btn-sm px-3 py-1.5 rounded-pill d-none" onclick="retakeSelfiePhoto()">
                       <i class="bi bi-arrow-repeat me-1"></i> Retake Selfie
@@ -1695,7 +1695,7 @@
                       <img id="selfiePreviewThumbnail" src="" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Selfie Preview">
                       <div>
                         <div class="d-flex align-items-center gap-1.5">
-                          <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 11px;">✓ Liveness Confirmed</span>
+                          <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 11px;">{% trans "✓ Liveness Confirmed" %}</span>
                         </div>
                         <div class="fw-semibold text-dark small mt-0.5">Live Biometric Snapshot Snapped</div>
                       </div>
@@ -1709,7 +1709,7 @@
                     <i class="bi bi-shield-check"></i>
                   </div>
                   <div class="small text-muted" style="line-height:1.5;">
-                    <strong class="text-dark d-block mb-0.5">Instant Verification Guidance:</strong>
+                    <strong class="text-dark d-block mb-0.5">{% trans "Instant Verification Guidance:" %}</strong>
                     Ensure your face is well lit and centered within the oval frame. Please remove sunglasses, hats, or masks before taking the snapshot.
                   </div>
                 </div>
@@ -1727,7 +1727,7 @@
                       <i class="bi bi-clipboard2-check text-success me-1"></i> Review Application Overview
                     </h5>
                     <p class="text-muted small mb-0">
-                      Please confirm all store identity details, social channels, settlement bank, and captured selfie before final submission.
+                      {% trans "Please confirm all store identity details, social channels, settlement bank, and captured selfie before final submission." %}
                     </p>
                   </div>
                 </div>
@@ -1753,7 +1753,7 @@
                         <div class="small text-dark mb-2 d-flex align-items-center gap-2 flex-wrap">
                           <span>
                             <i class="bi bi-whatsapp text-success me-1"></i>
-                            <strong>WhatsApp:</strong> <span x-text="overview.whatsapp || 'Not set'"></span>
+                            <strong>{% trans "WhatsApp:" %}</strong> <span x-text="overview.whatsapp || 'Not set'"></span>
                           </span>
                           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 small" x-show="overview.isWhatsappVerified">
                             <i class="bi bi-patch-check-fill me-1"></i> Verified
@@ -1798,10 +1798,10 @@
                       <div class="d-flex align-items-center justify-content-between mb-1">
                         <span class="fw-semibold text-dark small"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Operating Dispatch Location:</span>
                         <template x-if="overview.displayLocation">
-                          <span class="badge bg-success-subtle text-success rounded-pill fw-semibold small">Visible on Public Seal</span>
+                          <span class="badge bg-success-subtle text-success rounded-pill fw-semibold small">{% trans "Visible on Public Seal" %}</span>
                         </template>
                         <template x-if="!overview.displayLocation">
-                          <span class="badge bg-secondary-subtle text-secondary rounded-pill fw-semibold small">Private (Not displayed)</span>
+                          <span class="badge bg-secondary-subtle text-secondary rounded-pill fw-semibold small">{% trans "Private (Not displayed)" %}</span>
                         </template>
                       </div>
                       <template x-if="overview.displayLocation">
@@ -1814,7 +1814,7 @@
 
                     <!-- Social Channels -->
                     <div>
-                      <span class="fw-semibold text-dark small d-block mb-2">Anti-Clone Social Accounts:</span>
+                      <span class="fw-semibold text-dark small d-block mb-2">{% trans "Anti-Clone Social Accounts:" %}</span>
                       <div class="d-flex flex-wrap gap-2">
                         <span class="badge bg-light text-dark border py-1.5 px-2.5" x-show="overview.instagram">
                           <i class="bi bi-instagram text-danger me-1"></i> <span x-text="overview.instagram"></span>
@@ -1832,7 +1832,7 @@
                           <i class="bi bi-globe me-1 text-secondary"></i> <span x-text="overview.website"></span>
                         </span>
                         <span class="text-muted small" x-show="!overview.instagram && !overview.tiktok && !overview.facebook && !overview.twitter && !overview.website">
-                          No social media handles specified.
+                          {% trans "No social media handles specified." %}
                         </span>
                       </div>
                     </div>
@@ -1890,13 +1890,13 @@
                       <div>
                         <template x-if="overview.selfiePreviewUrl">
                           <div>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 fw-semibold small">✓ Live Selfie Attached</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 fw-semibold small">{% trans "✓ Live Selfie Attached" %}</span>
                             <div class="small text-muted">Facial biometric photo captured from front camera.</div>
                           </div>
                         </template>
                         <template x-if="!overview.selfiePreviewUrl">
                           <div>
-                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle mb-1 fw-semibold small">⚠️ No Selfie Captured</span>
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle mb-1 fw-semibold small">{% trans "⚠️ No Selfie Captured" %}</span>
                             <div class="small text-danger">Please return to Step 4 to capture your front-camera selfie.</div>
                           </div>
                         </template>
@@ -1910,7 +1910,7 @@
                   <div class="form-check d-flex align-items-start gap-3 ps-0 mb-0">
                     <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="confirmAccuracyCheck" x-model="confirmedAccuracy" style="cursor:pointer;width:1.35rem;height:1.35rem;margin-top:0.15rem!important;">
                     <label class="form-check-label fw-semibold text-dark mb-0" for="confirmAccuracyCheck" style="cursor:pointer;line-height:1.6;font-size:0.92rem;">
-                      I confirm that all submitted business details, anti-clone social handles, payout account number, and live selfie are genuine and represent my legitimate enterprise under the Nigeria Data Protection Act (NDPA) 2023.
+                      {% trans "I confirm that all submitted business details, anti-clone social handles, payout account number, and live selfie are genuine and represent my legitimate enterprise under the Nigeria Data Protection Act (NDPA) 2023." %}
                     </label>
                   </div>
                 </div>
@@ -1920,22 +1920,22 @@
             <!-- ── Stepper Navigation Buttons ── -->
             <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between gap-2">
               <div>
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-3.5 py-2 fw-semibold" x-show="currentStep > 1" @click="prevStep()">
-                  &larr; Previous
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3.5 py-2 fw-semibold" x-show="currentStep > {% trans "1\" @click=\"prevStep()\">
+                  &larr; Previous" %}
                 </button>
                 <a href="{% url 'merchant_landing' %}" class="btn btn-outline-secondary rounded-pill px-3.5 py-2 fw-semibold" x-show="currentStep === 1">
-                  Cancel
+                  {% trans "Cancel" %}
                 </a>
               </div>
 
               <div>
                 <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep < 5" @click="nextStep()">
-                  Next Step &rarr;
+                  {% trans "Next Step &rarr;" %}
                 </button>
                 <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm" x-show="currentStep === 5" id="btnSubmitApplication" :disabled="!confirmedAccuracy || isSubmitting" data-no-loading="true">
                   <span id="submitSpinner" class="spinner-border spinner-border-sm me-1.5" x-show="isSubmitting" style="display:none;"></span>
                   <i class="bi bi-shield-check me-1.5" x-show="!isSubmitting"></i>
-                  <span x-text="isSubmitting ? 'Submitting Application…' : 'Submit Application'">Submit Application</span>
+                  <span x-text="isSubmitting ? 'Submitting Application…' : 'Submit Application'">{% trans "Submit Application" %}</span>
                 </button>
               </div>
             </div>
@@ -1978,7 +1978,7 @@
         const data = await resp.json();
         if (data.is_submitted) {
           clearInterval(pollTimer);
-          qrStatusEl.innerHTML = '<span class="text-success fw-bold">✓ Submitted from phone! Updating...</span>';
+          qrStatusEl.innerHTML = '<span class="text-success fw-bold">{% trans "✓ Submitted from phone! Updating..." %}</span>';
           setTimeout(() => {
             window.location.reload();
           }, 1000);
@@ -2395,7 +2395,7 @@
 
         if (nameAlert) {
           if (data.name_collision && data.name_warning) {
-            nameAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1 text-warning"></i> <strong>Brand Notice:</strong> ${data.name_warning}`;
+            nameAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1 text-warning"></i> <strong>{% trans "Brand Notice:" %}</strong> ${data.name_warning}`;
             nameAlert.style.display = 'block';
           } else {
             nameAlert.style.display = 'none';
@@ -2434,7 +2434,7 @@
         <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="requestBankChangeModalLabel">
           <i class="bi bi-bank text-primary"></i> Request Settlement Bank Change
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
       </div>
       <form method="post" action="{% url 'merchant_request_bank_change' %}" id="modalBankChangeForm">
         {% csrf_token %}
@@ -2442,13 +2442,13 @@
           <div class="alert alert-info rounded-3 d-flex align-items-start gap-2.5 p-3 mb-3 border-0 bg-primary-subtle text-dark small">
             <i class="bi bi-shield-check text-primary fs-5 flex-shrink-0 mt-0.5"></i>
             <div>
-              <strong>Buyer Safety Protocol:</strong> Your existing verified bank account remains active on your public badge until this new account is verified and approved.
+              <strong>{% trans "Buyer Safety Protocol:" %}</strong> Your existing verified bank account remains active on your public badge until this new account is verified and approved.
             </div>
           </div>
 
           <div class="mb-3">
             <label class="form-label fw-semibold text-dark small" for="modalBankName">New Bank Name <span class="text-danger">*</span></label>
-            <input list="modalBankList" name="new_bank_name" id="modalBankName" class="form-control" placeholder="Select or type bank name" required>
+            <input list="modalBankList" name="new_bank_name" id="modalBankName" class="form-control" placeholder="{% trans "Select or type bank name" %}" required>
             <datalist id="modalBankList">
               {% for b in nigerian_banks %}
                 <option value="{{ b.name }}">{{ b.name }}</option>
@@ -2459,7 +2459,7 @@
           <div class="mb-3">
             <label class="form-label fw-semibold text-dark small" for="modalBankAccount">10-Digit NUBAN Account <span class="text-danger">*</span></label>
             <div class="input-group">
-              <input type="text" name="new_bank_account" id="modalBankAccount" class="form-control font-monospace" placeholder="10-digit NUBAN" maxlength="10" required>
+              <input type="text" name="new_bank_account" id="modalBankAccount" class="form-control font-monospace" placeholder="{% trans "10-digit NUBAN" %}" maxlength="10" required>
               <button type="button" class="btn btn-outline-secondary fw-semibold px-3" id="btnModalVerifyBank" onclick="verifyModalBankLive()">
                 <span id="modalBankVerifySpinner" class="spinner-border spinner-border-sm me-1" style="display:none;"></span>
                 Verify
@@ -2475,9 +2475,9 @@
           </div>
         </div>
         <div class="modal-footer bg-light py-2.5 px-4 d-flex justify-content-between">
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
           <button type="submit" class="btn btn-sm btn-primary px-3.5 py-1.5 fw-semibold" id="btnSubmitBankChange">
-            Submit for Review &rarr;
+            {% trans "Submit for Review &rarr;" %}
           </button>
         </div>
       </form>

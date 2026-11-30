@@ -1,3 +1,4 @@
+{% load i18n %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,20 +174,20 @@
 <div class="dossier-screen-bar no-print d-flex justify-content-between align-items-center flex-wrap gap-2">
     <div class="d-flex align-items-center gap-2">
         <a href="{% url 'reports:detail' report.reference_number %}" class="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1">
-            &larr; Back to Report
+            {% trans "&larr; Back to Report" %}
         </a>
         <span class="badge bg-primary text-white font-monospace px-3 py-1.5" style="font-size:0.9rem;">
             {{ dossier.tracking_id }}
         </span>
-        <span class="small text-light d-none d-sm-inline ms-1">Official Evidence Dossier &bull; Section 84 Certified</span>
+        <span class="small text-light d-none d-sm-inline ms-1">{% trans "Official Evidence Dossier &bull; Section 84 Certified" %}</span>
         <span id="pdfStatusBarBadge" class="badge bg-secondary-subtle text-light border border-secondary font-monospace px-2.5 py-1 small d-none d-md-inline">
-            Court Ready
+            {% trans "Court Ready" %}
         </span>
     </div>
     <div class="d-flex align-items-center gap-2">
         <button onclick="window.print()" class="btn btn-primary btn-sm px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-            <span>Print / Save as PDF</span>
+            <span>{% trans "Print / Save as PDF" %}</span>
         </button>
     </div>
 </div>
@@ -211,7 +212,7 @@
         <div class="text-end d-flex align-items-start gap-3">
             <div>
                 <span class="badge bg-danger text-white px-3 py-1.5 text-uppercase fw-bold" style="font-size:9pt; letter-spacing:0.05em;">
-                    OFFICIAL EVIDENCE DOSSIER
+                    {% trans "OFFICIAL EVIDENCE DOSSIER" %}
                 </span>
                 <div class="font-monospace fw-bold text-dark mt-2" style="font-size:11.5pt;">{{ dossier.tracking_id }}</div>
                 <div class="text-secondary mt-1" style="font-size:9.5pt;">Ref: <strong class="text-dark">{{ report.reference_number }}</strong></div>
@@ -238,11 +239,11 @@
     <!-- Matter Title Section -->
     <div class="text-center" style="margin-bottom:20px !important;">
         <h4 class="fw-bold text-dark text-uppercase mb-1" style="letter-spacing:0.02em; font-size:12.5pt;">
-            FORMAL CRIMINAL COMPLAINT &amp; ELECTRONIC EVIDENCE AUDIT DOSSIER
+            {% trans "FORMAL CRIMINAL COMPLAINT &amp; ELECTRONIC EVIDENCE AUDIT DOSSIER" %}
         </h4>
         <div class="py-1.5 px-3 rounded d-inline-block text-center w-100" style="background:#FEF2F2; border:1px solid #FECACA;">
-            <span class="fw-bold text-danger" style="font-size:9.5pt;">Matter:</span>
-            <span class="fw-semibold text-dark ms-1" style="font-size:9.5pt;">Advance-Fee Fraud, Obtaining Under False Pretence &amp; Electronic Fund Diversion (S. 419 Criminal Code / Cybercrimes Act 2015)</span>
+            <span class="fw-bold text-danger" style="font-size:9.5pt;">{% trans "Matter:" %}</span>
+            <span class="fw-semibold text-dark ms-1" style="font-size:9.5pt;">{% trans "Advance-Fee Fraud, Obtaining Under False Pretence &amp; Electronic Fund Diversion (S. 419 Criminal Code / Cybercrimes Act 2015)" %}</span>
         </div>
     </div>
 
@@ -254,10 +255,10 @@
                     A. COMPLAINANT / REPORTING CITIZEN
                 </div>
                 <table class="w-100 dossier-table">
-                    <tr><td class="text-muted" style="width:38%;">Full Name:</td><td class="fw-bold text-dark">{{ report.reporter.get_full_name|default:report.reporter.username }}</td></tr>
-                    <tr><td class="text-muted">Phone:</td><td class="text-dark">{{ report.reporter.phone_number|default:"Verified on file" }}</td></tr>
-                    <tr><td class="text-muted">Email:</td><td class="text-dark text-truncate" style="max-width:140px;">{{ report.reporter.email }}</td></tr>
-                    <tr><td class="text-muted">Identity Status:</td><td><span class="badge bg-success-subtle text-success border border-success-subtle px-1.5 py-0.5" style="font-size:7.5pt;">Verified Citizen</span></td></tr>
+                    <tr><td class="text-muted" style="width:38%;">{% trans "Full Name:" %}</td><td class="fw-bold text-dark">{{ report.reporter.get_full_name|default:report.reporter.username }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Phone:" %}</td><td class="text-dark">{{ report.reporter.phone_number|default:"Verified on file" }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Email:" %}</td><td class="text-dark text-truncate" style="max-width:140px;">{{ report.reporter.email }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Identity Status:" %}</td><td><span class="badge bg-success-subtle text-success border border-success-subtle px-1.5 py-0.5" style="font-size:7.5pt;">{% trans "Verified Citizen" %}</span></td></tr>
                 </table>
             </div>
         </div>
@@ -268,14 +269,14 @@
                     B. ACCUSED SUSPECT / BENEFICIARY ENTITY
                 </div>
                 <table class="w-100 dossier-table">
-                    <tr><td class="text-muted" style="width:38%;">Suspect Name:</td><td class="fw-bold text-danger text-truncate" style="max-width:140px;">{{ report.target_subject.name }}</td></tr>
-                    <tr><td class="text-muted">Phone:</td><td class="font-monospace text-dark">{{ suspect_context.phone|default:"Not provided" }}</td></tr>
-                    <tr><td class="text-muted">Bank Name:</td><td class="fw-semibold text-dark">{{ suspect_context.bank_name|default:"Not specified" }}</td></tr>
-                    <tr><td class="text-muted">Account No:</td><td class="fw-bold font-monospace text-danger">{{ suspect_context.bank_account|default:"Not specified" }}</td></tr>
+                    <tr><td class="text-muted" style="width:38%;">{% trans "Suspect Name:" %}</td><td class="fw-bold text-danger text-truncate" style="max-width:140px;">{{ report.target_subject.name }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Phone:" %}</td><td class="font-monospace text-dark">{{ suspect_context.phone|default:"Not provided" }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Bank Name:" %}</td><td class="fw-semibold text-dark">{{ suspect_context.bank_name|default:"Not specified" }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Account No:" %}</td><td class="fw-bold font-monospace text-danger">{{ suspect_context.bank_account|default:"Not specified" }}</td></tr>
                     {% if suspect_context.bank_account_name or report.suspect_bank_account_name %}
-                    <tr><td class="text-muted">Account Holder:</td><td class="fw-bold text-success text-truncate" style="max-width:140px;" title="{{ suspect_context.bank_account_name|default:report.suspect_bank_account_name }}">{{ suspect_context.bank_account_name|default:report.suspect_bank_account_name }}</td></tr>
+                    <tr><td class="text-muted">{% trans "Account Holder:" %}</td><td class="fw-bold text-success text-truncate" style="max-width:140px;" title="{{ suspect_context.bank_account_name|default:report.suspect_bank_account_name }}">{{ suspect_context.bank_account_name|default:report.suspect_bank_account_name }}</td></tr>
                     {% endif %}
-                    <tr><td class="text-muted">CAC / RC:</td><td class="font-monospace text-dark">{{ suspect_context.cac_number|default:"Unregistered / Individual" }}</td></tr>
+                    <tr><td class="text-muted">{% trans "CAC / RC:" %}</td><td class="font-monospace text-dark">{{ suspect_context.cac_number|default:"Unregistered / Individual" }}</td></tr>
                 </table>
             </div>
         </div>
@@ -301,8 +302,8 @@
     <!-- Executive Forensic Matter Brief (Strictly Bounded on Page 1) -->
     <div class="dossier-card-alt" style="margin-bottom:20px !important; padding:15px 20px !important;">
         <div class="border-bottom pb-1 mb-1.5 d-flex justify-content-between align-items-center">
-            <span class="fw-bold text-dark text-uppercase" style="font-size:10pt; letter-spacing:0.03em;">Executive Forensic Matter Brief &mdash; Summary of Offense</span>
-            <span class="badge bg-secondary-subtle text-secondary small" style="font-size:7.5pt;">Statutory Summary</span>
+            <span class="fw-bold text-dark text-uppercase" style="font-size:10pt; letter-spacing:0.03em;">{% trans "Executive Forensic Matter Brief &mdash; Summary of Offense" %}</span>
+            <span class="badge bg-secondary-subtle text-secondary small" style="font-size:7.5pt;">{% trans "Statutory Summary" %}</span>
         </div>
         <div class="fw-bold text-dark mb-1" style="font-size:10pt;">Reported Allegation: {{ report.title }}</div>
         <p class="text-dark mb-0" style="font-size:9.5pt; line-height:1.6; text-align:justify;">
@@ -321,7 +322,7 @@
      ========================================================================== -->
 <div class="dossier-page page-break">
     <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-        <span class="fw-bold text-secondary text-uppercase" style="font-size:9.5pt; letter-spacing:0.04em;">VerifyNG Digital Evidence Vault &mdash; Chronological Audit</span>
+        <span class="fw-bold text-secondary text-uppercase" style="font-size:9.5pt; letter-spacing:0.04em;">{% trans "VerifyNG Digital Evidence Vault &mdash; Chronological Audit" %}</span>
         <span class="font-monospace text-secondary fw-semibold" style="font-size:9.5pt;">Ref: {{ report.reference_number }}</span>
     </div>
 
@@ -345,11 +346,11 @@
     <div class="dossier-card mb-4">
         <table class="w-100 dossier-table">
             <tr>
-                <td class="text-muted" style="width:42%;">7-Day Right-of-Response Notice Dispatched:</td>
-                <td class="fw-bold text-dark">YES (Automated dispatch via registered electronic channels)</td>
+                <td class="text-muted" style="width:42%;">{% trans "7-Day Right-of-Response Notice Dispatched:" %}</td>
+                <td class="fw-bold text-dark">{% trans "YES (Automated dispatch via registered electronic channels)" %}</td>
             </tr>
             <tr>
-                <td class="text-muted">Dispute / Rebuttal Status:</td>
+                <td class="text-muted">{% trans "Dispute / Rebuttal Status:" %}</td>
                 <td class="fw-bold text-dark">
                     {% if report.disputes.exists %}
                         ACTIVE DISPUTE ON FILE ({{ report.disputes.count }} defense statement(s) submitted)
@@ -359,8 +360,8 @@
                 </td>
             </tr>
             <tr>
-                <td class="text-muted">Platform Risk Assessment:</td>
-                <td class="fw-bold text-danger">HIGH RISK SUSPECT &mdash; FLAGGED IN PUBLIC SAFETY REPOSITORY</td>
+                <td class="text-muted">{% trans "Platform Risk Assessment:" %}</td>
+                <td class="fw-bold text-danger">{% trans "HIGH RISK SUSPECT &mdash; FLAGGED IN PUBLIC SAFETY REPOSITORY" %}</td>
             </tr>
         </table>
     </div>
@@ -442,7 +443,7 @@
                         </div>
                         <div class="mb-2">
                             <span class="badge bg-danger text-white text-uppercase fw-bold" style="font-size:8.5pt; letter-spacing:0.04em; padding:5px 14px !important; border-radius:4px;">
-                                PORTABLE DOCUMENT FORMAT (.PDF)
+                                {% trans "PORTABLE DOCUMENT FORMAT (.PDF)" %}
                             </span>
                         </div>
                         <div class="fw-bold font-monospace text-dark mt-2 mb-3" style="font-size:11.5pt; word-break:break-all;">
@@ -454,8 +455,8 @@
                             <div class="d-flex align-items-start" style="font-size:10pt; line-height:1.7; color:#991B1B; gap:10px;">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" class="flex-shrink-0 mt-1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                                 <div>
-                                    <strong style="color:#7F1D1D; letter-spacing:0.02em;">MULTI-PAGE DOCUMENTARY EXHIBIT:</strong>
-                                    <span style="color:#991B1B; margin-left:4px;">This evidence file comprises a certified multi-page PDF document preserved in the VerifyNG Digital Vault. Its internal structure, metadata timestamps, and cryptographic integrity have been sealed under Section 84 of the Evidence Act 2011.</span>
+                                    <strong style="color:#7F1D1D; letter-spacing:0.02em;">{% trans "MULTI-PAGE DOCUMENTARY EXHIBIT:" %}</strong>
+                                    <span style="color:#991B1B; margin-left:4px;">{% trans "This evidence file comprises a certified multi-page PDF document preserved in the VerifyNG Digital Vault. Its internal structure, metadata timestamps, and cryptographic integrity have been sealed under Section 84 of the Evidence Act 2011." %}</span>
                                 </div>
                             </div>
                         </div>
@@ -464,7 +465,7 @@
                         <div class="rounded text-center" style="background:#FFFFFF; border:1px solid #FECACA; padding:14px 20px !important; margin-top:14px !important; border-radius:8px !important;">
                             <div class="fw-bold text-danger d-flex align-items-center justify-content-center" style="font-size:9.5pt; gap:8px;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                                <span>DOCUMENTARY APPENDIX: VISUAL PAGES APPENDED BELOW</span>
+                                <span>{% trans "DOCUMENTARY APPENDIX: VISUAL PAGES APPENDED BELOW" %}</span>
                             </div>
                             <div class="text-secondary mt-1" style="font-size:8.5pt; line-height:1.5;">
                                 Complete visual pages of this PDF document are automatically appended in the Appendix section for unified single-file printing.
@@ -491,11 +492,11 @@
     <!-- Empty Exhibit Vault Page -->
     <div class="dossier-page page-break">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-            <span class="fw-bold text-secondary text-uppercase" style="font-size:9.5pt; letter-spacing:0.04em;">VerifyNG Digital Evidence Vault &mdash; Documentary Exhibits</span>
+            <span class="fw-bold text-secondary text-uppercase" style="font-size:9.5pt; letter-spacing:0.04em;">{% trans "VerifyNG Digital Evidence Vault &mdash; Documentary Exhibits" %}</span>
             <span class="font-monospace text-secondary fw-semibold" style="font-size:9.5pt;">Tracking ID: {{ dossier.tracking_id }}</span>
         </div>
         <div class="p-5 text-center bg-light rounded border mt-4">
-            <p class="text-muted mb-0" style="font-size:10.5pt;">No primary exhibits were attached at the time of initial filing.</p>
+            <p class="text-muted mb-0" style="font-size:10.5pt;">{% trans "No primary exhibits were attached at the time of initial filing." %}</p>
         </div>
         <div class="position-absolute bottom-0 start-0 end-0 px-4 pb-3 text-center border-top pt-2 mx-4" style="font-size:8.5pt; color:#64748B;">
             Exhibit Vault &bull; {{ dossier.tracking_id }} &bull; Ref: {{ report.reference_number }}
@@ -508,13 +509,13 @@
      ========================================================================== -->
 <div class="dossier-page page-break">
     <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-        <span class="fw-bold text-secondary text-uppercase" style="font-size:9.5pt; letter-spacing:0.04em;">Statutory Certification Pursuant to Law</span>
+        <span class="fw-bold text-secondary text-uppercase" style="font-size:9.5pt; letter-spacing:0.04em;">{% trans "Statutory Certification Pursuant to Law" %}</span>
         <span class="font-monospace text-secondary fw-semibold" style="font-size:9.5pt;">Tracking ID: {{ dossier.tracking_id }}</span>
     </div>
 
     <div class="text-center mb-4">
         <h4 class="fw-bold text-dark text-uppercase mb-1" style="font-size:13.5pt;">
-            CERTIFICATE OF COMPUTER-GENERATED EVIDENCE
+            {% trans "CERTIFICATE OF COMPUTER-GENERATED EVIDENCE" %}
         </h4>
         <div class="fw-bold text-primary" style="font-size:10.5pt; letter-spacing:0.03em;">
             PURSUANT TO SECTION 84 OF THE NIGERIAN EVIDENCE ACT 2011 (LAWS OF THE FEDERATION OF NIGERIA)
@@ -524,7 +525,7 @@
     <!-- Solemn Declaration Box (Print-Optimized Dimensions) -->
     <div class="dossier-card-alt" style="margin-bottom:16px !important; padding:14px 20px !important;">
         <p class="mb-1.5 fw-medium" style="font-size:9.5pt; line-height:1.55;">
-            I, the undersigned <strong>Electronic Records Custodian &amp; Head of Technical Operations</strong> of {{ site_config.site_name|default:"VerifyNG" }} (operated under neutral technological intermediary compliance protocols), do hereby solemnly declare and certify as follows:
+            I, the undersigned <strong>{% trans "Electronic Records Custodian &amp; Head of Technical Operations" %}</strong> of {{ site_config.site_name|default:"VerifyNG" }} (operated under neutral technological intermediary compliance protocols), do hereby solemnly declare and certify as follows:
         </p>
         <ol class="mb-0 ps-3" style="font-size:9pt; line-height:1.5;">
             <li class="mb-1">
@@ -534,7 +535,7 @@
                 That this Evidence Dossier bearing Tracking ID: <strong class="font-monospace text-dark">{{ dossier.tracking_id }}</strong> and parent reference <strong class="font-monospace text-dark">{{ report.reference_number }}</strong> was produced automatically by our secure computer servers during a period over which the computer was used regularly to store and process electronic records for the purposes of public trust and scam defense.
             </li>
             <li class="mb-1">
-                That throughout the material period, the computer system was operating properly and in a sound condition. There were no malfunctions, system breakdowns, or cyber compromises that could affect the accuracy or authenticity of the electronic records or the reproduction of the attached exhibits.
+                {% trans "That throughout the material period, the computer system was operating properly and in a sound condition. There were no malfunctions, system breakdowns, or cyber compromises that could affect the accuracy or authenticity of the electronic records or the reproduction of the attached exhibits." %}
             </li>
             <li>
                 That the information contained herein was supplied by the complainant in the ordinary course of technological reporting on <strong>{{ report.created_at|date:"d F Y" }}</strong> and has remained unaltered, cryptographically preserved, and tamper-evident.
@@ -555,7 +556,7 @@
                 </div>
                 <div class="text-muted small d-flex align-items-center" style="font-size:8pt; gap:6px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                    <span>Section 84 digital custody &amp; PND restriction status verifiable via dynamic QR seal.</span>
+                    <span>{% trans "Section 84 digital custody &amp; PND restriction status verifiable via dynamic QR seal." %}</span>
                 </div>
             </div>
         </div>
@@ -583,7 +584,7 @@
 
     <!-- Statutory Safe Harbor Disclaimer (Positioned Gracefully Lower Down Page 4) -->
     <div class="dossier-card-alt text-secondary py-2.5 px-3" style="font-size:8.5pt; line-height:1.6; border-left:3.5px solid #2457D6; margin-top:20px !important; margin-bottom:18px !important;">
-        <strong>STATUTORY DISCLAIMER &amp; SAFE HARBOR:</strong> This document is an electronic evidence audit repository prepared under Section 84 of the Nigerian Evidence Act 2011 to assist authorized law enforcement and financial institutions. {{ site_config.site_name|default:"VerifyNG" }} is a neutral technological intermediary and does not operate as a court of law. Submitting fabricated, fraudulent, or altered electronic receipts constitutes criminal forgery under the Cybercrimes (Prohibition, Prevention, etc.) Act 2015.
+        <strong>{% trans "STATUTORY DISCLAIMER &amp; SAFE HARBOR:" %}</strong> This document is an electronic evidence audit repository prepared under Section 84 of the Nigerian Evidence Act 2011 to assist authorized law enforcement and financial institutions. {{ site_config.site_name|default:"VerifyNG" }} is a neutral technological intermediary and does not operate as a court of law. Submitting fabricated, fraudulent, or altered electronic receipts constitutes criminal forgery under the Cybercrimes (Prohibition, Prevention, etc.) Act 2015.
     </div>
 
     <div class="position-absolute bottom-0 start-0 end-0 px-4 pb-3 text-center border-top pt-2 mx-4" style="font-size:8.5pt; color:#64748B;">

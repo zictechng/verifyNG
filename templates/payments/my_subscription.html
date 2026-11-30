@@ -1,9 +1,10 @@
 
 {% extends "public/base.html" %}
+{% load i18n %}
 {% load static %}
 {% load humanize %}
 
-{% block title %}My Subscription — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "My Subscription" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -11,7 +12,7 @@
 
     <!-- LEFT: Current plan -->
     <div class="col-12 col-lg-7">
-      <h2 class="fw-800 mb-4" style="font-size:1.5rem;">My Subscription</h2>
+      <h2 class="fw-800 mb-4" style="font-size:1.5rem;">{% trans "My Subscription" %}</h2>
 
       {% if user_balance > 0 %}
       <!-- Available Pre-Paid Account Balance Card -->
@@ -24,10 +25,10 @@
               </svg>
             </div>
             <div>
-              <div class="text-uppercase small fw-bold text-success" style="letter-spacing:0.05em;font-size:0.75rem;">Pay-As-You-Go Credit</div>
-              <h4 class="fw-800 mb-1" style="font-size:1.25rem;color:var(--vng-ink);">Available Account Balance</h4>
+              <div class="text-uppercase small fw-bold text-success" style="letter-spacing:0.05em;font-size:0.75rem;">{% trans "Pay-As-You-Go Credit" %}</div>
+              <h4 class="fw-800 mb-1" style="font-size:1.25rem;color:var(--vng-ink);">{% trans "Available Account Balance" %}</h4>
               <div class="fw-800 text-success mt-2" style="font-size:1.85rem;letter-spacing:-0.02em;line-height:1.1;">₦{{ user_balance|floatformat:0|intcomma }}</div>
-              <div class="text-muted small mt-1" style="font-size:0.825rem;">This credit is ready to be applied across any services</div>
+              <div class="text-muted small mt-1" style="font-size:0.825rem;">{% trans "This credit is ready to be applied across any services" %}</div>
               <!-- Mobile Action Button: Indented & aligned under statement -->
               <div class="mt-3 d-md-none">
                 <a href="{% url 'payments:plans' %}#payg-rates" class="btn btn-sm btn-outline-success rounded-pill fw-semibold px-3" style="font-size:0.8rem;">
@@ -54,18 +55,18 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           </div>
           <div>
-            <div class="fw-bold text-dark fs-6 mb-1">Subscription Payment Awaiting Verification</div>
+            <div class="fw-bold text-dark fs-6 mb-1">{% trans "Subscription Payment Awaiting Verification" %}</div>
             <p class="text-secondary small mb-2" style="line-height:1.5;">
-              Your direct bank transfer for the <strong>{{ pending_sub.plan.name }}</strong> plan 
+              {% trans "Your direct bank transfer for the" %} <strong>{{ pending_sub.plan.name }}</strong> plan 
               {% if pending_sub.manual_transfer_ref %}(Reference: <code class="font-monospace text-primary fw-bold">{{ pending_sub.manual_transfer_ref }}</code>){% endif %}
               was submitted on <strong>{{ pending_sub.created_at|date:"d M Y, H:i" }} WAT</strong>.
             </p>
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 font-monospace" style="font-size:0.75rem;">
-                Pending Finance Clearance
+                {% trans "Pending Finance Clearance" %}
               </span>
               <span class="text-muted small" style="font-size:0.78rem;">
-                Our administration is reconciling credit with the corporate bank statement. You will receive an email upon activation.
+                {% trans "Our administration is reconciling credit with the corporate bank statement. You will receive an email upon activation." %}
               </span>
             </div>
           </div>
@@ -80,7 +81,7 @@
 
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
           <div>
-            <span class="badge mb-2" style="background:var(--vng-success-light);color:var(--vng-success);font-weight:700;font-size:.75rem;border-radius:9999px;padding:.35rem .85rem;">✓ ACTIVE</span>
+            <span class="badge mb-2" style="background:var(--vng-success-light);color:var(--vng-success);font-weight:700;font-size:.75rem;border-radius:9999px;padding:.35rem .85rem;">{% trans "✓ ACTIVE" %}</span>
             <h3 class="fw-800 mb-0" style="font-size:1.4rem;">{{ active_subscription.plan.name }}</h3>
           </div>
           <div class="text-end">
@@ -95,7 +96,7 @@
         <div class="row g-3 mb-3">
           <div class="col-6">
             <div class="p-3 rounded-3" style="background:var(--vng-page-bg);">
-              <div class="text-muted mb-1" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Start Date</div>
+              <div class="text-muted mb-1" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">{% trans "Start Date" %}</div>
               <div class="fw-700" style="font-size:.9rem;">{{ active_subscription.current_period_start|date:"j M Y"|default:"—" }}</div>
             </div>
           </div>
@@ -144,7 +145,7 @@
         <button type="button" class="btn btn-sm fw-600 mt-1"
                 data-bs-toggle="modal" data-bs-target="#cancelModal"
                 style="color:#DC2626;border:1.5px solid #DC2626;border-radius:9999px;padding:.4rem 1.2rem;font-size:.825rem;background:transparent;">
-          Cancel subscription
+          {% trans "Cancel subscription" %}
         </button>
         {% endif %}
       </div>
@@ -156,20 +157,20 @@
              style="width:56px;height:56px;background:var(--vng-primary-light);">
           <svg width="26" height="26" fill="none" viewBox="0 0 24 24"><path fill="var(--vng-primary)" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
         </div>
-        <h5 class="fw-700 mb-2">No Active Plan</h5>
+        <h5 class="fw-700 mb-2">{% trans "No Active Plan" %}</h5>
 
         <!-- Free quota display -->
         {% if free_quota %}
         <p class="text-muted mb-3" style="font-size:.875rem;line-height:1.6;">
-          You're on the free tier.<br>
-          <strong>{{ free_quota.checks_used }}</strong> of <strong>{{ site_settings.free_check_limit }}</strong> free checks used this period.
+          {% trans "You're on the free tier." %}<br>
+          <strong>{{ free_quota.checks_used }}</strong> {% trans "of" %} <strong>{{ site_settings.free_check_limit }}</strong> {% trans "free checks used this period." %}
         </p>
         {% else %}
-        <p class="text-muted mb-3" style="font-size:.875rem;">Upgrade to get more checks and features.</p>
+        <p class="text-muted mb-3" style="font-size:.875rem;">{% trans "Upgrade to get more checks and features." %}</p>
         {% endif %}
 
         <a href="{% url 'payments:plans' %}" class="btn btn-vng-primary fw-700" style="border-radius:9999px;padding:.75rem 2rem;">
-          View Plans
+          {% trans "View Plans" %}
         </a>
       </div>
       {% endif %}
@@ -179,8 +180,8 @@
       <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background:var(--vng-page-bg);border:1px solid var(--vng-border);">
         <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path fill="var(--vng-primary)" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
         <div>
-          <div class="fw-600" style="font-size:.875rem;">Need more checks?</div>
-          <a href="{% url 'payments:plans' %}" style="font-size:.825rem;color:var(--vng-primary);font-weight:600;">View upgrade options →</a>
+          <div class="fw-600" style="font-size:.875rem;">{% trans "Need more checks?" %}</div>
+          <a href="{% url 'payments:plans' %}" style="font-size:.825rem;color:var(--vng-primary);font-weight:600;">{% trans "View upgrade options →" %}</a>
         </div>
       </div>
       {% endif %}
@@ -190,9 +191,9 @@
     <!-- RIGHT: Recent transactions -->
     <div class="col-12 col-lg-5">
       <div class="d-flex align-items-center justify-content-between mb-4">
-        <h2 class="fw-800 mb-0" style="font-size:1.25rem;">Recent Payments</h2>
+        <h2 class="fw-800 mb-0" style="font-size:1.25rem;">{% trans "Recent Payments" %}</h2>
         {% if recent_transactions %}
-        <a href="{% url 'payments:history' %}" style="font-size:.825rem;color:var(--vng-primary);font-weight:600;">View all →</a>
+        <a href="{% url 'payments:history' %}" style="font-size:.825rem;color:var(--vng-primary);font-weight:600;">{% trans "View all →" %}</a>
         {% endif %}
       </div>
 
@@ -233,7 +234,7 @@
       {% else %}
       <div class="vng-card p-4 rounded-4 text-center text-muted" style="background:#fff;">
         <svg width="36" height="36" fill="none" viewBox="0 0 24 24" class="mb-3 opacity-25"><path fill="currentColor" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-        <p class="mb-0" style="font-size:.875rem;">No payment history yet.</p>
+        <p class="mb-0" style="font-size:.875rem;">{% trans "No payment history yet." %}</p>
       </div>
       {% endif %}
 
@@ -252,9 +253,9 @@
              style="width:60px;height:60px;background:#FEF2F2;">
           <svg width="28" height="28" fill="none" viewBox="0 0 24 24"><path fill="#DC2626" d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 14a1 1 0 110-2 1 1 0 010 2zm1-5a1 1 0 01-2 0V7a1 1 0 012 0v4z"/></svg>
         </div>
-        <h5 class="fw-800 mb-2">Cancel Subscription?</h5>
+        <h5 class="fw-800 mb-2">{% trans "Cancel Subscription?" %}</h5>
         <p class="text-muted mb-4" style="font-size:.875rem;line-height:1.7;">
-          Your <strong>{{ active_subscription.plan.name }}</strong> plan will remain active until
+          {% trans "Your" %} <strong>{{ active_subscription.plan.name }}</strong> {% trans "plan will remain active until" %}
           <strong>{{ active_subscription.current_period_end|date:"j M Y"|default:"the end of your period" }}</strong>.
           After that, you'll revert to the free tier.
         </p>
@@ -262,11 +263,11 @@
           {% csrf_token %}
           <div class="d-grid gap-2">
             <button type="submit" class="btn fw-700" style="background:#DC2626;color:#fff;border:none;border-radius:9999px;padding:.85rem;">
-              Yes, Cancel My Subscription
+              {% trans "Yes, Cancel My Subscription" %}
             </button>
             <button type="button" class="btn fw-600" data-bs-dismiss="modal"
                     style="border:2px solid var(--vng-border);border-radius:9999px;color:var(--vng-ink);padding:.75rem;">
-              Keep My Subscription
+              {% trans "Keep My Subscription" %}
             </button>
           </div>
         </form>

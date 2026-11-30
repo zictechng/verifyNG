@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Team Members & Invitations | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -8,8 +8,8 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <a href="{% url 'employer:dashboard' %}" class="small text-muted text-decoration-none">← Employer Dashboard</a>
-            <h1 class="h3 fw-bold mt-2 mb-1">Team Members &amp; Invitations</h1>
+            <a href="{% url 'employer:dashboard' %}" class="small text-muted text-decoration-none">{% trans "← Employer Dashboard" %}</a>
+            <h1 class="h3 fw-bold mt-2 mb-1">{% trans "Team Members &amp; Invitations" %}</h1>
             <p class="text-muted small mb-0">Manage who can run checks and track sent invitations for {{ profile.company_name }}.</p>
         </div>
     </div>
@@ -26,24 +26,24 @@
 
     {# ── Invite form card ───────────────────────────────────────────────────── #}
     <div class="vng-card p-4 mb-4">
-        <h2 class="h6 fw-bold mb-3">Invite a New Team Member</h2>
+        <h2 class="h6 fw-bold mb-3">{% trans "Invite a New Team Member" %}</h2>
         <div class="row g-2 align-items-end">
             <div class="col-12 col-md-5">
-                <label for="invite-email" class="form-label small fw-semibold">Email Address</label>
+                <label for="invite-email" class="form-label small fw-semibold">{% trans "Email Address" %}</label>
                 <input
                     type="email"
                     id="invite-email"
                     class="form-control"
-                    placeholder="colleague@company.com"
+                    placeholder="{% trans "colleague@company.com" %}"
                     autocomplete="off"
                 >
             </div>
             <div class="col-12 col-md-3">
-                <label for="invite-role" class="form-label small fw-semibold">Role</label>
+                <label for="invite-role" class="form-label small fw-semibold">{% trans "Role" %}</label>
                 <select id="invite-role" class="form-select">
-                    <option value="checker" selected>Checker</option>
-                    <option value="admin">Team Admin</option>
-                    <option value="viewer">Viewer</option>
+                    <option value="checker" selected>{% trans "Checker" %}</option>
+                    <option value="admin">{% trans "Team Admin" %}</option>
+                    <option value="viewer">{% trans "Viewer" %}</option>
                 </select>
             </div>
             <div class="col-12 col-md-4">
@@ -52,12 +52,12 @@
                     id="btn-send-invite"
                     class="btn btn-vng-primary w-100"
                     onclick="confirmSendInvite()">
-                    Send Invitation
+                    {% trans "Send Invitation" %}
                 </button>
             </div>
         </div>
         <p class="small text-muted mt-2 mb-0">
-            An email with an accept link will be sent. Invitations expire after 7 days.
+            {% trans "An email with an accept link will be sent. Invitations expire after 7 days." %}
         </p>
     </div>
 
@@ -91,12 +91,12 @@
                     <table class="table mb-0" style="font-size:0.875rem;">
                         <thead>
                             <tr style="color:var(--vng-muted); border-bottom:2px solid var(--vng-border);">
-                                <th class="fw-semibold px-4 py-3">Member</th>
-                                <th class="fw-semibold py-3">Role</th>
-                                <th class="fw-semibold py-3">Invited By</th>
-                                <th class="fw-semibold py-3">Joined</th>
-                                <th class="fw-semibold py-3">Status</th>
-                                <th class="fw-semibold py-3 text-end px-4">Action</th>
+                                <th class="fw-semibold px-4 py-3">{% trans "Member" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Role" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Invited By" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Joined" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Status" %}</th>
+                                <th class="fw-semibold py-3 text-end px-4">{% trans "Action" %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -118,11 +118,11 @@
                                 </td>
                                 <td class="py-3">
                                     {% if member.team_role == 'admin' %}
-                                        <span class="badge" style="background:var(--vng-primary-light);color:var(--vng-primary);">Team Admin</span>
+                                        <span class="badge" style="background:var(--vng-primary-light);color:var(--vng-primary);">{% trans "Team Admin" %}</span>
                                     {% elif member.team_role == 'checker' %}
-                                        <span class="badge" style="background:var(--vng-teal-light);color:var(--vng-teal);">Checker</span>
+                                        <span class="badge" style="background:var(--vng-teal-light);color:var(--vng-teal);">{% trans "Checker" %}</span>
                                     {% else %}
-                                        <span class="badge bg-light text-dark">Viewer</span>
+                                        <span class="badge bg-light text-dark">{% trans "Viewer" %}</span>
                                     {% endif %}
                                 </td>
                                 <td class="py-3 text-muted">
@@ -133,9 +133,9 @@
                                 </td>
                                 <td class="py-3">
                                     {% if member.is_active %}
-                                        <span class="badge bg-success">Active</span>
+                                        <span class="badge bg-success">{% trans "Active" %}</span>
                                     {% else %}
-                                        <span class="badge bg-secondary">Inactive</span>
+                                        <span class="badge bg-secondary">{% trans "Inactive" %}</span>
                                     {% endif %}
                                 </td>
                                 <td class="py-3 text-end px-4">
@@ -147,7 +147,7 @@
                                         data-remove-name="{{ member.user.get_full_name|default:member.user.username }}"
                                         style="font-size:0.8rem;padding:0.25rem 0.6rem;"
                                         onclick="confirmRemoveMember(this)">
-                                        Remove
+                                        {% trans "Remove" %}
                                     </button>
                                     {% endif %}
                                 </td>
@@ -166,7 +166,7 @@
                                 {{ member.user.get_full_name|default:member.user.username }}
                             </span>
                             {% if member.team_role == 'admin' %}
-                                <span class="badge bg-primary-subtle text-primary">Admin</span>
+                                <span class="badge bg-primary-subtle text-primary">{% trans "Admin" %}</span>
                             {% else %}
                                 <span class="badge bg-secondary-subtle text-secondary">{{ member.get_team_role_display }}</span>
                             {% endif %}
@@ -182,7 +182,7 @@
                                 data-remove-name="{{ member.user.get_full_name|default:member.user.username }}"
                                 style="font-size:0.75rem;"
                                 onclick="confirmRemoveMember(this)">
-                                Remove
+                                {% trans "Remove" %}
                             </button>
                             {% endif %}
                         </div>
@@ -195,13 +195,13 @@
                 <div class="d-flex justify-content-between align-items-center p-3 border-top">
                     <div>
                         {% if members.has_previous %}
-                            <a href="?tab=members&mpage={{ members.previous_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Previous</a>
+                            <a href="?tab=members&mpage={{ members.previous_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">{% trans "← Previous" %}</a>
                         {% endif %}
                     </div>
                     <span class="small text-muted">Page {{ members.number }} of {{ members.paginator.num_pages }}</span>
                     <div>
                         {% if members.has_next %}
-                            <a href="?tab=members&mpage={{ members.next_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">Next →</a>
+                            <a href="?tab=members&mpage={{ members.next_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">{% trans "Next →" %}</a>
                         {% endif %}
                     </div>
                 </div>
@@ -213,7 +213,7 @@
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
                     <div class="fw-semibold mb-1">No active members yet</div>
-                    <p class="small mb-0">Send an invitation above to add your first team member.</p>
+                    <p class="small mb-0">{% trans "Send an invitation above to add your first team member." %}</p>
                 </div>
             {% endif %}
         </div>
@@ -227,13 +227,13 @@
                     <table class="table mb-0" style="font-size:0.875rem;">
                         <thead>
                             <tr style="color:var(--vng-muted); border-bottom:2px solid var(--vng-border);">
-                                <th class="fw-semibold px-4 py-3">Invited Email</th>
-                                <th class="fw-semibold py-3">Assigned Role</th>
-                                <th class="fw-semibold py-3">Invited By</th>
-                                <th class="fw-semibold py-3">Sent On</th>
-                                <th class="fw-semibold py-3">Expires</th>
-                                <th class="fw-semibold py-3">Status</th>
-                                <th class="fw-semibold py-3 text-end px-4">Action</th>
+                                <th class="fw-semibold px-4 py-3">{% trans "Invited Email" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Assigned Role" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Invited By" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Sent On" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Expires" %}</th>
+                                <th class="fw-semibold py-3">{% trans "Status" %}</th>
+                                <th class="fw-semibold py-3 text-end px-4">{% trans "Action" %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -250,13 +250,13 @@
                                 <td class="py-3 text-muted">{{ invite.expires_at|date:"d M Y" }}</td>
                                 <td class="py-3">
                                     {% if invite.status == 'pending' %}
-                                        <span class="badge bg-warning-subtle text-warning border border-warning border-opacity-25">Pending</span>
+                                        <span class="badge bg-warning-subtle text-warning border border-warning border-opacity-25">{% trans "Pending" %}</span>
                                     {% elif invite.status == 'accepted' %}
-                                        <span class="badge bg-success-subtle text-success border border-success border-opacity-25">Accepted</span>
+                                        <span class="badge bg-success-subtle text-success border border-success border-opacity-25">{% trans "Accepted" %}</span>
                                     {% elif invite.status == 'revoked' %}
-                                        <span class="badge bg-secondary-subtle text-secondary border">Cancelled</span>
+                                        <span class="badge bg-secondary-subtle text-secondary border">{% trans "Cancelled" %}</span>
                                     {% else %}
-                                        <span class="badge bg-danger-subtle text-danger border">Expired</span>
+                                        <span class="badge bg-danger-subtle text-danger border">{% trans "Expired" %}</span>
                                     {% endif %}
                                 </td>
                                 <td class="py-3 text-end px-4">
@@ -264,7 +264,7 @@
                                     <form method="post" action="{% url 'employer:team_invite_revoke' invite.id %}" class="d-inline">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.78rem;" onclick="return confirm('Cancel invitation to {{ invite.email }}?');">
-                                            Cancel
+                                            {% trans "Cancel" %}
                                         </button>
                                     </form>
                                     {% else %}
@@ -284,13 +284,13 @@
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold" style="color:var(--vng-ink);font-size:14px;">{{ invite.email }}</span>
                             {% if invite.status == 'pending' %}
-                                <span class="badge bg-warning-subtle text-warning" style="font-size:11px;">Pending</span>
+                                <span class="badge bg-warning-subtle text-warning" style="font-size:11px;">{% trans "Pending" %}</span>
                             {% elif invite.status == 'accepted' %}
-                                <span class="badge bg-success-subtle text-success" style="font-size:11px;">Accepted</span>
+                                <span class="badge bg-success-subtle text-success" style="font-size:11px;">{% trans "Accepted" %}</span>
                             {% elif invite.status == 'revoked' %}
-                                <span class="badge bg-secondary-subtle text-secondary" style="font-size:11px;">Cancelled</span>
+                                <span class="badge bg-secondary-subtle text-secondary" style="font-size:11px;">{% trans "Cancelled" %}</span>
                             {% else %}
-                                <span class="badge bg-danger-subtle text-danger" style="font-size:11px;">Expired</span>
+                                <span class="badge bg-danger-subtle text-danger" style="font-size:11px;">{% trans "Expired" %}</span>
                             {% endif %}
                         </div>
                         <div class="small text-muted mb-2">Role: <strong>{{ invite.get_team_role_display }}</strong></div>
@@ -300,7 +300,7 @@
                             <form method="post" action="{% url 'employer:team_invite_revoke' invite.id %}" class="d-inline">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.75rem;" onclick="return confirm('Cancel invitation to {{ invite.email }}?');">
-                                    Cancel
+                                    {% trans "Cancel" %}
                                 </button>
                             </form>
                             {% endif %}
@@ -314,13 +314,13 @@
                 <div class="d-flex justify-content-between align-items-center p-3 border-top">
                     <div>
                         {% if invites.has_previous %}
-                            <a href="?tab=invites&ipage={{ invites.previous_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">← Previous</a>
+                            <a href="?tab=invites&ipage={{ invites.previous_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">{% trans "← Previous" %}</a>
                         {% endif %}
                     </div>
                     <span class="small text-muted">Page {{ invites.number }} of {{ invites.paginator.num_pages }}</span>
                     <div>
                         {% if invites.has_next %}
-                            <a href="?tab=invites&ipage={{ invites.next_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">Next →</a>
+                            <a href="?tab=invites&ipage={{ invites.next_page_number }}" class="btn btn-outline-secondary btn-sm rounded-pill">{% trans "Next →" %}</a>
                         {% endif %}
                     </div>
                 </div>
@@ -333,7 +333,7 @@
                         <polyline points="22,6 12,13 2,6"/>
                     </svg>
                     <div class="fw-semibold mb-1">No sent invitations</div>
-                    <p class="small mb-0">Use the form above to invite team members by email.</p>
+                    <p class="small mb-0">{% trans "Use the form above to invite team members by email." %}</p>
                 </div>
             {% endif %}
         </div>
@@ -367,7 +367,7 @@ function confirmSendInvite() {
 
     document.getElementById('confirmModalLabel').textContent = 'Send Invitation';
     document.getElementById('confirmModalBody').innerHTML =
-        `<p class="mb-1">Send a team invitation to:</p>
+        `<p class="mb-1">{% trans "Send a team invitation to:" %}</p>
          <p class="fw-semibold mb-1">${escHtml(email)}</p>
          <p class="text-muted small mb-0">Role: <strong>${escHtml(roleLabel)}</strong> &nbsp;·&nbsp; Link expires in 7 days.</p>`;
 
@@ -388,7 +388,7 @@ function confirmRemoveMember(triggerBtn) {
     document.getElementById('confirmModalLabel').textContent = 'Remove Team Member';
     document.getElementById('confirmModalBody').innerHTML =
         `<p class="mb-1">Remove <strong>${escHtml(memberName)}</strong> from your team?</p>
-         <p class="text-muted small mb-0">They will lose access to this employer portal immediately. This cannot be undone.</p>`;
+         <p class="text-muted small mb-0">{% trans "They will lose access to this employer portal immediately. This cannot be undone." %}</p>`;
 
     const btn = document.getElementById('confirmModalBtn');
     btn.className = 'btn btn-danger btn-sm px-4 d-flex align-items-center gap-2';

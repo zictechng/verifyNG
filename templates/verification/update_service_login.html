@@ -1,7 +1,7 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Applicant Update Service Login | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Applicant Update Service Login" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -14,7 +14,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
                         <path d="M19 12H5M12 19l-7-7 7-7"/>
                     </svg>
-                    Back to Home
+                    {% trans "Back to Home" %}
                 </a>
             </div>
 
@@ -25,11 +25,11 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     </svg>
-                    Certificate / TrustPass Update Service
+                    {% trans "Certificate / TrustPass Update Service" %}
                 </div>
-                <h1 class="h3 fw-bold text-dark mb-1">Applicant Update Service</h1>
+                <h1 class="h3 fw-bold text-dark mb-1">{% trans "Applicant Update Service" %}</h1>
                 <p class="text-muted small mb-0 px-2">
-                    Enter your certificate reference and personal details to access your live clearance record and see who has verified you.
+                    {% trans "Enter your certificate reference and personal details to access your live clearance record and see who has verified you." %}
                 </p>
             </div>
 
@@ -49,35 +49,35 @@
                     <!-- Certificate ID -->
                     <div class="mb-3">
                         <label for="{{ form.certificate_id.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">
-                            Certificate Reference ID <span class="text-danger">*</span>
+                            {% trans "Certificate Reference ID" %} <span class="text-danger">*</span>
                         </label>
                         {{ form.certificate_id }}
                         {% if form.certificate_id.errors %}
                             <div class="text-danger small mt-1">{{ form.certificate_id.errors.0 }}</div>
                         {% endif %}
                         <div class="form-text small text-muted" style="font-size: 11.5px;">
-                            Enter the 16-character code printed on your certificate (e.g. VNG-2026-99E1E30C).
+                            {% trans "Enter the 16-character code printed on your certificate (e.g. VNG-2026-99E1E30C)." %}
                         </div>
                     </div>
 
                     <!-- Surname -->
                     <div class="mb-3">
                         <label for="{{ form.surname.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">
-                            Candidate Surname <span class="text-danger">*</span>
+                            {% trans "Candidate Surname" %} <span class="text-danger">*</span>
                         </label>
                         {{ form.surname }}
                         {% if form.surname.errors %}
                             <div class="text-danger small mt-1">{{ form.surname.errors.0 }}</div>
                         {% endif %}
                         <div class="form-text small text-muted" style="font-size: 11.5px;">
-                            Your family name exactly as recorded on the clearance certificate.
+                            {% trans "Your family name exactly as recorded on the clearance certificate." %}
                         </div>
                     </div>
 
                     <!-- Date of Birth -->
                     <div class="mb-4">
                         <label for="{{ form.date_of_birth.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">
-                            Date of Birth <span class="text-danger">*</span>
+                            {% trans "Date of Birth" %} <span class="text-danger">*</span>
                         </label>
                         {{ form.date_of_birth }}
                         {% if form.date_of_birth.errors %}

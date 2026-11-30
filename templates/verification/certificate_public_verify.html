@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Verify Clearance Certificate — {{ certificate_id }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -19,40 +19,40 @@
                         </svg>
                     </div>
                     <span class="badge bg-white px-3 py-1 rounded-pill fw-semibold text-uppercase mb-2" style="color: #0F766E;">
-                        Verified &bull; Live Active Record
+                        {% trans "Verified &bull; Live Active Record" %}
                     </span>
-                    <h1 class="h4 fw-bold mb-1">Workforce Clearance Certificate (DBS)</h1>
+                    <h1 class="h4 fw-bold mb-1">{% trans "Workforce Clearance Certificate (DBS)" %}</h1>
                     <p class="small text-white-50 mb-0">Official verified background credential issued by the {{ site_config.site_name|default:"VerifyNG" }} Trust Registry.</p>
                 </div>
 
                 <div class="card-body p-4 bg-white">
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="text-muted small fw-semibold text-uppercase">Candidate Name</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "Candidate Name" %}</label>
                             <div class="fs-5 fw-bold text-dark">{{ candidate_name }}</div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="text-muted small fw-semibold text-uppercase">Certificate Reference</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "Certificate Reference" %}</label>
                             <div class="font-monospace fw-bold text-primary">{{ certificate_id }}</div>
                         </div>
 
                         <hr class="my-2 text-muted">
 
                         <div class="col-sm-6">
-                            <label class="text-muted small fw-semibold text-uppercase">Vetting Level</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "Vetting Level" %}</label>
                             <div class="fw-semibold text-dark">{{ check_level|title }} Clearance</div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="text-muted small fw-semibold text-uppercase">National Identity (NIN)</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "National Identity (NIN)" %}</label>
                             <div class="fw-semibold text-dark font-monospace">{{ nin_masked }}</div>
                         </div>
 
                         <div class="col-sm-6">
-                            <label class="text-muted small fw-semibold text-uppercase">Issued Date</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "Issued Date" %}</label>
                             <div class="text-dark">{{ issued_date|date:"d M Y" }}</div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="text-muted small fw-semibold text-uppercase">Registry Status</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "Registry Status" %}</label>
                             <div>
                                 {% if certificate.in_grace_period %}
                                     <span class="badge bg-success-subtle text-success border border-success-subtle">
@@ -60,7 +60,7 @@
                                     </span>
                                 {% else %}
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                        ✓ Continuous Monitoring Active
+                                        {% trans "✓ Continuous Monitoring Active" %}
                                     </span>
                                 {% endif %}
                             </div>
@@ -68,7 +68,7 @@
 
                         {% if employer_name and employer_name != '—' %}
                         <div class="col-12">
-                            <label class="text-muted small fw-semibold text-uppercase">Sponsoring Employer / Entity</label>
+                            <label class="text-muted small fw-semibold text-uppercase">{% trans "Sponsoring Employer / Entity" %}</label>
                             <div class="fw-semibold text-dark">{{ employer_name }}</div>
                         </div>
                         {% endif %}
@@ -77,12 +77,12 @@
                     <!-- Vetting Findings Summary -->
                     <div class="alert alert-light border rounded-3 p-3 mt-4 mb-0">
                         <div class="fw-semibold text-dark small mb-2 d-flex align-items-center">
-                            <span class="badge bg-success me-2">PASS</span> Verified Registry Findings
+                            <span class="badge bg-success me-2">{% trans "PASS" %}</span> Verified Registry Findings
                         </div>
                         <ul class="list-unstyled mb-0 small text-muted">
-                            <li class="mb-1">✓ Government Identity &amp; Biometric NIN Binding Verified</li>
-                            <li class="mb-1">✓ No Adverse Workplace Misconduct Records on File</li>
-                            <li>✓ No Matches on Active Fraud or Watchlists</li>
+                            <li class="mb-1">{% trans "✓ Government Identity &amp; Biometric NIN Binding Verified" %}</li>
+                            <li class="mb-1">{% trans "✓ No Adverse Workplace Misconduct Records on File" %}</li>
+                            <li>{% trans "✓ No Matches on Active Fraud or Watchlists" %}</li>
                         </ul>
                     </div>
                 </div>
@@ -106,9 +106,9 @@
                         </svg>
                     </div>
                     <span class="badge bg-white px-3 py-1 rounded-pill fw-semibold text-uppercase mb-2" style="color: #B45309;">
-                        Live Registry Inactive &bull; Action Required
+                        {% trans "Live Registry Inactive &bull; Action Required" %}
                     </span>
-                    <h1 class="h4 fw-bold mb-1">Continuous Live Monitoring Required</h1>
+                    <h1 class="h4 fw-bold mb-1">{% trans "Continuous Live Monitoring Required" %}</h1>
                     <p class="small text-white-50 mb-0">Reference: {{ certificate_id }}</p>
                 </div>
 
@@ -122,30 +122,30 @@
                             <div class="fw-bold mb-1" style="color: #92400E; font-size: 0.95rem;">Certificate Authentic &mdash; Initial 30-Day Window Expired</div>
                             <div style="color: #78350F; line-height: 1.5;">
                                 This Workforce Clearance Certificate was officially issued to <strong>{{ candidate_name }}</strong> on <strong>{{ issued_date|date:"d M Y" }}</strong>.
-                                However, the initial <strong>30-day post-issuance search window has expired</strong>, and this certificate is not enrolled in continuous monitoring.
+                                However, the initial <strong>{% trans "30-day post-issuance search window has expired" %}</strong>, and this certificate is not enrolled in continuous monitoring.
                             </div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-3 bg-light border mb-4">
-                        <h6 class="fw-bold text-dark mb-2 small text-uppercase">Why Is Continuous Monitoring Required?</h6>
+                        <h6 class="fw-bold text-dark mb-2 small text-uppercase">{% trans "Why Is Continuous Monitoring Required?" %}</h6>
                         <p class="small text-muted mb-0">
-                            Under standard vetting compliance, point-in-time certificates cannot vouch for ongoing workplace integrity once the initial 30-day window closes. Continuous monitoring ensures certificates remain current and legally verifiable by employers online.
+                            {% trans "Under standard vetting compliance, point-in-time certificates cannot vouch for ongoing workplace integrity once the initial 30-day window closes. Continuous monitoring ensures certificates remain current and legally verifiable by employers online." %}
                         </p>
                     </div>
 
                     <div class="card border rounded-3 p-3 bg-light">
-                        <h6 class="fw-bold text-dark mb-1 small text-uppercase">Next Steps for Candidate / Employer</h6>
+                        <h6 class="fw-bold text-dark mb-1 small text-uppercase">{% trans "Next Steps for Candidate / Employer" %}</h6>
                         <ul class="small text-muted mb-0 ps-3">
-                            <li class="mb-1"><strong>For Candidate:</strong> If your certificate was not enrolled in continuous monitoring within 30 days of issue, submit a new clearance application to obtain a current verifiable certificate.</li>
-                            <li><strong>For Employer:</strong> This certificate is not on the live registry. Request the candidate to provide a current certificate or apply for a fresh verification.</li>
+                            <li class="mb-1"><strong>{% trans "For Candidate:" %}</strong> If your certificate was not enrolled in continuous monitoring within 30 days of issue, submit a new clearance application to obtain a current verifiable certificate.</li>
+                            <li><strong>{% trans "For Employer:" %}</strong> This certificate is not on the live registry. Request the candidate to provide a current certificate or apply for a fresh verification.</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="card-footer bg-light px-4 py-3 text-center border-top">
                     <p class="small text-muted mb-0">
-                        🔒 Verification protocol compliant with NDPR and international DBS vetting guidelines.
+                        {% trans "🔒 Verification protocol compliant with NDPR and international DBS vetting guidelines." %}
                     </p>
                 </div>
             </div>
@@ -163,7 +163,7 @@
                     <span class="badge bg-white text-danger px-3 py-1 rounded-pill fw-semibold text-uppercase mb-2">
                         {% if lookup_state == 'REVOKED' %}Revoked Credential{% else %}Suspended Credential{% endif %}
                     </span>
-                    <h1 class="h4 fw-bold mb-1">Certificate No Longer Current</h1>
+                    <h1 class="h4 fw-bold mb-1">{% trans "Certificate No Longer Current" %}</h1>
                     <p class="small text-white-50 mb-0">Reference: {{ certificate_id }}</p>
                 </div>
 
@@ -173,13 +173,13 @@
                     </p>
                     <p class="text-muted small mb-4">
                         {% if certificate.revocation_reason %}
-                            <strong>Reason:</strong> {{ certificate.revocation_reason }}
+                            <strong>{% trans "Reason:" %}</strong> {{ certificate.revocation_reason }}
                         {% else %}
                             Adverse records, verified misconduct determinations, or regulatory sanctions have been registered against this credential.
                         {% endif %}
                     </p>
                     <div class="alert alert-danger text-start small mb-0">
-                        <strong>Notice for Employers:</strong> Do not accept this certificate for workforce onboarding. An employer must ask the applicant to apply for a fresh background verification.
+                        <strong>{% trans "Notice for Employers:" %}</strong> Do not accept this certificate for workforce onboarding. An employer must ask the applicant to apply for a fresh background verification.
                     </div>
                 </div>
             </div>
@@ -194,8 +194,8 @@
                             <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/>
                         </svg>
                     </div>
-                    <span class="badge bg-secondary px-3 py-1 rounded-pill fw-semibold text-uppercase mb-2">Record Not Found</span>
-                    <h1 class="h4 fw-bold mb-1">Unrecognized Certificate ID</h1>
+                    <span class="badge bg-secondary px-3 py-1 rounded-pill fw-semibold text-uppercase mb-2">{% trans "Record Not Found" %}</span>
+                    <h1 class="h4 fw-bold mb-1">{% trans "Unrecognized Certificate ID" %}</h1>
                     <p class="small text-white-50 mb-0">Reference: {{ certificate_id }}</p>
                 </div>
 
@@ -205,16 +205,16 @@
                     </p>
 
                     <div class="p-3 rounded-3 bg-light border mb-4">
-                        <h6 class="fw-bold text-dark small text-uppercase mb-2">Possible Reasons:</h6>
+                        <h6 class="fw-bold text-dark small text-uppercase mb-2">{% trans "Possible Reasons:" %}</h6>
                         <ul class="small text-muted mb-0 ps-3">
-                            <li class="mb-1">The certificate reference was mistyped. Please verify the characters on the document.</li>
+                            <li class="mb-1">{% trans "The certificate reference was mistyped. Please verify the characters on the document." %}</li>
                             <li class="mb-1">The candidate has not been issued an official clearance certificate on {{ site_config.site_name|default:"VerifyNG" }}.</li>
-                            <li>The document presented may be an invalid or unverified draft.</li>
+                            <li>{% trans "The document presented may be an invalid or unverified draft." %}</li>
                         </ul>
                     </div>
 
                     <div class="alert alert-info small mb-0">
-                        <strong>Guidance for Employer:</strong> Confirm the reference number with the candidate, or request them to apply for an official Workforce Clearance Certificate (WCC) on {{ site_config.site_name|default:"VerifyNG" }}.
+                        <strong>{% trans "Guidance for Employer:" %}</strong> Confirm the reference number with the candidate, or request them to apply for an official Workforce Clearance Certificate (WCC) on {{ site_config.site_name|default:"VerifyNG" }}.
                     </div>
                 </div>
             </div>

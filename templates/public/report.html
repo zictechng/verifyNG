@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Submit a Fraud Report — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -10,10 +10,10 @@
 
             <!-- Page Header -->
             <div class="text-center mb-4">
-                <span class="vng-badge-trust mb-2">Community Safety</span>
-                <h1 class="h3 fw-bold">Submit a Fraud or Scam Report</h1>
+                <span class="vng-badge-trust mb-2">{% trans "Community Safety" %}</span>
+                <h1 class="h3 fw-bold">{% trans "Submit a Fraud or Scam Report" %}</h1>
                 <p class="small text-muted mb-0">
-                    Every report is carefully reviewed with proof of payment before publication. We verify bank receipts and chat proof to ensure 100% honesty.
+                    {% trans "Every report is carefully reviewed with proof of payment before publication. We verify bank receipts and chat proof to ensure 100% honesty." %}
                 </p>
             </div>
 
@@ -23,7 +23,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2">
                     <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                <strong>Please correct the following:</strong>
+                <strong>{% trans "Please correct the following:" %}</strong>
                 <ul class="mb-0 mt-1 ps-3">
                     {% for error in form.non_field_errors %}
                     <li class="small">{{ error }}</li>
@@ -44,7 +44,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
-                <strong>Important:</strong> Submitting a false, defamatory, or malicious report may result in
+                <strong>{% trans "Important:" %}</strong> Submitting a false, defamatory, or malicious report may result in
                 suspension of your account and potential legal liability. Every report is traceable to your
                 verified identity. Reports are subject to moderation — publication is not automatic.
             </div>
@@ -55,11 +55,11 @@
                 <!-- ── Section 1: Subject Identity ── -->
                 <div class="vng-card p-4 mb-4">
                     <h6 class="fw-bold text-uppercase small text-muted mb-3 border-bottom pb-2">
-                        Section 1 — Who Are You Reporting?
+                        {% trans "Section 1 — Who Are You Reporting?" %}
                     </h6>
                     <p class="small text-muted mb-3">
-                        Identify the person or business you are reporting. Provide as many identifiers as you
-                        know to improve lookup accuracy.
+                        {% trans "Identify the person or business you are reporting. Provide as many identifiers as you
+                        know to improve lookup accuracy." %}
                     </p>
 
                     <div class="row g-3">
@@ -88,7 +88,7 @@
                         <!-- Phone -->
                         <div class="col-md-6">
                             <label for="{{ form.suspect_phone.id_for_label }}" class="form-label small fw-semibold">
-                                Phone Number
+                                {% trans "Phone Number" %}
                             </label>
                             {{ form.suspect_phone }}
                             <div class="form-text">{{ form.suspect_phone.help_text }}</div>
@@ -100,7 +100,7 @@
                         <!-- Email -->
                         <div class="col-md-6">
                             <label for="{{ form.suspect_email.id_for_label }}" class="form-label small fw-semibold">
-                                Email Address
+                                {% trans "Email Address" %}
                             </label>
                             {{ form.suspect_email }}
                             <div class="form-text">{{ form.suspect_email.help_text }}</div>
@@ -112,7 +112,7 @@
                         <!-- Bank Account -->
                         <div class="col-md-6">
                             <label for="{{ form.suspect_bank_account.id_for_label }}" class="form-label small fw-semibold">
-                                Bank Account Number
+                                {% trans "Bank Account Number" %}
                             </label>
                             {{ form.suspect_bank_account }}
                             <div class="form-text">{{ form.suspect_bank_account.help_text }}</div>
@@ -124,7 +124,7 @@
                         <!-- Bank Name -->
                         <div class="col-md-6">
                             <label for="{{ form.suspect_bank_name.id_for_label }}" class="form-label small fw-semibold">
-                                Bank / Fintech Institution
+                                {% trans "Bank / Fintech Institution" %}
                             </label>
                             {{ form.suspect_bank_name }}
                             <datalist id="nigerian_banks_list">
@@ -151,7 +151,7 @@
                         <!-- CAC Number (Visible only for Business entities) -->
                         <div class="col-md-6" id="cac_field_container" style="{% if form.subject_type.value != 'business' %}display: none;{% endif %}">
                             <label for="{{ form.suspect_cac_number.id_for_label }}" class="form-label small fw-semibold">
-                                CAC / RC Number
+                                {% trans "CAC / RC Number" %}
                             </label>
                             {{ form.suspect_cac_number }}
                             <div class="form-text">{{ form.suspect_cac_number.help_text }}</div>
@@ -165,7 +165,7 @@
                 <!-- ── Section 2: Incident Details ── -->
                 <div class="vng-card p-4 mb-4">
                     <h6 class="fw-bold text-uppercase small text-muted mb-3 border-bottom pb-2">
-                        Section 2 — Incident Details
+                        {% trans "Section 2 — Incident Details" %}
                     </h6>
 
                     <div class="row g-3">
@@ -183,7 +183,7 @@
                         <!-- Incident Date -->
                         <div class="col-md-6">
                             <label for="{{ form.incident_date.id_for_label }}" class="form-label small fw-semibold">
-                                Incident Date
+                                {% trans "Incident Date" %}
                             </label>
                             {{ form.incident_date }}
                             {% if form.incident_date.errors %}
@@ -194,7 +194,7 @@
                         <!-- Amount Lost -->
                         <div class="col-md-6">
                             <label for="{{ form.amount_lost.id_for_label }}" class="form-label small fw-semibold">
-                                Total Amount Lost / Transferred (₦)
+                                {% trans "Total Amount Lost / Transferred (₦)" %}
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light fw-bold" style="color: var(--vng-ink); border-color: #CBD5E1;">₦</span>
@@ -209,7 +209,7 @@
                         <!-- State -->
                         <div class="col-md-6">
                             <label for="{{ form.suspect_state.id_for_label }}" class="form-label small fw-semibold">
-                                State
+                                {% trans "State" %}
                             </label>
                             {{ form.suspect_state }}
                             {% if form.suspect_state.errors %}
@@ -220,7 +220,7 @@
                         <!-- City -->
                         <div class="col-md-6">
                             <label for="{{ form.suspect_city.id_for_label }}" class="form-label small fw-semibold">
-                                City / LGA
+                                {% trans "City / LGA" %}
                             </label>
                             {{ form.suspect_city }}
                             <div class="form-text">{{ form.suspect_city.help_text }}</div>
@@ -232,7 +232,7 @@
                         <!-- Operating Location -->
                         <div class="col-12">
                             <label for="{{ form.suspect_location.id_for_label }}" class="form-label small fw-semibold">
-                                Operating / Physical Address
+                                {% trans "Operating / Physical Address" %}
                             </label>
                             {{ form.suspect_location }}
                             <div class="form-text">{{ form.suspect_location.help_text }}</div>
@@ -260,17 +260,17 @@
                 <!-- ── Section 3: Supporting Evidence ── -->
                 <div class="vng-card p-4 mb-4">
                     <h6 class="fw-bold text-uppercase small text-muted mb-3 border-bottom pb-2">
-                        Section 3 — Supporting Evidence <span class="fw-normal text-muted">(Optional)</span>
+                        Section 3 — Supporting Evidence <span class="fw-normal text-muted">{% trans "(Optional)" %}</span>
                     </h6>
                     <p class="small text-muted mb-3">
-                        Upload your bank transfer receipt, debit alert, or WhatsApp chat screenshot (PNG, JPG, PDF, max 10MB). Your proof is kept secure and seen only by our moderation team.
+                        {% trans "Upload your bank transfer receipt, debit alert, or WhatsApp chat screenshot (PNG, JPG, PDF, max 10MB). Your proof is kept secure and seen only by our moderation team." %}
                     </p>
 
                     <div class="row g-3">
                         <!-- Evidence File -->
                         <div class="col-12">
                             <label for="{{ form.evidence_file.id_for_label }}" class="form-label small fw-semibold">
-                                Upload Evidence File
+                                {% trans "Upload Evidence File" %}
                             </label>
                             <input type="file"
                                    id="{{ form.evidence_file.id_for_label }}"
@@ -286,7 +286,7 @@
                         <!-- Evidence Type -->
                         <div class="col-md-5">
                             <label for="{{ form.evidence_type.id_for_label }}" class="form-label small fw-semibold">
-                                Evidence Type
+                                {% trans "Evidence Type" %}
                             </label>
                             {{ form.evidence_type }}
                             {% if form.evidence_type.errors %}
@@ -297,7 +297,7 @@
                         <!-- Evidence Description -->
                         <div class="col-md-7">
                             <label for="{{ form.evidence_description.id_for_label }}" class="form-label small fw-semibold">
-                                Evidence Description
+                                {% trans "Evidence Description" %}
                             </label>
                             {{ form.evidence_description }}
                             {% if form.evidence_description.errors %}
@@ -310,10 +310,10 @@
                 <!-- Submit -->
                 <div class="d-flex gap-3 justify-content-between align-items-center">
                     <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4">
-                        &larr; Cancel
+                        {% trans "&larr; Cancel" %}
                     </a>
                     <button type="submit" id="btnSubmitPublicReport" class="btn btn-vng-primary px-5 py-2 d-inline-flex align-items-center justify-content-center">
-                        <span id="reportBtnText">Submit Report for Review &rarr;</span>
+                        <span id="reportBtnText">{% trans "Submit Report for Review &rarr;" %}</span>
                         <span id="reportBtnSpinner" class="d-none">
                             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                             Submitting Report...

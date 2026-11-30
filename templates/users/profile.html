@@ -1,7 +1,7 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Profile | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Profile" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -13,8 +13,8 @@
 
         <div class="col-lg-9 col-md-8">
             <div class="mb-4">
-                <h1 class="h4 fw-bold mb-1">Personal Profile</h1>
-                <p class="small text-muted mb-0">Manage your profile information and account credentials.</p>
+                <h1 class="h4 fw-bold mb-1">{% trans "Personal Profile" %}</h1>
+                <p class="small text-muted mb-0">{% trans "Manage your profile information and account credentials." %}</p>
             </div>
 
             {# ── Account Verification Quick Standing Card ── #}
@@ -41,7 +41,7 @@
                         </div>
                         <div>
                             <div class="fw-bold text-dark d-flex align-items-center gap-2 flex-wrap mb-1" style="font-size:15px;line-height:1.35;">
-                                <span>Account Verification</span>
+                                <span>{% trans "Account Verification" %}</span>
                                 {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' %}
                                     <span class="badge bg-success text-white px-2 py-1 rounded-pill" style="font-size:11px;margin-left:4px;">Verified</span>
                                 {% elif user_profile.id_verification_status == 'suspended' %}
@@ -60,19 +60,19 @@
                             </div>
                             <p class="text-muted mb-0 small" style="font-size:13px;line-height:1.5;">
                                 {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' %}
-                                    Account profile approved &bull; Full platform access unlocked.
+                                    {% trans "Account profile approved • Full platform access unlocked." %}
                                 {% elif user_profile.id_verification_status == 'suspended' %}
-                                    Profile verification suspended &bull; Reason: {{ user_profile.id_rejection_reason|default:"Pending compliance inquiry." }}
+                                    {% trans "Profile verification suspended" %} &bull; {{ user_profile.id_rejection_reason|default:"Pending compliance inquiry." }}
                                 {% elif user_profile.id_verification_status == 'expired' %}
-                                    Profile verification expired &bull; Renew credentials to restore active Verified Badge.
+                                    {% trans "Profile verification expired • Renew credentials to restore active Verified Badge." %}
                                 {% elif has_approved_path_b %}
-                                    Alternative Personhood verified &bull; Community fraud reporting unlocked.
+                                    {% trans "Alternative Personhood verified • Community fraud reporting unlocked." %}
                                 {% elif user_profile.id_verification_status == 'pending' or has_pending_path_b %}
-                                    Your account verification is being reviewed. We'll update you once approved.
+                                    {% trans "Your account verification is being reviewed. We'll update you once approved." %}
                                 {% elif user_profile.id_verification_status == 'rejected' %}
-                                    Your previous submission was declined. Please submit updated credentials.
+                                    {% trans "Your previous submission was declined. Please submit updated credentials." %}
                                 {% else %}
-                                    Verify your account to activate your profile and unlock platform services.
+                                    {% trans "Verify your account to activate your profile and unlock platform services." %}
                                 {% endif %}
                             </p>
                         </div>
@@ -80,17 +80,17 @@
                     <div class="flex-shrink-0">
                         <a href="{% url 'users:verify_account' %}" class="btn btn-outline-primary btn-sm px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center justify-content-center gap-1.5 rounded-pill shadow-xs text-nowrap" style="font-size:13px;">
                             {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' or has_approved_path_b %}
-                                <span>View Verification</span>
+                                <span>{% trans "View Verification" %}</span>
                             {% elif user_profile.id_verification_status == 'pending' or has_pending_path_b %}
-                                <span>Check Status</span>
+                                <span>{% trans "Check Status" %}</span>
                             {% elif user_profile.id_verification_status == 'rejected' %}
-                                <span>Resubmit Verification</span>
+                                <span>{% trans "Resubmit Verification" %}</span>
                             {% elif user_profile.id_verification_status == 'suspended' %}
-                                <span>Review Status</span>
+                                <span>{% trans "Review Status" %}</span>
                             {% elif user_profile.id_verification_status == 'expired' %}
-                                <span>Renew Verification</span>
+                                <span>{% trans "Renew Verification" %}</span>
                             {% else %}
-                                <span>Verify Account</span>
+                                <span>{% trans "Verify Account" %}</span>
                             {% endif %}
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </a>
@@ -100,12 +100,12 @@
 
             {# ── Basic Account Profile Form ── #}
             <div class="vng-card p-4 mb-5" style="border-radius:12px;">
-                <h2 class="h6 fw-bold mb-3" style="color:var(--vng-ink);">Account Information</h2>
+                <h2 class="h6 fw-bold mb-3" style="color:var(--vng-ink);">{% trans "Account Information" %}</h2>
                 <form method="post" novalidate>
                     {% csrf_token %}
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Legal First Name</label>
+                            <label class="form-label small fw-semibold">{% trans "Legal First Name" %}</label>
                             {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' %}
                                 <div class="position-relative">
                                     <input type="text" value="{{ form.first_name.value|default:'' }}" class="form-control bg-light" readonly disabled style="font-size:16px;">
@@ -119,7 +119,7 @@
                             {% endif %}
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Legal Last Name</label>
+                            <label class="form-label small fw-semibold">{% trans "Legal Last Name" %}</label>
                             {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' %}
                                 <div class="position-relative">
                                     <input type="text" value="{{ form.last_name.value|default:'' }}" class="form-control bg-light" readonly disabled style="font-size:16px;">
@@ -146,7 +146,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Email Address</label>
+                        <label class="form-label small fw-semibold">{% trans "Email Address" %}</label>
                         <input type="email" name="email" value="{{ form.email.value|default:'' }}"
                                class="form-control{% if form.email.errors %} is-invalid{% endif %}"
                                placeholder="email@example.com" style="font-size:16px;">
@@ -154,14 +154,14 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label small fw-semibold">Username</label>
+                        <label class="form-label small fw-semibold">{% trans "Username" %}</label>
                         <input type="text" value="{{ user_profile.username }}" class="form-control bg-light" disabled style="font-size:16px;">
-                        <div class="form-text small text-muted">Username cannot be changed.</div>
+                        <div class="form-text small text-muted">{% trans "Username cannot be changed." %}</div>
                     </div>
 
                     <div class="d-flex align-items-center justify-content-between pt-3 border-top flex-wrap gap-2">
                         <div class="small text-muted">
-                            Joined {{ user_profile.date_joined|date:"F j, Y" }} &nbsp;·&nbsp;
+                            {% trans "Joined" %} {{ user_profile.date_joined|date:"F j, Y" }} &nbsp;·&nbsp;
                             <span class="badge bg-primary text-uppercase">{{ user_profile.get_role_display }}</span>
                             {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' %}
                                 <span class="badge bg-success ms-1">Verified</span>
@@ -174,7 +174,7 @@
                                 🔒 Profile verified and locked. Need updates? <a href="{% url 'contact' %}" class="fw-semibold text-decoration-underline text-dark">Contact Support</a>
                             </div>
                         {% else %}
-                            <button type="submit" class="btn btn-vng-primary btn-vng-sm px-4">Save Changes</button>
+                            <button type="submit" class="btn btn-vng-primary btn-vng-sm px-4">{% trans "Save Changes" %}</button>
                         {% endif %}
                     </div>
                 </form>
@@ -189,10 +189,10 @@
                         </div>
                         <div>
                             <div class="fw-bold text-dark d-flex align-items-center gap-2 flex-wrap" style="font-size:16.5px;">
-                                Verified Seller &amp; Merchant Trust Seal
+                                {% trans "Verified Seller & Merchant Trust Seal" %}
                                 {% if merchant_seal and merchant_seal.status == 'active' %}
                                     <span class="badge bg-success text-white px-2.5 py-1 rounded-pill" style="font-size:12px;font-weight:600;">
-                                        <i class="bi bi-patch-check-fill me-1"></i>Active &amp; Verified
+                                        <i class="bi bi-patch-check-fill me-1"></i>{% trans "Active & Verified" %}
                                     </span>
                                 {% elif merchant_seal and merchant_seal.status == 'pending' %}
                                     <span class="badge bg-primary-subtle text-primary px-2.5 py-1 rounded-pill" style="font-size:12px;font-weight:600;">
@@ -207,14 +207,14 @@
                                         <i class="bi bi-slash-circle-fill me-1"></i>Suspended
                                     </span>
                                 {% else %}
-                                    <span class="badge bg-success-subtle text-success px-2.5 py-1 rounded-pill" style="font-size:12px;font-weight:600;">Build Buyer Trust</span>
+                                    <span class="badge bg-success-subtle text-success px-2.5 py-1 rounded-pill" style="font-size:12px;font-weight:600;">{% trans "Build Buyer Trust" %}</span>
                                 {% endif %}
                             </div>
                             <p class="text-muted mb-0 mt-1" style="font-size:14.5px;line-height:1.5;">
                                 {% if merchant_seal and merchant_seal.status == 'active' %}
-                                    Your store <strong>{{ merchant_seal.store_name }}</strong> (<code>@{{ merchant_seal.store_slug }}</code>) is officially verified and public. Buyers can verify your genuine accounts and bank details with 100% confidence.
+                                    {% blocktrans with store=merchant_seal.store_name slug=merchant_seal.store_slug %}Your store <strong>{{ store }}</strong> (<code>@{{ slug }}</code>) is officially verified and public. Buyers can verify your genuine accounts and bank details with 100% confidence.{% endblocktrans %}
                                 {% else %}
-                                    Sell on Instagram, WhatsApp, or your website? Protect your brand from scammers and show customers a verified badge link so they trust you and your business with 100% confidence.
+                                    {% trans "Sell on Instagram, WhatsApp, or your website? Protect your brand from scammers and show customers a verified badge link so they trust you and your business with 100% confidence." %}
                                 {% endif %}
                             </p>
                         </div>
@@ -223,18 +223,18 @@
                     <div class="d-flex align-items-center gap-2">
                         {% if merchant_seal and merchant_seal.status == 'active' %}
                             <a href="{% url 'public_merchant_trust' slug=merchant_seal.store_slug %}" target="_blank" class="btn btn-outline-success px-3.5 py-2 rounded-pill fw-semibold shadow-sm text-nowrap" style="font-size:14px;">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> View Live Seal
+                                <i class="bi bi-box-arrow-up-right me-1"></i> {% trans "View Live Seal" %}
                             </a>
                             <a href="{% url 'merchant_apply' %}" class="btn btn-success px-3.5 py-2 rounded-pill fw-semibold shadow-sm text-nowrap" style="font-size:14px;">
-                                Manage Seal &rarr;
+                                {% trans "Manage Seal →" %}
                             </a>
                         {% elif merchant_seal %}
                             <a href="{% url 'merchant_apply' %}" class="btn btn-primary px-3.5 py-2 rounded-pill fw-semibold shadow-sm text-nowrap" style="font-size:14px;">
-                                View Application Desk &rarr;
+                                {% trans "View Application Desk →" %}
                             </a>
                         {% else %}
                             <a href="{% url 'merchant_landing' %}" class="btn btn-success px-3.5 py-2 rounded-pill fw-semibold shadow-sm text-nowrap" style="font-size:14px;">
-                                Get Started / Learn More &rarr;
+                                {% trans "Get Started / Learn More →" %}
                             </a>
                         {% endif %}
                     </div>
@@ -255,9 +255,9 @@
     <div class="modal-content shadow-lg border-0" style="border-radius:14px;">
       <div class="modal-header border-bottom py-3">
         <h5 class="modal-title fw-bold small text-uppercase letter-spacing-1 text-muted" id="viewUserIdModalLabel">
-          {{ user_profile.get_id_type_display|default:"Identity Document" }} Preview
+          {{ user_profile.get_id_type_display|default:"Identity Document" }} {% trans "Preview" %}
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
       </div>
       <div class="modal-body p-2 p-md-3 bg-light text-center">
         {% if user_profile.id_document_is_pdf %}
@@ -280,9 +280,9 @@
         <div class="d-flex gap-2">
           <a href="{% url 'users:id_document_preview' %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            Open in Tab
+            {% trans "Open in Tab" %}
           </a>
-          <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">{% trans "Close" %}</button>
         </div>
       </div>
     </div>

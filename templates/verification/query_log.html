@@ -1,6 +1,6 @@
 
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Query Log | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -8,8 +8,8 @@
 <div class="container py-4 py-md-5">
 
     <div class="mb-4">
-        {% if certificate %}<a href="{% url 'verification:my_certificate' certificate.certificate_id %}" class="text-decoration-none small text-muted">&larr; My Certificate</a>{% else %}<a href="/" class="text-decoration-none small text-muted">&larr; Home</a>{% endif %}
-        <h1 class="h3 fw-bold mt-1 mb-0">Certificate Query Log</h1>
+        {% if certificate %}<a href="{% url 'verification:my_certificate' certificate.certificate_id %}" class="text-decoration-none small text-muted">{% trans "&larr; My Certificate" %}</a>{% else %}<a href="/" class="text-decoration-none small text-muted">{% trans "&larr; Home" %}</a>{% endif %}
+        <h1 class="h3 fw-bold mt-1 mb-0">{% trans "Certificate Query Log" %}</h1>
         <p class="small text-muted mb-0">
             All lookups of certificate <span class="font-monospace fw-semibold">{{ certificate.certificate_id }}</span>.
         </p>
@@ -19,7 +19,7 @@
         {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans "Close" %}"></button>
             </div>
         {% endfor %}
     {% endif %}
@@ -29,10 +29,10 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Date &amp; Time</th>
-                        <th>Queried By</th>
-                        <th class="d-none d-md-table-cell">Purpose</th>
-                        <th class="d-none d-md-table-cell">IP Address</th>
+                        <th>{% trans "Date &amp; Time" %}</th>
+                        <th>{% trans "Queried By" %}</th>
+                        <th class="d-none d-md-table-cell">{% trans "Purpose" %}</th>
+                        <th class="d-none d-md-table-cell">{% trans "IP Address" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -43,7 +43,7 @@
                                 {% if log.queried_by %}
                                     {{ log.queried_by.get_full_name|default:log.queried_by.username }}
                                 {% else %}
-                                    <span class="text-muted">Anonymous</span>
+                                    <span class="text-muted">{% trans "Anonymous" %}</span>
                                 {% endif %}
                             </td>
                             <td class="d-none d-md-table-cell small text-muted">{{ log.purpose|default:"—" }}</td>
@@ -52,7 +52,7 @@
                     {% empty %}
                         <tr>
                             <td colspan="4" class="text-center py-5 text-muted">
-                                No queries have been recorded for this certificate yet.
+                                {% trans "No queries have been recorded for this certificate yet." %}
                             </td>
                         </tr>
                     {% endfor %}
@@ -62,14 +62,14 @@
 
         {% if is_paginated %}
         <div class="d-flex justify-content-center py-3 border-top">
-            <nav aria-label="Query log pagination">
+            <nav aria-label="{% trans "Query log pagination" %}">
                 <ul class="pagination pagination-sm mb-0">
                     {% if page_obj.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a>
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">{% trans "&laquo;" %}</a>
                     </li>
                     {% else %}
-                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    <li class="page-item disabled"><span class="page-link">{% trans "&laquo;" %}</span></li>
                     {% endif %}
                     {% for num in paginator.page_range %}
                     <li class="page-item {% if page_obj.number == num %}active{% endif %}">
@@ -78,10 +78,10 @@
                     {% endfor %}
                     {% if page_obj.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a>
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">{% trans "&raquo;" %}</a>
                     </li>
                     {% else %}
-                    <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                    <li class="page-item disabled"><span class="page-link">{% trans "&raquo;" %}</span></li>
                     {% endif %}
                 </ul>
             </nav>

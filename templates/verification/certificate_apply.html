@@ -1,4 +1,5 @@
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 {% load humanize %}
 
@@ -32,9 +33,9 @@
 
             <!-- Breadcrumb & Header -->
             <div class="mb-4 text-center">
-                <span class="vng-badge-trust mb-2">Workforce Trust & Integrity</span>
-                <h1 class="h3 fw-bold">Apply for TrustPass™ Clearance Certificate</h1>
-                <p class="small text-muted mb-0">Official workplace background and integrity clearance for employment and licensing across Nigeria.</p>
+                <span class="vng-badge-trust mb-2">{% trans "Workforce Trust & Integrity" %}</span>
+                <h1 class="h3 fw-bold">{% trans "Apply for TrustPass™ Clearance Certificate" %}</h1>
+                <p class="small text-muted mb-0">{% trans "Official workplace background and integrity clearance for employment and licensing across Nigeria." %}</p>
             </div>
 
             {% if prepaid_reference and not messages %}
@@ -43,7 +44,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <span>Payment Successful! Your payment Reference {{ prepaid_reference }} for TrustPass Clearance Certificate has been confirmed. You may now proceed with your request.</span>
                 </div>
-                <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close" style="font-size:0.8rem;"></button>
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}" style="font-size:0.8rem;"></button>
             </div>
             {% endif %}
 
@@ -172,10 +173,10 @@
                         </button>
                     </div>
                     <div class="d-flex justify-content-between text-muted small px-1">
-                        <span :class="step === 1 ? 'fw-bold text-primary' : ''">1. Personal Profile</span>
-                        <span :class="step === 2 ? 'fw-bold text-primary' : ''">2. National ID</span>
-                        <span :class="step === 3 ? 'fw-bold text-primary' : ''">3. Purpose & Tier</span>
-                        <span :class="step === 4 ? 'fw-bold text-primary' : ''">4. Review & Submit</span>
+                        <span :class="step === 1 ? 'fw-bold text-primary' : ''">{% trans "1. Personal Profile" %}</span>
+                        <span :class="step === 2 ? 'fw-bold text-primary' : ''">{% trans "2. National ID" %}</span>
+                        <span :class="step === 3 ? 'fw-bold text-primary' : ''">{% trans "3. Purpose & Tier" %}</span>
+                        <span :class="step === 4 ? 'fw-bold text-primary' : ''">{% trans "4. Review & Submit" %}</span>
                     </div>
                 </div>
 
@@ -185,7 +186,7 @@
                         <div class="d-flex align-items-start gap-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-danger flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                             <div class="flex-grow-1">
-                                <div class="fw-bold mb-1">Please correct the following errors before submitting:</div>
+                                <div class="fw-bold mb-1">{% trans "Please correct the following errors before submitting:" %}</div>
                                 <ul class="mb-0 ps-3 small">
                                     {% for field, error_list in form.errors.items %}
                                         {% for error in error_list %}
@@ -200,13 +201,13 @@
                                 </ul>
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
                     </div>
                 {% endif %}
 
                 <!-- Value Callout Banner -->
                 <div x-data="{ showCallout: true }" x-show="showCallout" x-transition.opacity class="position-relative p-3 mb-4 rounded-3" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3.5px solid #2563EB;">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-2.5 p-1" aria-label="Close" @click="showCallout = false" style="font-size:0.75rem; z-index:2;"></button>
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-2.5 p-1" aria-label="{% trans 'Close' %}" @click="showCallout = false" style="font-size:0.75rem; z-index:2;"></button>
                     <div class="d-flex align-items-start gap-2 gap-sm-3 pe-4">
                         <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                              style="width: 34px; height: 34px; background: #EEF2FF; color: #2563EB;">
@@ -217,7 +218,7 @@
                         </div>
                         <div class="flex-grow-1 min-w-0">
                             <div class="fw-bold text-dark mb-1" style="font-size: 0.885rem; letter-spacing: -0.01em;">
-                                A verified clearance gives you instant trust with employers and clients
+                                {% trans "A verified clearance gives you instant trust with employers and clients" %}
                             </div>
                             <div class="text-secondary" style="font-size: 0.875rem; line-height: 1.45;">
                                 A TrustPass certificate proves your background integrity upfront. Once verified, your credential can be shared with multiple employers and verified online in seconds &mdash; saving you the stress and cost of repeat checks for every application.
@@ -238,20 +239,20 @@
                     <!-- ========================================== -->
                     <div x-show="step === 1" x-transition>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 1 of 4</span>
-                            <h5 class="fw-bold mb-0">Personal Profile & Contact Information</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 1 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Personal Profile & Contact Information" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Provide your official personal details exactly as they appear on your government-issued credentials.
+                            {% trans "Provide your official personal details exactly as they appear on your government-issued credentials." %}
                         </p>
 
                         <!-- Full Name -->
                         <div class="mb-3">
-                            <label for="{{ form.full_name.id_for_label }}" class="form-label small fw-semibold">Legal Full Name <span class="text-danger">*</span></label>
+                            <label for="{{ form.full_name.id_for_label }}" class="form-label small fw-semibold">{% trans "Legal Full Name" %} <span class="text-danger">*</span></label>
                             <input type="text" name="full_name" id="{{ form.full_name.id_for_label }}" 
                                    class="form-control" 
                                    :class="{'is-invalid': errors.fullName}"
-                                   placeholder="Firstname Middlename Surname" 
+                                   placeholder="{% trans 'Firstname Middlename Surname' %}" 
                                    x-model="fullName" 
                                    @input="errors.fullName = ''"
                                    value="{{ form.full_name.value|default:'' }}">
@@ -263,7 +264,7 @@
                         <!-- Date of Birth & Gender -->
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="{{ form.date_of_birth.id_for_label }}" class="form-label small fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+                                <label for="{{ form.date_of_birth.id_for_label }}" class="form-label small fw-semibold">{% trans "Date of Birth" %} <span class="text-danger">*</span></label>
                                 <input type="date" name="date_of_birth" id="{{ form.date_of_birth.id_for_label }}" 
                                        class="form-control" 
                                        :class="{'is-invalid': errors.dob}"
@@ -276,7 +277,7 @@
                                 {% endif %}
                             </div>
                             <div class="col-sm-6">
-                                <label for="{{ form.gender.id_for_label }}" class="form-label small fw-semibold">Gender <span class="text-danger">*</span></label>
+                                <label for="{{ form.gender.id_for_label }}" class="form-label small fw-semibold">{% trans "Gender" %} <span class="text-danger">*</span></label>
                                 <select name="gender" id="{{ form.gender.id_for_label }}" class="form-select" x-model="gender">
                                     {% for val, label in form.gender.field.choices %}
                                         <option value="{{ val }}" {% if form.gender.value == val %}selected{% endif %}>{{ label }}</option>
@@ -287,7 +288,7 @@
                         <!-- Phone & Email -->
                         <div class="row g-3 mb-4">
                             <div class="col-sm-6">
-                                <label for="{{ form.phone_number.id_for_label }}" class="form-label small fw-semibold">Mobile Phone Number <span class="text-danger">*</span></label>
+                                <label for="{{ form.phone_number.id_for_label }}" class="form-label small fw-semibold">{% trans "Mobile Phone Number" %} <span class="text-danger">*</span></label>
                                 <input type="text" name="phone_number" id="{{ form.phone_number.id_for_label }}" 
                                        class="form-control" 
                                        :class="{'is-invalid': errors.phone}"
@@ -301,11 +302,11 @@
                                 {% endif %}
                             </div>
                             <div class="col-sm-6">
-                                <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">{% trans "Email Address" %} <span class="text-danger">*</span></label>
                                 <input type="email" name="email" id="{{ form.email.id_for_label }}" 
                                        class="form-control" 
                                        :class="{'is-invalid': errors.email}"
-                                       placeholder="applicant@domain.com" 
+                                       placeholder="{% trans 'applicant@domain.com' %}" 
                                        x-model="email" 
                                        @input="errors.email = ''"
                                        value="{{ form.email.value|default:'' }}">
@@ -318,13 +319,13 @@
 
                         <!-- Contact / Residential Address -->
                         <div class="mb-3">
-                            <label for="{{ form.residential_address.id_for_label }}" class="form-label small fw-semibold">Contact / Residential Address</label>
+                            <label for="{{ form.residential_address.id_for_label }}" class="form-label small fw-semibold">{% trans "Contact / Residential Address" %}</label>
                             <input type="text" name="residential_address" id="{{ form.residential_address.id_for_label }}" 
                                    class="form-control" 
-                                   placeholder="e.g. 14 Admiralty Way, Lekki Phase 1" 
+                                   placeholder="{% trans 'e.g. 14 Admiralty Way, Lekki Phase 1' %}" 
                                    x-model="address" 
                                    value="{{ form.residential_address.value|default:'' }}">
-                            <div class="form-text small">Your current physical street or residential contact address.</div>
+                            <div class="form-text small">{% trans "Your current physical street or residential contact address." %}</div>
                             {% if form.residential_address.errors %}
                                 <div class="text-danger small mt-1">{{ form.residential_address.errors.0 }}</div>
                             {% endif %}
@@ -343,26 +344,26 @@
                     <!-- ========================================== -->
                     <div x-show="step === 2" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 2 of 4</span>
-                            <h5 class="fw-bold mb-0">National Identity & Government Credentials</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 2 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "National Identity & Government Credentials" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            National identity records verify that your TrustPass certificate is unique, non-duplicable, and verifiable by prospective employers.
+                            {% trans "National identity records verify that your TrustPass certificate is unique, non-duplicable, and verifiable by prospective employers." %}
                         </p>
 
                         <!-- NIN -->
                         <div class="mb-3">
-                            <label for="{{ form.nin.id_for_label }}" class="form-label small fw-semibold">National Identity Number (NIN) <span class="text-danger">*</span></label>
+                            <label for="{{ form.nin.id_for_label }}" class="form-label small fw-semibold">{% trans "National Identity Number (NIN)" %} <span class="text-danger">*</span></label>
                             <input type="text" name="nin" id="{{ form.nin.id_for_label }}" 
                                    class="form-control font-monospace" 
                                    :class="{'is-invalid': errors.nin || {% if form.nin.errors %}true{% else %}false{% endif %}}"
-                                   placeholder="11-digit numeric NIN (e.g. 1234 567 8901)" 
+                                   placeholder="{% trans '11-digit numeric NIN (e.g. 1234 567 8901)' %}" 
                                    maxlength="25" 
                                    x-model="nin" 
                                    @input="errors.nin = ''"
                                    value="{{ form.nin.value|default:'' }}">
                             <div class="invalid-feedback d-block" x-show="errors.nin" x-text="errors.nin" x-cloak></div>
-                            <div class="form-text small" x-show="!errors.nin">Your NIN is protected and converted into an irreversible cryptographic hash adhering to NDPR standards.</div>
+                            <div class="form-text small" x-show="!errors.nin">{% trans "Your NIN is protected and converted into an irreversible cryptographic hash adhering to NDPR standards." %}</div>
                             {% if form.nin.errors %}
                                 <div class="text-danger small mt-1">{{ form.nin.errors.0 }}</div>
                             {% endif %}
@@ -370,7 +371,7 @@
 
                         <!-- ID Document Type -->
                         <div class="mb-3">
-                            <label for="{{ form.id_document_type.id_for_label }}" class="form-label small fw-semibold">Supporting ID Document Category <span class="text-danger">*</span></label>
+                            <label for="{{ form.id_document_type.id_for_label }}" class="form-label small fw-semibold">{% trans "Supporting ID Document Category" %} <span class="text-danger">*</span></label>
                             <select name="id_document_type" id="{{ form.id_document_type.id_for_label }}" class="form-select" x-model="docType">
                                 {% for val, label in form.id_document_type.field.choices %}
                                     <option value="{{ val }}" {% if form.id_document_type.value == val %}selected{% endif %}>{{ label }}</option>
@@ -380,15 +381,15 @@
 
                         <!-- Drag & Drop Upload -->
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold">Upload ID Document (Optional Proof — PNG, JPG, PDF up to 10 MB)</label>
+                            <label class="form-label small fw-semibold">{% trans "Upload ID Document (Optional Proof — PNG, JPG, PDF up to 10 MB)" %}</label>
                             <div class="border rounded p-4 text-center bg-light position-relative" style="border-style: dashed !important; border-color: var(--vng-border, #E3E9F2) !important;">
                                 <input type="file" name="id_document_file" id="{{ form.id_document_file.id_for_label }}" class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer" @change="handleFileSelect($event)" accept=".png,.jpg,.jpeg,.pdf">
                                 
                                 <template x-if="!fileName">
                                     <div>
                                         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-muted mb-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                        <div class="fw-semibold small">Drag & drop or click to upload ID copy</div>
-                                        <div class="text-muted small">PNG, JPG, or PDF (Max 10 MB)</div>
+                                        <div class="fw-semibold small">{% trans "Drag & drop or click to upload ID copy" %}</div>
+                                        <div class="text-muted small">{% trans "PNG, JPG, or PDF (Max 10 MB)" %}</div>
                                     </div>
                                 </template>
 
@@ -423,31 +424,31 @@
                     <!-- ========================================== -->
                     <div x-show="step === 3" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 3 of 4</span>
-                            <h5 class="fw-bold mb-0">Clearance Tier & Workplace Purpose</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 3 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Clearance Tier & Workplace Purpose" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Select your clearance package and specify the employer or role requesting this certificate.
+                            {% trans "Select your clearance package and specify the employer or role requesting this certificate." %}
                         </p>
 
                         <!-- Clearance Tiers Selection Cards -->
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold">Select Clearance Tier <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold">{% trans "Select Clearance Tier" %} <span class="text-danger">*</span></label>
                             <div class="row g-3">
                                 <div class="col-sm-6">
                                     <div class="p-3 vng-tier-card" :class="checkLevel === 'employment' ? 'selected' : ''" @click="checkLevel = 'employment'">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="check_level" id="tierEmployment" value="employment" x-model="checkLevel">
                                             <label class="form-check-label fw-bold text-dark" for="tierEmployment">
-                                                Standard TrustPass
+                                                {% trans "Standard TrustPass" %}
                                             </label>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center mt-2 mb-2">
-                                            <span class="badge bg-success">1-Year Validity</span>
+                                            <span class="badge bg-success">{% trans "1-Year Validity" %}</span>
                                             <span class="fw-bold text-success fs-6">₦{{ price_trustpass_1yr|floatformat:0|intcomma }}</span>
                                         </div>
                                         <p class="small text-muted mb-0">
-                                            National identity confirmation + Fraud & Theft Registry check. Ideal for drivers, retail store cashiers, sales staff, and domestic workers.
+                                            {% trans "National identity confirmation + Fraud & Theft Registry check. Ideal for drivers, retail store cashiers, sales staff, and domestic workers." %}
                                         </p>
                                     </div>
                                 </div>
@@ -456,15 +457,15 @@
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="check_level" id="tierEnhanced" value="enhanced" x-model="checkLevel">
                                             <label class="form-check-label fw-bold text-dark" for="tierEnhanced">
-                                                Enhanced TrustPass
+                                                {% trans "Enhanced TrustPass" %}
                                             </label>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center mt-2 mb-2">
-                                            <span class="badge bg-primary">3-Year Validity</span>
+                                            <span class="badge bg-primary">{% trans "3-Year Validity" %}</span>
                                             <span class="fw-bold text-primary fs-6">₦{{ price_trustpass_3yr|floatformat:0|intcomma }}</span>
                                         </div>
                                         <p class="small text-muted mb-0">
-                                            Comprehensive background vetting + multi-identifier integrity screening. Recommended for management, healthcare, accountants, and armed security.
+                                            {% trans "Comprehensive background vetting + multi-identifier integrity screening. Recommended for management, healthcare, accountants, and armed security." %}
                                         </p>
                                     </div>
                                 </div>
@@ -474,20 +475,20 @@
                         <!-- Employer & Role -->
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="{{ form.employer_name.id_for_label }}" class="form-label small fw-semibold">Requesting Employer / Business Name</label>
-                                <input type="text" name="employer_name" id="{{ form.employer_name.id_for_label }}" class="form-control" placeholder="e.g. Acme Supermarkets Ltd or Personal" x-model="employerName" value="{{ form.employer_name.value|default:'' }}">
-                                <div class="form-text small">Enter your prospective employer or 'Independent Worker'.</div>
+                                <label for="{{ form.employer_name.id_for_label }}" class="form-label small fw-semibold">{% trans "Requesting Employer / Business Name" %}</label>
+                                <input type="text" name="employer_name" id="{{ form.employer_name.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. Acme Supermarkets Ltd or Personal' %}" x-model="employerName" value="{{ form.employer_name.value|default:'' }}">
+                                <div class="form-text small">{% trans "Enter your prospective employer or 'Independent Worker'." %}</div>
                             </div>
                             <div class="col-sm-6">
-                                <label for="{{ form.job_role.id_for_label }}" class="form-label small fw-semibold">Proposed Job Designation / Role</label>
-                                <input type="text" name="job_role" id="{{ form.job_role.id_for_label }}" class="form-control" placeholder="e.g. Driver, Cashier, Operations, Security" x-model="jobRole" value="{{ form.job_role.value|default:'' }}">
+                                <label for="{{ form.job_role.id_for_label }}" class="form-label small fw-semibold">{% trans "Proposed Job Designation / Role" %}</label>
+                                <input type="text" name="job_role" id="{{ form.job_role.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. Driver, Cashier, Operations, Security' %}" x-model="jobRole" value="{{ form.job_role.value|default:'' }}">
                             </div>
                         </div>
 
                         <!-- State & City -->
                         <div class="row g-3 mb-4">
                             <div class="col-sm-6">
-                                <label for="{{ form.residential_state.id_for_label }}" class="form-label small fw-semibold">Residential State</label>
+                                <label for="{{ form.residential_state.id_for_label }}" class="form-label small fw-semibold">{% trans "Residential State" %}</label>
                                 <select name="residential_state" id="{{ form.residential_state.id_for_label }}" class="form-select" x-model="state">
                                     {% for val, label in form.residential_state.field.choices %}
                                         <option value="{{ val }}" {% if form.residential_state.value == val %}selected{% endif %}>{{ label }}</option>
@@ -495,8 +496,8 @@
                                 </select>
                             </div>
                             <div class="col-sm-6">
-                                <label for="{{ form.residential_city.id_for_label }}" class="form-label small fw-semibold">Residential City / Area</label>
-                                <input type="text" name="residential_city" id="{{ form.residential_city.id_for_label }}" class="form-control" placeholder="e.g. Ikeja, Lekki, Wuse II" x-model="city" value="{{ form.residential_city.value|default:'' }}">
+                                <label for="{{ form.residential_city.id_for_label }}" class="form-label small fw-semibold">{% trans "Residential City / Area" %}</label>
+                                <input type="text" name="residential_city" id="{{ form.residential_city.id_for_label }}" class="form-control" placeholder="{% trans 'e.g. Ikeja, Lekki, Wuse II' %}" x-model="city" value="{{ form.residential_city.value|default:'' }}">
                             </div>
                         </div>
 
@@ -514,44 +515,44 @@
                     <!-- ========================================== -->
                     <div x-show="step === 4" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary px-2 py-1">Step 4 of 4</span>
-                            <h5 class="fw-bold mb-0">Review Application & Submit</h5>
+                            <span class="badge bg-primary px-2 py-1">{% trans "Step 4 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Review Application & Submit" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Please review your details carefully before dispatching your application to the verification moderation desk.
+                            {% trans "Please review your details carefully before dispatching your application to the verification moderation desk." %}
                         </p>
 
                         <!-- Review Card -->
                         <div class="card bg-light border-0 p-3 mb-4">
-                            <h6 class="fw-bold text-dark small text-uppercase mb-3">Application Summary</h6>
+                            <h6 class="fw-bold text-dark small text-uppercase mb-3">{% trans "Application Summary" %}</h6>
                             <dl class="row small mb-0">
-                                <dt class="col-sm-4 text-muted">Applicant Name:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Applicant Name:" %}</dt>
                                 <dd class="col-sm-8 fw-semibold" x-text="fullName"></dd>
 
-                                <dt class="col-sm-4 text-muted">DOB & Gender:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "DOB & Gender:" %}</dt>
                                 <dd class="col-sm-8" x-text="dob + ' &middot; ' + gender"></dd>
 
-                                <dt class="col-sm-4 text-muted">Contact Info:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Contact Info:" %}</dt>
                                 <dd class="col-sm-8" x-text="phone + ' &middot; ' + email"></dd>
 
-                                <dt class="col-sm-4 text-muted">National Identity:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "National Identity:" %}</dt>
                                 <dd class="col-sm-8 font-monospace" x-text="'NIN: ' + nin.substring(0, 3) + '*****' + nin.substring(8)"></dd>
 
-                                <dt class="col-sm-4 text-muted">Selected Tier:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Selected Tier:" %}</dt>
                                 <dd class="col-sm-8">
                                     <span class="badge" :class="checkLevel === 'employment' ? 'bg-success' : 'bg-primary'" x-text="checkLevel === 'employment' ? 'Standard TrustPass (1-Year Validity)' : 'Enhanced TrustPass (3-Year Validity)'"></span>
                                 </dd>
 
-                                <dt class="col-sm-4 text-muted">Target Workplace:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Target Workplace:" %}</dt>
                                 <dd class="col-sm-8" x-text="(employerName ? employerName : 'Independent') + (jobRole ? ' — ' + jobRole : '')"></dd>
 
-                                <dt class="col-sm-4 text-muted">Contact Address:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Contact Address:" %}</dt>
                                 <dd class="col-sm-8" x-text="[address, city, state].filter(Boolean).join(', ') || 'Not specified'"></dd>
 
-                                <dt class="col-sm-4 text-muted">Document Attached:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Document Attached:" %}</dt>
                                 <dd class="col-sm-8" x-text="fileName ? fileName + ' (' + fileSize + ')' : 'None provided'"></dd>
 
-                                <dt class="col-sm-4 text-muted">Service Fee:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Service Fee:" %}</dt>
                                 <dd class="col-sm-8 fw-bold">
                                     {% if has_entitlement %}
                                         <span class="text-success">Covered by active credit / Wallet Balance</span>
@@ -565,15 +566,15 @@
                         {% if prepaid_reference %}
                         <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-4 small rounded-3 border-0">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span><strong>Payment Confirmed:</strong> Reference <code>{{ prepaid_reference }}</code>. No additional payment required.</span>
+                            <span><strong>{% trans "Payment Confirmed:" %}</strong> {% trans "Reference" %} <code>{{ prepaid_reference }}</code>{% trans ". No additional payment required." %}</span>
                         </div>
                         {% elif not has_entitlement %}
                         <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-4 small rounded-3 border-0" style="background:#EFF6FF;border-left:4px solid #2563EB !important;">
                             <div>
-                                <strong>Direct Paystack Checkout:</strong>
-                                Upon clicking submit, you will be redirected to Paystack to complete the <span class="fw-bold" x-text="checkLevel === 'employment' ? '₦{{ price_trustpass_1yr|floatformat:0|intcomma }}' : '₦{{ price_trustpass_3yr|floatformat:0|intcomma }}'"></span> clearance fee.
+                                <strong>{% trans "Direct Paystack Checkout:" %}</strong>
+                                {% trans "Upon clicking submit, you will be redirected to Paystack to complete the" %} <span class="fw-bold" x-text="checkLevel === 'employment' ? '₦{{ price_trustpass_1yr|floatformat:0|intcomma }}' : '₦{{ price_trustpass_3yr|floatformat:0|intcomma }}'"></span> {% trans "clearance fee." %}
                             </div>
-                            <span class="badge bg-primary">Secure Paystack Gateway</span>
+                            <span class="badge bg-primary">{% trans "Secure Paystack Gateway" %}</span>
                         </div>
                         {% endif %}
 
@@ -581,7 +582,7 @@
                         <div class="form-check mb-4 p-3 rounded" :class="{'border border-danger bg-danger-subtle': errors.declaration || {% if form.declaration.errors %}true{% else %}false{% endif %}}">
                             <input class="form-check-input" type="checkbox" name="declaration" id="{{ form.declaration.id_for_label }}" x-model="declared" @change="errors.declaration = ''" value="on" {% if form.declaration.value %}checked{% endif %}>
                             <label class="form-check-label small" for="{{ form.declaration.id_for_label }}">
-                                <strong>Good-faith legal declaration:</strong> I declare under penalty of platform suspension and legal liability that the information provided in this clearance application is accurate and represents my true identity. I consent to {{ site_config.site_name|default:"VerifyNG" }} performing background checks against national registries and community integrity databases.
+                                <strong>{% trans "Good-faith legal declaration:" %}</strong> I declare under penalty of platform suspension and legal liability that the information provided in this clearance application is accurate and represents my true identity. I consent to {{ site_config.site_name|default:"VerifyNG" }} performing background checks against national registries and community integrity databases.
                             </label>
                             <div class="text-danger small mt-1 fw-semibold" x-show="errors.declaration" x-text="errors.declaration" x-cloak></div>
                             {% if form.declaration.errors %}
@@ -601,7 +602,7 @@
                                 <span x-show="!submitting">Pay &amp; Submit Clearance (<span x-text="checkLevel === 'employment' ? '₦{{ price_trustpass_1yr|floatformat:0|intcomma }}' : '₦{{ price_trustpass_3yr|floatformat:0|intcomma }}'"></span>) &rarr;</span>
                                 {% endif %}
                                 <span x-show="submitting" x-cloak class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                <span x-show="submitting" x-cloak>Submitting Application...</span>
+                                <span x-show="submitting" x-cloak>{% trans "Submitting Application..." %}</span>
                             </button>
                         </div>
                     </div>

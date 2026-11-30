@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 {% load humanize %}
 
 {% block title %}Update Service | {{ candidate_name }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -105,7 +105,7 @@
     <div class="d-none d-print-block mb-4 pb-3 border-bottom">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">VERIFY<span style="color:#2563EB;">NG</span></div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">VERIFY<span style="color:#2563EB;">{% trans "NG" %}</span></div>
                 <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748B; font-weight: 600;">Continuous Update Service &bull; Official Standing Record</div>
             </div>
             <div class="text-end">
@@ -129,21 +129,21 @@
                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                     <rect x="6" y="14" width="12" height="8"/>
                 </svg>
-                <span>Print</span>
+                <span>{% trans "Print" %}</span>
             </button>
             {% if not request.user.is_authenticated %}
                 <a href="{% url 'verification:update_service_logout' %}" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
                     </svg>
-                    <span>Exit Portal</span>
+                    <span>{% trans "Exit Portal" %}</span>
                 </a>
             {% else %}
                 <a href="{% url 'verification:my_certificates' %}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="15 18 9 12 15 6"/>
                     </svg>
-                    <span>My Certificates</span>
+                    <span>{% trans "My Certificates" %}</span>
                 </a>
             {% endif %}
         </div>
@@ -163,7 +163,7 @@
             <div class="text-sm-end">
                 {% if is_monitoring_valid %}
                     <span class="badge bg-success px-3 py-2 fs-6 rounded-pill">
-                        ✓ Update Service Subscribed
+                        {% trans "✓ Update Service Subscribed" %}
                     </span>
                 {% elif in_grace_period %}
                     <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill">
@@ -171,7 +171,7 @@
                     </span>
                 {% else %}
                     <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill">
-                        Subscription Expired
+                        {% trans "Subscription Expired" %}
                     </span>
                 {% endif %}
             </div>
@@ -181,7 +181,7 @@
 
             <!-- ── LEFT COLUMN: Contact Details ──────────────────────────────── -->
             <div class="col-12 col-lg-4">
-                <h2 class="vng-dbs-subheading">Contact details</h2>
+                <h2 class="vng-dbs-subheading">{% trans "Contact details" %}</h2>
 
                 <!-- Email -->
                 <div class="mb-3 pb-2 border-bottom">
@@ -214,10 +214,10 @@
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                             <polyline points="9 12 11 14 15 10"/>
                         </svg>
-                        <span class="fw-bold text-dark small">Identity Confirmed</span>
+                        <span class="fw-bold text-dark small">{% trans "Identity Confirmed" %}</span>
                     </div>
                     <p class="small text-muted mb-0" style="font-size: 12px; line-height: 1.45;">
-                        Biometric identity, national registry checks, and applicant credentials have been verified by compliance officers.
+                        {% trans "Biometric identity, national registry checks, and applicant credentials have been verified by compliance officers." %}
                     </p>
                 </div>
             </div>
@@ -227,18 +227,18 @@
 
                 <!-- 1. Applications and Certificates Section -->
                 <div class="mb-5">
-                    <h2 class="vng-dbs-subheading">Applications and Certificates</h2>
+                    <h2 class="vng-dbs-subheading">{% trans "Applications and Certificates" %}</h2>
 
                     <div class="table-responsive mb-3">
                         <table class="table vng-dbs-table align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Application</th>
-                                    <th>Certificate</th>
-                                    <th>Certificate issue date</th>
-                                    <th>Level of check</th>
-                                    <th>Application status</th>
-                                    <th>Update status</th>
+                                    <th>{% trans "Application" %}</th>
+                                    <th>{% trans "Certificate" %}</th>
+                                    <th>{% trans "Certificate issue date" %}</th>
+                                    <th>{% trans "Level of check" %}</th>
+                                    <th>{% trans "Application status" %}</th>
+                                    <th>{% trans "Update status" %}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -256,7 +256,7 @@
                                         {{ cert.get_check_level_display }}
                                     </td>
                                     <td class="small">
-                                        <span class="badge bg-light text-dark border">Issued</span>
+                                        <span class="badge bg-light text-dark border">{% trans "Issued" %}</span>
                                     </td>
                                     <td class="small">
                                         {% if update_status_badge == 'success' %}
@@ -282,7 +282,7 @@
                                     <line x1="12" y1="5" x2="12" y2="19"/>
                                     <line x1="5" y1="12" x2="19" y2="12"/>
                                 </svg>
-                                <span>Add a new Application or Certificate</span>
+                                <span>{% trans "Add a new Application or Certificate" %}</span>
                             </a>
                         </div>
                         <div>
@@ -299,26 +299,26 @@
 
                 <!-- 2. Subscription Section (Exact DBS match) -->
                 <div>
-                    <h2 class="vng-dbs-subheading">Subscription</h2>
+                    <h2 class="vng-dbs-subheading">{% trans "Subscription" %}</h2>
 
                     <div class="table-responsive mb-3">
                         <table class="table vng-dbs-sub-table align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Status</th>
-                                    <th>Expiry Date</th>
-                                    <th>Annual Fee</th>
+                                    <th>{% trans "Status" %}</th>
+                                    <th>{% trans "Expiry Date" %}</th>
+                                    <th>{% trans "Annual Fee" %}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
                                     <td>
                                         {% if is_monitoring_valid %}
-                                            <span class="fw-bold text-success">Subscribed</span>
+                                            <span class="fw-bold text-success">{% trans "Subscribed" %}</span>
                                         {% elif in_grace_period %}
-                                            <span class="fw-bold text-warning">Grace Window Active</span>
+                                            <span class="fw-bold text-warning">{% trans "Grace Window Active" %}</span>
                                         {% else %}
-                                            <span class="fw-bold text-danger">Expired</span>
+                                            <span class="fw-bold text-danger">{% trans "Expired" %}</span>
                                         {% endif %}
                                     </td>
                                     <td class="font-monospace small">
@@ -342,17 +342,17 @@
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 btn-print-hide">
                         {% if is_monitoring_valid %}
                             <div class="small text-muted">
-                                <span class="badge bg-success-subtle text-success border border-success-subtle me-1">✓ Active Coverage</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle me-1">{% trans "✓ Active Coverage" %}</span>
                                 Your certificate is currently live, searchable, and verified for all employers online.
                             </div>
                             <div>
                                 <a href="{% url 'verification:update_service_enroll' %}" class="btn btn-sm btn-outline-primary fw-semibold">
-                                    Renew Subscription &rarr;
+                                    {% trans "Renew Subscription &rarr;" %}
                                 </a>
                             </div>
                         {% else %}
                             <div class="small text-muted flex-grow-1">
-                                <strong class="text-dark">Enrollment Required:</strong> Join the Update Service to ensure employers can continue checking your clearance online beyond the initial 30 days.
+                                <strong class="text-dark">{% trans "Enrollment Required:" %}</strong> Join the Update Service to ensure employers can continue checking your clearance online beyond the initial 30 days.
                             </div>
                             <div>
                                 <a href="{% url 'verification:update_service_enroll' %}" class="btn btn-sm btn-primary fw-semibold px-4 py-2">

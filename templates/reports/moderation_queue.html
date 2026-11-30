@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block title %}Moderation Desk | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -9,11 +9,11 @@
     {# ── Header ── #}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <span class="vng-badge-trust mb-2">Staff Operations</span>
-            <h1 class="h3 fw-bold mb-1">Moderation Desk</h1>
-            <p class="small text-muted mb-0">Review pending reports and adjudicate active disputes.</p>
+            <span class="vng-badge-trust mb-2">{% trans "Staff Operations" %}</span>
+            <h1 class="h3 fw-bold mb-1">{% trans "Moderation Desk" %}</h1>
+            <p class="small text-muted mb-0">{% trans "Review pending reports and adjudicate active disputes." %}</p>
         </div>
-        <a href="{% url 'dashboard:index' %}" class="btn btn-vng-outline btn-vng-sm">&larr; Dashboard</a>
+        <a href="{% url 'dashboard:index' %}" class="btn btn-vng-outline btn-vng-sm">{% trans "&larr; Dashboard" %}</a>
     </div>
 
     {# ── Messages ── #}
@@ -49,9 +49,9 @@
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
                 <span class="d-inline-block rounded-circle bg-danger" style="width:8px;height:8px;"></span>
-                <h5 class="mb-0 fw-bold">Open Disputes</h5>
+                <h5 class="mb-0 fw-bold">{% trans "Open Disputes" %}</h5>
             </div>
-            <span class="badge bg-danger">Priority</span>
+            <span class="badge bg-danger">{% trans "Priority" %}</span>
         </div>
         <div class="card-body p-0">
             {% if open_disputes %}
@@ -59,11 +59,11 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Report Ref</th>
-                            <th>Disputant</th>
-                            <th class="d-none d-md-table-cell">Statement</th>
-                            <th class="d-none d-md-table-cell">Filed</th>
-                            <th>Adjudicate</th>
+                            <th>{% trans "Report Ref" %}</th>
+                            <th>{% trans "Disputant" %}</th>
+                            <th class="d-none d-md-table-cell">{% trans "Statement" %}</th>
+                            <th class="d-none d-md-table-cell">{% trans "Filed" %}</th>
+                            <th>{% trans "Adjudicate" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -78,7 +78,7 @@
                             <td class="d-none d-md-table-cell small text-muted" style="max-width:260px;">
                                 {{ dispute.reason|truncatewords:15 }}
                                 {% if dispute.counter_evidence %}
-                                    <a href="{{ dispute.counter_evidence.url }}" target="_blank" class="badge bg-primary text-decoration-none ms-1">Evidence</a>
+                                    <a href="{{ dispute.counter_evidence.url }}" target="_blank" class="badge bg-primary text-decoration-none ms-1">{% trans "Evidence" %}</a>
                                 {% endif %}
                             </td>
                             <td class="d-none d-md-table-cell small text-muted">{{ dispute.created_at|date:"M j, H:i" }}</td>
@@ -87,12 +87,12 @@
                                     {% csrf_token %}
                                     <div class="d-flex gap-1 mb-1">
                                         <select name="resolution" class="form-select form-select-sm">
-                                            <option value="accepted">Accept — Quarantine</option>
-                                            <option value="rejected">Reject — Keep Public</option>
+                                            <option value="accepted">{% trans "Accept — Quarantine" %}</option>
+                                            <option value="rejected">{% trans "Reject — Keep Public" %}</option>
                                         </select>
-                                        <button type="submit" class="btn btn-sm btn-danger text-nowrap">Resolve</button>
+                                        <button type="submit" class="btn btn-sm btn-danger text-nowrap">{% trans "Resolve" %}</button>
                                     </div>
-                                    <input type="text" name="resolution_notes" required placeholder="Resolution reason (required)…" class="form-control form-control-sm">
+                                    <input type="text" name="resolution_notes" required placeholder="{% trans "Resolution reason (required)…" %}" class="form-control form-control-sm">
                                 </form>
                             </td>
                         </tr>
@@ -105,8 +105,8 @@
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" class="mb-3">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
-                <p class="fw-semibold mb-1">No open disputes</p>
-                <p class="small text-muted mb-0">All disputes have been resolved.</p>
+                <p class="fw-semibold mb-1">{% trans "No open disputes" %}</p>
+                <p class="small text-muted mb-0">{% trans "All disputes have been resolved." %}</p>
             </div>
             {% endif %}
         </div>
@@ -119,9 +119,9 @@
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
                 <span class="d-inline-block rounded-circle bg-primary" style="width:8px;height:8px;"></span>
-                <h5 class="mb-0 fw-bold">Pending Reports</h5>
+                <h5 class="mb-0 fw-bold">{% trans "Pending Reports" %}</h5>
             </div>
-            <span class="badge bg-primary">Triage Queue</span>
+            <span class="badge bg-primary">{% trans "Triage Queue" %}</span>
         </div>
         <div class="card-body p-0">
             {% if pending_reports %}
@@ -129,12 +129,12 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Reference</th>
-                            <th>Subject</th>
-                            <th class="d-none d-md-table-cell">Title</th>
-                            <th>State</th>
-                            <th class="d-none d-md-table-cell">Date</th>
-                            <th>Triage</th>
+                            <th>{% trans "Reference" %}</th>
+                            <th>{% trans "Subject" %}</th>
+                            <th class="d-none d-md-table-cell">{% trans "Title" %}</th>
+                            <th>{% trans "State" %}</th>
+                            <th class="d-none d-md-table-cell">{% trans "Date" %}</th>
+                            <th>{% trans "Triage" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -152,9 +152,9 @@
                             <td class="d-none d-md-table-cell small text-muted">{{ r.title|truncatechars:36 }}</td>
                             <td>
                                 {% if r.state == 'under_review' %}
-                                    <span class="badge bg-warning text-dark">Under Review</span>
+                                    <span class="badge bg-warning text-dark">{% trans "Under Review" %}</span>
                                 {% else %}
-                                    <span class="badge bg-primary">Submitted</span>
+                                    <span class="badge bg-primary">{% trans "Submitted" %}</span>
                                 {% endif %}
                             </td>
                             <td class="d-none d-md-table-cell small text-muted">{{ r.created_at|date:"M j, H:i" }}</td>
@@ -163,14 +163,14 @@
                                     {% csrf_token %}
                                     <div class="d-flex gap-1 mb-1">
                                         <select name="action" class="form-select form-select-sm">
-                                            <option value="under_review">Mark Under Review</option>
-                                            <option value="published">Approve &amp; Publish</option>
-                                            <option value="rejected">Reject</option>
-                                            <option value="restricted">Restrict</option>
+                                            <option value="under_review">{% trans "Mark Under Review" %}</option>
+                                            <option value="published">{% trans "Approve &amp; Publish" %}</option>
+                                            <option value="rejected">{% trans "Reject" %}</option>
+                                            <option value="restricted">{% trans "Restrict" %}</option>
                                         </select>
-                                        <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Apply</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">{% trans "Apply" %}</button>
                                     </div>
-                                    <input type="text" name="moderation_notes" placeholder="Notes (required on reject / restrict)…" class="form-control form-control-sm">
+                                    <input type="text" name="moderation_notes" placeholder="{% trans "Notes (required on reject / restrict)…" %}" class="form-control form-control-sm">
                                 </form>
                             </td>
                         </tr>
@@ -184,8 +184,8 @@
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     <polyline points="14 2 14 8 20 8"/>
                 </svg>
-                <p class="fw-semibold mb-1">Queue is clear</p>
-                <p class="small text-muted mb-0">All submitted reports have been triaged.</p>
+                <p class="fw-semibold mb-1">{% trans "Queue is clear" %}</p>
+                <p class="small text-muted mb-0">{% trans "All submitted reports have been triaged." %}</p>
             </div>
             {% endif %}
         </div>

@@ -1,6 +1,6 @@
 
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Report Staff Misconduct | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -69,15 +69,15 @@
 
             <!-- Header -->
             <div class="mb-4 text-center">
-                <span class="badge bg-danger-subtle text-danger px-3 py-1 mb-2 fw-semibold rounded-pill">Workplace Integrity Desk</span>
-                <h1 class="h3 fw-bold">File a Staff Misconduct Report</h1>
-                <p class="text-muted mb-0">Legally grounded reporting against a Clearance Certificate to protect Nigerian businesses from repeat workplace theft and fraud.</p>
+                <span class="badge bg-danger-subtle text-danger px-3 py-1 mb-2 fw-semibold rounded-pill">{% trans "Workplace Integrity Desk" %}</span>
+                <h1 class="h3 fw-bold">{% trans "File a Staff Misconduct Report" %}</h1>
+                <p class="text-muted mb-0">{% trans "Legally grounded reporting against a Clearance Certificate to protect Nigerian businesses from repeat workplace theft and fraud." %}</p>
             </div>
 
             <!-- Errors Alert -->
             {% if errors %}
                 <div class="alert alert-danger mb-4" role="alert">
-                    <strong>Please correct the following:</strong>
+                    <strong>{% trans "Please correct the following:" %}</strong>
                     <ul class="mb-0 mt-1 ps-3">
                         {% for err in errors %}
                             <li class="small">{{ err }}</li>
@@ -173,10 +173,10 @@
                         </button>
                     </div>
                     <div class="d-flex justify-content-between text-muted small px-1">
-                        <span :class="step === 1 ? 'fw-bold text-danger' : ''">1. Staff Identity</span>
-                        <span :class="step === 2 ? 'fw-bold text-danger' : ''">2. Incident Details</span>
-                        <span :class="step === 3 ? 'fw-bold text-danger' : ''">3. Mandatory Evidence</span>
-                        <span :class="step === 4 ? 'fw-bold text-danger' : ''">4. Legal Warranty</span>
+                        <span :class="step === 1 ? 'fw-bold text-danger' : ''">{% trans "1. Staff Identity" %}</span>
+                        <span :class="step === 2 ? 'fw-bold text-danger' : ''">{% trans "2. Incident Details" %}</span>
+                        <span :class="step === 3 ? 'fw-bold text-danger' : ''">{% trans "3. Mandatory Evidence" %}</span>
+                        <span :class="step === 4 ? 'fw-bold text-danger' : ''">{% trans "4. Legal Warranty" %}</span>
                     </div>
                 </div>
 
@@ -188,8 +188,8 @@
                     <!-- ========================================== -->
                     <div x-show="step === 1" x-transition>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-danger px-2 py-1">Step 1 of 4</span>
-                            <h5 class="fw-bold mb-0">Staff Member & Clearance Certificate</h5>
+                            <span class="badge bg-danger px-2 py-1">{% trans "Step 1 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Staff Member & Clearance Certificate" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
                             Specify the employee and their {{ site_config.site_name|default:"VerifyNG" }} Clearance Certificate ID. This ensures the incident is correctly linked to their platform record.
@@ -201,7 +201,7 @@
                             <input type="text" name="certificate_id" id="certificate_id" 
                                    class="form-control font-monospace text-uppercase" 
                                    :class="{'is-invalid': errors.certId}"
-                                   placeholder="e.g. VNG-2026-XXXXXXXX" 
+                                   placeholder="{% trans "e.g. VNG-2026-XXXXXXXX" %}" 
                                    x-model="certId" 
                                    @input="errors.certId = ''">
                             <div class="invalid-feedback d-block" x-show="errors.certId" x-text="errors.certId" x-cloak></div>
@@ -214,20 +214,20 @@
                                 <input type="text" name="staff_name" id="staff_name" 
                                        class="form-control" 
                                        :class="{'is-invalid': errors.staffName}"
-                                       placeholder="Full name of employee" 
+                                       placeholder="{% trans "Full name of employee" %}" 
                                        x-model="staffName" 
                                        @input="errors.staffName = ''">
                                 <div class="invalid-feedback d-block" x-show="errors.staffName" x-text="errors.staffName" x-cloak></div>
                             </div>
                             <div class="col-sm-6">
-                                <label class="form-label small fw-semibold" for="job_role">Job Role / Designation at Company</label>
-                                <input type="text" name="job_role" id="job_role" class="form-control" placeholder="e.g. Delivery Driver, Cashier, Operations" x-model="jobRole">
+                                <label class="form-label small fw-semibold" for="job_role">{% trans "Job Role / Designation at Company" %}</label>
+                                <input type="text" name="job_role" id="job_role" class="form-control" placeholder="{% trans "e.g. Delivery Driver, Cashier, Operations" %}" x-model="jobRole">
                             </div>
                         </div>
                         <!-- Step 1 Navigation -->
                         <div class="d-flex justify-content-end">
                             <button type="button" class="btn btn-danger px-4" @click="validateStep1()">
-                                Continue to Incident Details &rarr;
+                                {% trans "Continue to Incident Details &rarr;" %}
                             </button>
                         </div>
                     </div>
@@ -237,11 +237,11 @@
                     <!-- ========================================== -->
                     <div x-show="step === 2" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-danger px-2 py-1">Step 2 of 4</span>
-                            <h5 class="fw-bold mb-0">Misconduct Category & Factual Statement</h5>
+                            <span class="badge bg-danger px-2 py-1">{% trans "Step 2 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Misconduct Category & Factual Statement" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Select the specific factual category of misconduct and provide a chronological account.
+                            {% trans "Select the specific factual category of misconduct and provide a chronological account." %}
                         </p>
 
                         <!-- Misconduct Categories Cards -->
@@ -279,12 +279,12 @@
                         <!-- Incident Date & Estimated Loss -->
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label class="form-label small fw-semibold" for="incident_date">Date of Incident / Discovery</label>
+                                <label class="form-label small fw-semibold" for="incident_date">{% trans "Date of Incident / Discovery" %}</label>
                                 <input type="date" name="incident_date" id="incident_date" class="form-control" x-model="incidentDate">
                             </div>
                             <div class="col-sm-6">
-                                <label class="form-label small fw-semibold" for="financial_loss">Estimated Financial Loss (in ₦)</label>
-                                <input type="text" name="financial_loss" id="financial_loss" class="form-control" placeholder="e.g. ₦350,000" x-model="lossAmount">
+                                <label class="form-label small fw-semibold" for="financial_loss">{% trans "Estimated Financial Loss (in ₦)" %}</label>
+                                <input type="text" name="financial_loss" id="financial_loss" class="form-control" placeholder="{% trans "e.g. ₦350,000" %}" x-model="lossAmount">
                             </div>
                         </div>
 
@@ -294,7 +294,7 @@
                             <textarea name="allegation" id="allegation" rows="4" 
                                       class="form-control" 
                                       :class="{'is-invalid': errors.allegation}"
-                                      placeholder="State specific facts: dates, transaction numbers, actions taken, and police station involved if applicable..." 
+                                      placeholder="{% trans "State specific facts: dates, transaction numbers, actions taken, and police station involved if applicable..." %}" 
                                       x-model="allegation" 
                                       @input="if (allegation.trim().length >= 30) errors.allegation = ''"></textarea>
                             <div class="invalid-feedback d-block" x-show="errors.allegation" x-text="errors.allegation" x-cloak></div>
@@ -302,9 +302,9 @@
                         </div>
                         <!-- Step 2 Navigation -->
                         <div class="d-flex justify-content-between">
-                            <button type="button" class="btn btn-outline-secondary px-3" @click="step = 1">&larr; Back</button>
+                            <button type="button" class="btn btn-outline-secondary px-3" @click="step = 1">{% trans "&larr; Back" %}</button>
                             <button type="button" class="btn btn-danger px-4" @click="validateStep2()">
-                                Continue to Evidence &rarr;
+                                {% trans "Continue to Evidence &rarr;" %}
                             </button>
                         </div>
                     </div>
@@ -314,8 +314,8 @@
                     <!-- ========================================== -->
                     <div x-show="step === 3" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-danger px-2 py-1">Step 3 of 4</span>
-                            <h5 class="fw-bold mb-0">Mandatory Documentary Evidence</h5>
+                            <span class="badge bg-danger px-2 py-1">{% trans "Step 3 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Mandatory Documentary Evidence" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
                             To ensure legal protection for both your company and {{ site_config.site_name|default:"VerifyNG" }}, you must attach verifiable documentary proof.
@@ -325,10 +325,10 @@
                         <div class="mb-3">
                             <label class="form-label small fw-semibold" for="evidence_doc_type">Document Category <span class="text-danger">*</span></label>
                             <select name="evidence_doc_type" id="evidence_doc_type" class="form-select" x-model="docType">
-                                <option value="internal_query">Internal Disciplinary Query & Verdict Letter</option>
-                                <option value="police_extract">Police Report / First Information Report (FIR)</option>
-                                <option value="audit_sheet">Audit Reconciliation Statement / Bank Statement</option>
-                                <option value="termination_notice">Formal Summary Dismissal Letter for Cause</option>
+                                <option value="internal_query">{% trans "Internal Disciplinary Query & Verdict Letter" %}</option>
+                                <option value="police_extract">{% trans "Police Report / First Information Report (FIR)" %}</option>
+                                <option value="audit_sheet">{% trans "Audit Reconciliation Statement / Bank Statement" %}</option>
+                                <option value="termination_notice">{% trans "Formal Summary Dismissal Letter for Cause" %}</option>
                             </select>
                         </div>
 
@@ -338,7 +338,7 @@
                             <div class="vng-dropzone-misconduct" 
                                  tabindex="0" 
                                  role="button" 
-                                 aria-label="Upload documentary evidence"
+                                 aria-label="{% trans "Upload documentary evidence" %}"
                                  :class="{'is-active': activeClick, 'border-danger bg-danger-subtle': errors.evidenceFile}"
                                  @mousedown="activeClick = true"
                                  @mouseup="setTimeout(() => activeClick = false, 150)"
@@ -378,9 +378,9 @@
                         </div>
                         <!-- Step 3 Navigation -->
                         <div class="d-flex justify-content-between">
-                            <button type="button" class="btn btn-outline-secondary px-3" @click="step = 2">&larr; Back</button>
+                            <button type="button" class="btn btn-outline-secondary px-3" @click="step = 2">{% trans "&larr; Back" %}</button>
                             <button type="button" class="btn btn-danger px-4" @click="validateStep3()">
-                                Continue to Legal Warranty &rarr;
+                                {% trans "Continue to Legal Warranty &rarr;" %}
                             </button>
                         </div>
                     </div>
@@ -390,58 +390,58 @@
                     <!-- ========================================== -->
                     <div x-show="step === 4" x-transition x-cloak>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-danger px-2 py-1">Step 4 of 4</span>
-                            <h5 class="fw-bold mb-0">Legal Warranty & Due Process Notice</h5>
+                            <span class="badge bg-danger px-2 py-1">{% trans "Step 4 of 4" %}</span>
+                            <h5 class="fw-bold mb-0">{% trans "Legal Warranty & Due Process Notice" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Review the submission summary and sign the employer legal indemnity statement.
+                            {% trans "Review the submission summary and sign the employer legal indemnity statement." %}
                         </p>
 
                         <!-- Summary Box -->
                         <div class="card bg-light border-0 p-3 mb-4">
-                            <h6 class="fw-bold small text-uppercase mb-2 text-danger">Report Overview</h6>
+                            <h6 class="fw-bold small text-uppercase mb-2 text-danger">{% trans "Report Overview" %}</h6>
                             <dl class="row small mb-0">
-                                <dt class="col-sm-4 text-muted">Staff Member:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Staff Member:" %}</dt>
                                 <dd class="col-sm-8 fw-semibold" x-text="staffName + ' (' + certId + ')'"></dd>
 
-                                <dt class="col-sm-4 text-muted">Role & Incident Date:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Role & Incident Date:" %}</dt>
                                 <dd class="col-sm-8" x-text="(jobRole || 'Staff') + (incidentDate ? ' &middot; ' + incidentDate : '')"></dd>
 
-                                <dt class="col-sm-4 text-muted">Category & Loss:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Category & Loss:" %}</dt>
                                 <dd class="col-sm-8" x-text="category + (lossAmount ? ' &middot; ' + lossAmount : '')"></dd>
 
-                                <dt class="col-sm-4 text-muted">Evidence Attached:</dt>
+                                <dt class="col-sm-4 text-muted">{% trans "Evidence Attached:" %}</dt>
                                 <dd class="col-sm-8 text-danger fw-semibold" x-text="fileName + ' (' + fileSize + ')'"></dd>
                             </dl>
                         </div>
 
                         <!-- Natural Justice Notice -->
                         <div class="alert alert-warning small mb-4">
-                            <strong>7-Day Natural Justice Notice:</strong> Upon submission, {{ site_config.site_name|default:"VerifyNG" }} compliance will review your documentary proof. Once validated, the staff member will receive an automated 7-day notice allowing them to review the allegation and provide counter-evidence before any permanent public flag is displayed on their certificate.
+                            <strong>{% trans "7-Day Natural Justice Notice:" %}</strong> Upon submission, {{ site_config.site_name|default:"VerifyNG" }} compliance will review your documentary proof. Once validated, the staff member will receive an automated 7-day notice allowing them to review the allegation and provide counter-evidence before any permanent public flag is displayed on their certificate.
                         </div>
 
                         <!-- Legal Warranties Checkboxes -->
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" name="warrant_truth" id="warrant_truth" x-model="warrantTruth" required>
                             <label class="form-check-label small" for="warrant_truth">
-                                <strong>Warranty of Truth:</strong> I warrant under penalty of platform suspension and legal liability that this report represents verifiable workplace facts and is not submitted with malicious intent or personal grudge.
+                                <strong>{% trans "Warranty of Truth:" %}</strong> I warrant under penalty of platform suspension and legal liability that this report represents verifiable workplace facts and is not submitted with malicious intent or personal grudge.
                             </label>
                         </div>
                         <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" name="indemnify_platform" id="indemnify_platform" x-model="indemnify" required>
                             <label class="form-check-label small" for="indemnify_platform">
-                                <strong>Employer Indemnity Agreement:</strong> My company warrants that it holds original documentary evidence supporting this report and agrees to fully indemnify {{ site_config.site_name|default:"VerifyNG" }} against any third-party claims or damages resulting from this submission.
+                                <strong>{% trans "Employer Indemnity Agreement:" %}</strong> My company warrants that it holds original documentary evidence supporting this report and agrees to fully indemnify {{ site_config.site_name|default:"VerifyNG" }} against any third-party claims or damages resulting from this submission.
                             </label>
                         </div>
 
                         <!-- Step 4 Navigation & Submit -->
                         <div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <button type="button" class="btn btn-outline-secondary px-3" @click="step = 3" :disabled="submitting">&larr; Back</button>
+                                <button type="button" class="btn btn-outline-secondary px-3" @click="step = 3" :disabled="submitting">{% trans "&larr; Back" %}</button>
                                 <button type="submit" class="btn btn-danger px-5 py-2 d-inline-flex align-items-center justify-content-center" :disabled="!warrantTruth || !indemnify || submitting">
-                                    <span x-show="!submitting">Submit Misconduct Report for Compliance Review &rarr;</span>
+                                    <span x-show="!submitting">{% trans "Submit Misconduct Report for Compliance Review &rarr;" %}</span>
                                     <span x-show="submitting" x-cloak class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                    <span x-show="submitting" x-cloak>Submitting Report...</span>
+                                    <span x-show="submitting" x-cloak>{% trans "Submitting Report..." %}</span>
                                 </button>
                             </div>
                             <div class="text-end mt-2" x-show="!warrantTruth || !indemnify" x-cloak>

@@ -1,8 +1,8 @@
 
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Account & Profile | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Account & Profile" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <script>
@@ -20,7 +20,7 @@
 <div class="container py-3 py-md-4" style="max-width: 520px;">
 
     <!-- Title -->
-    <h3 class="vng-hub-title mb-3">Profile</h3>
+    <h3 class="vng-hub-title mb-3">{% trans "Profile" %}</h3>
     <!-- 1. Top Identity Card (Light Blue Card) -->
     <div class="vng-profile-card mb-4 shadow-sm">
         <div class="p-3 p-sm-4">
@@ -30,11 +30,11 @@
                 </div>
                 {% if request.user.identity_verified or request.user.id_verification_status == 'verified' or employer_profile.is_verified %}
                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-1 small">
-                        ✓ Verified
+                        ✓ {% trans "Verified" %}
                     </span>
                 {% else %}
                     <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1 small">
-                        Standard
+                        {% trans "Standard" %}
                     </span>
                 {% endif %}
             </div>
@@ -42,30 +42,30 @@
             <!-- Contextual details based on user type -->
             {% if employer_profile %}
                 <div class="vng-profile-meta mb-1">
-                    <span class="fw-semibold">Organization:</span> {{ employer_profile.company_name }}
+                    <span class="fw-semibold">{% trans "Organization:" %}</span> {{ employer_profile.company_name }}
                 </div>
                 <div class="vng-profile-meta mb-1">
-                    <span class="fw-semibold">Type:</span> {{ employer_profile.organization_type_display }}
+                    <span class="fw-semibold">{% trans "Type:" %}</span> {{ employer_profile.organization_type_display }}
                 </div>
                 {% if employer_profile.company_rc_number %}
                 <div class="vng-profile-meta">
-                    <span class="fw-semibold">RC / CAC:</span> {{ employer_profile.company_rc_number }}
+                    <span class="fw-semibold">{% trans "RC / CAC:" %}</span> {{ employer_profile.company_rc_number }}
                 </div>
                 {% endif %}
             {% else %}
                 <div class="vng-profile-meta mb-1">
-                    <span class="fw-semibold">Email:</span> {{ request.user.email }}
+                    <span class="fw-semibold">{% trans "Email:" %}</span> {{ request.user.email }}
                 </div>
                 
                 <div class="vng-profile-meta">
-                    <span class="fw-semibold">Account Type:</span> {{ request.user.get_role_display }}
+                    <span class="fw-semibold">{% trans "Account Type:" %}</span> {{ request.user.get_role_display }}
                 </div>
             {% endif %}
 
             <!-- Account Status (Matches Desktop Experience) -->
             <div class="mt-2 pt-2 border-top border-primary border-opacity-10">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="small fw-semibold" style="color:#0F3A78;">Account Status</span>
+                    <span class="small fw-semibold" style="color:#0F3A78;">{% trans "Account Status" %}</span>
                     {% if request.user.identity_verified or request.user.id_verification_status == 'verified' or employer_profile.is_verified %}
                         <span class="badge bg-success">Verified</span>
                     {% elif request.user.id_verification_status == 'suspended' %}
@@ -87,7 +87,7 @@
                             <polyline points="9 12 11 14 15 10" stroke-width="2.5"/>
                         </svg>
                         <div>
-                            <div class="fw-bold text-success" style="font-size:13px;">Account Verified</div>
+                            <div class="fw-bold text-success" style="font-size:13px;">{% trans "Account Verified" %}</div>
                             <div class="small text-muted" style="font-size:11.5px;">{{ request.user.get_id_type_display|default:"Account Profile" }} &bull; Verified</div>
                         </div>
                     </div>
@@ -100,12 +100,12 @@
                                 <line x1="14" y1="15" x2="14" y2="9"/>
                             </svg>
                             <div>
-                                <div class="fw-bold text-warning-emphasis" style="font-size:13px;">Verification Suspended</div>
+                                <div class="fw-bold text-warning-emphasis" style="font-size:13px;">{% trans "Verification Suspended" %}</div>
                                 <div class="small text-muted" style="font-size:11.5px;">{{ request.user.id_rejection_reason|default:"Pending compliance review" }}</div>
                             </div>
                         </div>
                         <a href="{% url 'users:verify_account' %}" class="btn btn-outline-warning btn-sm w-100 py-1 fw-semibold" style="font-size:12.5px;">
-                            Review Status &rarr;
+                            {% trans "Review Status →" %}
                         </a>
                     </div>
                 {% elif request.user.id_verification_status == 'expired' %}
@@ -116,12 +116,12 @@
                                 <polyline points="12 6 12 12 16 14"/>
                             </svg>
                             <div>
-                                <div class="fw-bold text-secondary" style="font-size:13px;">Verification Expired</div>
-                                <div class="small text-muted" style="font-size:11.5px;">Credentials validity period elapsed</div>
+                                <div class="fw-bold text-secondary" style="font-size:13px;">{% trans "Verification Expired" %}</div>
+                                <div class="small text-muted" style="font-size:11.5px;">{% trans "Credentials validity period elapsed" %}</div>
                             </div>
                         </div>
                         <a href="{% url 'users:verify_account' %}" class="btn btn-outline-secondary btn-sm w-100 py-1 fw-semibold" style="font-size:12.5px;">
-                            Renew Verification &rarr;
+                            {% trans "Renew Verification →" %}
                         </a>
                     </div>
                 {% elif request.user.id_verification_status == 'pending' or employer_profile.verification_status == 'pending' or request.user.has_id_document and request.user.id_verification_status not in 'verified,rejected,suspended,expired' %}
@@ -132,12 +132,12 @@
                                 <polyline points="12 6 12 12 16 14"/>
                             </svg>
                             <div>
-                                <div class="fw-bold text-primary" style="font-size:13px;">Under Compliance Review</div>
-                                <div class="small text-muted" style="font-size:11.5px;">Document submitted &bull; Compliance review in progress</div>
+                                <div class="fw-bold text-primary" style="font-size:13px;">{% trans "Under Compliance Review" %}</div>
+                                <div class="small text-muted" style="font-size:11.5px;">{% trans "Document submitted • Compliance review in progress" %}</div>
                             </div>
                         </div>
                         <a href="{% if request.user.role in 'employer,agency,business' %}{% url 'employer:profile' %}{% else %}{% url 'users:verify_account' %}{% endif %}" class="btn btn-outline-primary btn-sm w-100 py-1 fw-semibold" style="font-size:12.5px;">
-                            View Submission Status &rarr;
+                            {% trans "View Submission Status →" %}
                         </a>
                     </div>
                 {% elif request.user.id_verification_status == 'rejected' or employer_profile.verification_status == 'rejected' %}
@@ -149,12 +149,12 @@
                                 <line x1="12" y1="16" x2="12.01" y2="16"/>
                             </svg>
                             <div>
-                                <div class="fw-bold text-danger" style="font-size:13px;">Verification Declined</div>
-                                <div class="small text-muted" style="font-size:11.5px;">Resubmission required</div>
+                                <div class="fw-bold text-danger" style="font-size:13px;">{% trans "Verification Declined" %}</div>
+                                <div class="small text-muted" style="font-size:11.5px;">{% trans "Resubmission required" %}</div>
                             </div>
                         </div>
                         <a href="{% if request.user.role in 'employer,agency,business' %}{% url 'employer:profile' %}{% else %}{% url 'users:verify_account' %}{% endif %}" class="btn btn-outline-danger btn-sm w-100 py-1 fw-semibold" style="font-size:12.5px;">
-                            Resubmit Document &rarr;
+                            {% trans "Resubmit Document →" %}
                         </a>
                     </div>
                 {% else %}
@@ -166,12 +166,12 @@
                                 <line x1="12" y1="16" x2="12.01" y2="16"/>
                             </svg>
                             <div>
-                                <div class="fw-bold" style="font-size:13px;color:#92400E;">Verify Your Account</div>
-                                <div class="small text-muted" style="font-size:11.5px;">Verify your account to activate your profile and unlock platform services</div>
+                                <div class="fw-bold" style="font-size:13px;color:#92400E;">{% trans "Verify Your Account" %}</div>
+                                <div class="small text-muted" style="font-size:11.5px;">{% trans "Verify your account to activate your profile and unlock platform services" %}</div>
                             </div>
                         </div>
                         <a href="{% if request.user.role in 'employer,agency,business' %}{% url 'employer:profile' %}{% else %}{% url 'users:verify_account' %}{% endif %}" class="btn btn-outline-primary btn-sm w-100 py-1 fw-semibold" style="font-size:12.5px;">
-                            Start Verification &rarr;
+                            {% trans "Start Verification →" %}
                         </a>
                     </div>
                 {% endif %}
@@ -185,24 +185,24 @@
                 <div class="vng-action-title">
                     {% if request.user.role == 'agency' %}Agency Profile{% elif request.user.role == 'business' %}Business Profile{% else %}Company Profile{% endif %}
                 </div>
-                <div class="vng-action-desc">Organization details, CAC RC/BN and registered address</div>
+                <div class="vng-action-desc">{% trans "Organization details, CAC RC/BN and registered address" %}</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
         <a href="{% url 'users:profile' %}" class="vng-profile-card-action">
             <div class="min-w-0">
                 <div class="vng-action-title">
-                    Personal Profile &amp; Login
+                    {% trans "Personal Profile & Login" %}
                 </div>
-                <div class="vng-action-desc">Your contact name, personal login email and credentials</div>
+                <div class="vng-action-desc">{% trans "Your contact name, personal login email and credentials" %}</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
         {% else %}
         <a href="{% url 'users:profile' %}" class="vng-profile-card-action border-bottom">
             <div class="min-w-0">
-                <div class="vng-action-title">Manage Personal Profile</div>
-                <div class="vng-action-desc">Update your personal details, name and email</div>
+                <div class="vng-action-title">{% trans "Manage Personal Profile" %}</div>
+                <div class="vng-action-desc">{% trans "Update your personal details, name and email" %}</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
@@ -210,9 +210,9 @@
             <div class="min-w-0">
                 <div class="vng-action-title text-primary fw-bold d-flex align-items-center gap-1">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    Switch to Employer
+                    {% trans "Switch to Employer" %}
                 </div>
-                <div class="vng-action-desc">Set up your organisation portal for workforce screening</div>
+                <div class="vng-action-desc">{% trans "Set up your organisation portal for workforce screening" %}</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-primary"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
@@ -222,7 +222,7 @@
 
     <!-- Quick Access Section -->
     <div class="mb-4">
-        <h2 class="vng-section-title">Quick access</h2>
+        <h2 class="vng-section-title">{% trans "Quick access" %}</h2>
         <div class="vng-menu-group shadow-sm">
             {% if request.user.role in 'employer,agency,business' %}
             <!-- ── EMPLOYER / AGENCY / BUSINESS ACTIONS ────────────────── -->
@@ -441,12 +441,12 @@
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2">
-                            <span class="vng-item-title">Dispute &amp; Right-of-Response</span>
+                            <span class="vng-item-title">{% trans "Dispute & Right-of-Response" %}</span>
                             {% if pending_allegations_count > 0 %}
                             <span class="badge rounded-pill bg-danger" style="font-size:10px;">{{ pending_allegations_count }} action required</span>
                             {% endif %}
                         </div>
-                        <div class="vng-item-desc">View and respond to any report filed against you or your entity</div>
+                        <div class="vng-item-desc">{% trans "View and respond to any report filed against you or your entity" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -515,8 +515,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">My Dashboard</div>
-                        <div class="vng-item-desc">Overview of your verification status and reports</div>
+                        <div class="vng-item-title">{% trans "My Dashboard" %}</div>
+                        <div class="vng-item-desc">{% trans "Overview of your verification status and reports" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -528,8 +528,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">My Certificates (TrustPass)</div>
-                        <div class="vng-item-desc">View and download your TrustPass certificates</div>
+                        <div class="vng-item-title">{% trans "My Certificates (TrustPass)" %}</div>
+                        <div class="vng-item-desc">{% trans "View and download your TrustPass certificates" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -555,8 +555,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">TrustPass Application</div>
-                        <div class="vng-item-desc">Issue a verifiable background credential</div>
+                        <div class="vng-item-title">{% trans "TrustPass Application" %}</div>
+                        <div class="vng-item-desc">{% trans "Issue a verifiable background credential" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -570,10 +570,10 @@
                     </div>
                     <div>
                         <div class="vng-item-title d-flex align-items-center gap-2">
-                            Merchant Trust Seal
-                            <span class="badge rounded-pill bg-success-subtle text-success fw-bold" style="font-size:11px;">Verified Badge</span>
+                            {% trans "Merchant Trust Seal" %}
+                            <span class="badge rounded-pill bg-success-subtle text-success fw-bold" style="font-size:11px;">{% trans "Verified Badge" %}</span>
                         </div>
-                        <div class="vng-item-desc">Verified seal &amp; public bio link for Instagram, WhatsApp &amp; website</div>
+                        <div class="vng-item-desc">{% trans "Verified seal & public bio link for Instagram, WhatsApp & website" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -600,14 +600,14 @@
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2">
-                            <span class="vng-item-title">My Subscription &amp; Billing</span>
+                            <span class="vng-item-title">{% trans "My Subscription & Billing" %}</span>
                             {% if user_active_subscription %}
                             <span class="badge bg-success rounded-pill" style="font-size:10px;">{{ user_active_subscription.plan.name }}</span>
                             {% else %}
-                            <span class="badge bg-light text-muted border rounded-pill" style="font-size:10px;">Free Tier</span>
+                            <span class="badge bg-light text-muted border rounded-pill" style="font-size:10px;">{% trans "Free Tier" %}</span>
                             {% endif %}
                         </div>
-                        <div class="vng-item-desc">View active plan, check quota, payment history &amp; invoices</div>
+                        <div class="vng-item-desc">{% trans "View active plan, check quota, payment history & invoices" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -619,8 +619,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">Buy New Plan / Upgrade</div>
-                        <div class="vng-item-desc">Explore monthly subscription packages and Pay-As-You-Go rates</div>
+                        <div class="vng-item-title">{% trans "Buy New Plan / Upgrade" %}</div>
+                        <div class="vng-item-desc">{% trans "Explore monthly subscription packages and Pay-As-You-Go rates" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -634,12 +634,12 @@
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2">
-                            <span class="vng-item-title">Dispute &amp; Right-of-Response</span>
+                            <span class="vng-item-title">{% trans "Dispute & Right-of-Response" %}</span>
                             {% if pending_allegations_count > 0 %}
                             <span class="badge rounded-pill bg-danger" style="font-size:10px;">{{ pending_allegations_count }} action required</span>
                             {% endif %}
                         </div>
-                        <div class="vng-item-desc">View and respond to any report filed against you or your entity</div>
+                        <div class="vng-item-desc">{% trans "View and respond to any report filed against you or your entity" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -650,7 +650,7 @@
 
     <!-- 2. App Settings Section -->
     <div class="mb-4">
-        <h2 class="vng-section-title">App settings</h2>
+        <h2 class="vng-section-title">{% trans "App settings" %}</h2>
         <div class="vng-menu-group shadow-sm">
 
             <!-- 1. Settings (Password & Security) -->
@@ -660,8 +660,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">Settings</div>
-                        <div class="vng-item-desc">Change password and security options</div>
+                        <div class="vng-item-title">{% trans "Settings" %}</div>
+                        <div class="vng-item-desc">{% trans "Change password and security options" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -674,8 +674,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6.002 6.002 0 0 0-4-5.659V5a2 2 0 1 0-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">Notifications</div>
-                        <div class="vng-item-desc">Verification updates and alerts</div>
+                        <div class="vng-item-title">{% trans "Notifications" %}</div>
+                        <div class="vng-item-desc">{% trans "Verification updates and alerts" %}</div>
                     </div>
                 </div>
                 <div class="d-flex align-items-center gap-2">
@@ -693,8 +693,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">Contact support</div>
-                        <div class="vng-item-desc">Send issues directly to support@verifyng.com</div>
+                        <div class="vng-item-title">{% trans "Contact support" %}</div>
+                        <div class="vng-item-desc">{% trans "Send issues directly to support@verifyng.com" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -707,8 +707,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title text-danger">Delete profile</div>
-                        <div class="vng-item-desc">Permanently remove your account and data</div>
+                        <div class="vng-item-title text-danger">{% trans "Delete profile" %}</div>
+                        <div class="vng-item-desc">{% trans "Permanently remove your account and data" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron text-danger"><polyline points="9 18 15 12 9 6"/></svg>
@@ -719,7 +719,7 @@
 
     <!-- 3. Dynamic About Section -->
     <div class="mb-4">
-        <h2 class="vng-section-title">About {{ site_config.site_name|default:"VerifyNG" }}</h2>
+        <h2 class="vng-section-title">{% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}About {{ site_name }}{% endblocktrans %}</h2>
         <div class="vng-menu-group shadow-sm">
             <a href="{% url 'privacy_legal' %}" class="vng-menu-item">
                 <div class="d-flex align-items-center gap-3">
@@ -727,8 +727,8 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                     </div>
                     <div>
-                        <div class="vng-item-title">Privacy and legal information</div>
-                        <div class="vng-item-desc">NDPR compliance, terms and platform policies</div>
+                        <div class="vng-item-title">{% trans "Privacy and legal information" %}</div>
+                        <div class="vng-item-desc">{% trans "NDPR compliance, terms and platform policies" %}</div>
                     </div>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="vng-chevron"><polyline points="9 18 15 12 9 6"/></svg>
@@ -741,7 +741,7 @@
         <button type="button" class="btn btn-outline-danger w-100 py-2 fw-semibold rounded-3 shadow-sm"
                 style="font-size:16px;"
                 onclick="document.getElementById('vng-logout-modal').style.display='flex'; document.getElementById('vng-logout-modal').removeAttribute('hidden');">
-            Logout
+            {% trans "Logout" %}
         </button>
     </div>
 
@@ -749,7 +749,7 @@
     <div class="text-center pb-4">
         <a href="mailto:support@verifyng.com?subject=VerifyNG%20User%20Feedback"
            class="small text-decoration-none fw-medium" style="color:var(--vng-primary);">
-            Give feedback about {{ site_config.site_name|default:"VerifyNG" }}
+            {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}Give feedback about {{ site_name }}{% endblocktrans %}
         </a>
         <div class="text-muted small mt-2" style="font-size:12px;">
             Version: 1.0.0 (Build 2026.1)

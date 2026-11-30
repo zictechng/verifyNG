@@ -1,4 +1,5 @@
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 
 {% block title %}
@@ -19,14 +20,14 @@
     <!-- Page Heading Header -->
     <div class="mb-4">
         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-            <span class="vng-badge-trust">Right of Response</span>
+            <span class="vng-badge-trust">{% trans "Right of Response" %}</span>
             {% if report.is_misconduct %}
-                <span class="badge bg-warning text-dark">Workplace Misconduct</span>
+                <span class="badge bg-warning text-dark">{% trans "Workplace Misconduct" %}</span>
             {% else %}
-                <span class="badge bg-secondary">Fraud Allegation</span>
+                <span class="badge bg-secondary">{% trans "Fraud Allegation" %}</span>
             {% endif %}
             {% if existing_disputes %}
-                <span class="badge bg-info text-dark">Addendum / Follow-up</span>
+                <span class="badge bg-info text-dark">{% trans "Addendum / Follow-up" %}</span>
             {% endif %}
         </div>
         <h1 class="h3 fw-bold mb-1">
@@ -39,7 +40,7 @@
             {% endif %}
         </h1>
         <p class="text-muted small mb-0">
-            Review the complaint details on the right, then submit your formal factual rebuttal and counter-evidentiary documents under constitutional due process.
+            {% trans "Review the complaint details on the right, then submit your formal factual rebuttal and counter-evidentiary documents under constitutional due process." %}
         </p>
     </div>
 
@@ -64,7 +65,7 @@
                         {% endif %}
                     </h5>
                     <p class="small text-muted mb-0">
-                        Explain your factual account of the situation with transaction references, dates, or context. Attach proof of delivery, settlement receipts, or legal records.
+                        {% trans "Explain your factual account of the situation with transaction references, dates, or context. Attach proof of delivery, settlement receipts, or legal records." %}
                     </p>
                 </div>
 
@@ -82,20 +83,20 @@
                     <!-- Statement of Defense / Reason -->
                     <div class="mb-4">
                         <label for="{{ form.reason.id_for_label }}" class="form-label small fw-semibold">
-                            Statement of Defense / Rebuttal <span class="text-danger">*</span>
+                            {% trans "Statement of Defense / Rebuttal" %} <span class="text-danger">*</span>
                         </label>
                         <textarea name="reason"
                                   id="{{ form.reason.id_for_label }}"
                                   rows="7"
                                   class="form-control"
                                   :class="{'is-invalid': errors.reason}"
-                                  placeholder="State your side of the encounter factually and objectively with specific dates, payment details, agreements, or context..."
+                                  placeholder="{% trans 'State your side of the encounter factually and objectively with specific dates, payment details, agreements, or context...' %}"
                                   x-model="reasonText"
                                   @input="if (reasonText.trim().length >= 20) errors.reason = ''">{{ form.reason.value|default:'' }}</textarea>
                         
                         <div class="d-flex justify-content-between align-items-center mt-1">
                             <div class="form-text small" x-show="!errors.reason">
-                                Be factual and clear (minimum 20 characters).
+                                {% trans "Be factual and clear (minimum 20 characters)." %}
                             </div>
                             <div class="invalid-feedback d-block small" x-show="errors.reason" x-text="errors.reason" x-cloak></div>
                             <div class="text-muted small" style="font-size:0.75rem;" x-text="reasonText.length + ' chars'"></div>
@@ -108,16 +109,16 @@
                     <!-- Supporting Counter-Evidence Document Dropzone -->
                     <div class="mb-4">
                         <label class="form-label small fw-semibold mb-1">
-                            Supporting Counter-Evidence Document (Optional)
+                            {% trans "Supporting Counter-Evidence Document (Optional)" %}
                         </label>
                         <p class="small text-muted mb-2" style="font-size:0.83rem;line-height:1.45;">
-                            Attach payment receipts, signed agreement, delivery receipts, WhatsApp chat export, bank statement proving resolution, court judgment, police report / extract, or sworn affidavit.
+                            {% trans "Attach payment receipts, signed agreement, delivery receipts, WhatsApp chat export, bank statement proving resolution, court judgment, police report / extract, or sworn affidavit." %}
                         </p>
 
                         <div class="vng-dropzone position-relative p-4 text-center rounded border border-2 border-dashed"
                              tabindex="0"
                              role="button"
-                             aria-label="Upload counter-evidence file"
+                             aria-label="{% trans 'Upload counter-evidence file' %}"
                              style="cursor: pointer; background: #FAFBFD; transition: all 0.2s ease;"
                              :class="{
                                  'border-primary bg-light shadow-sm': isDragging,
@@ -182,14 +183,14 @@
                     <div class="form-check p-3 rounded mb-4" style="background:#F8FAFC;border:1px solid #E2E8F0;">
                         <input class="form-check-input" type="checkbox" id="goodFaithCheck" x-model="confirmedGoodFaith" required>
                         <label class="form-check-label small text-dark" for="goodFaithCheck">
-                            <strong>Fair-Hearing Declaration:</strong> I confirm that this statement and any attached documents represent a truthful account of the matter and are submitted in good faith for moderation review.
+                            <strong>{% trans "Fair-Hearing Declaration:" %}</strong> {% trans "I confirm that this statement and any attached documents represent a truthful account of the matter and are submitted in good faith for moderation review." %}
                         </label>
                     </div>
 
                     <!-- Actions Row with Back/Cancel Button -->
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 pt-2 border-top">
                         <a href="{% url 'reports:my_disputes' %}" class="btn btn-outline-secondary py-2 px-3 text-center" :disabled="submitting">
-                            Cancel
+                            {% trans "Cancel" %}
                         </a>
                         <button type="submit"
                                 class="btn btn-vng-primary py-2 px-4 d-inline-flex align-items-center justify-content-center"
@@ -198,7 +199,7 @@
                                 {% if existing_disputes %}Submit Additional Defense &rarr;{% else %}Submit &rarr;{% endif %}
                             </span>
                             <span x-show="submitting" x-cloak class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                            <span x-show="submitting" x-cloak>Submitting...</span>
+                            <span x-show="submitting" x-cloak>{% trans "Submitting..." %}</span>
                         </button>
                     </div>
                 </form>
@@ -218,7 +219,7 @@
                     <div class="card-header bg-light border-bottom py-3 d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center gap-2">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                            <span class="fw-bold small text-uppercase text-secondary">Complainant Allegation Dossier</span>
+                            <span class="fw-bold small text-uppercase text-secondary">{% trans "Complainant Allegation Dossier" %}</span>
                         </div>
                         <span class="font-monospace fw-bold small text-primary bg-white px-2 py-1 rounded border">
                             {{ report.reference_number }}
@@ -230,51 +231,51 @@
                         <div class="mb-3">
                             <h5 class="fw-bold text-dark mb-1">{{ report.title }}</h5>
                             <div class="d-flex flex-wrap align-items-center gap-2 text-muted small" style="font-size:0.8rem;">
-                                <span><strong>Filed:</strong> {{ report.created_at|date:"d M Y, H:i" }}</span>
+                                <span><strong>{% trans "Filed:" %}</strong> {{ report.created_at|date:"d M Y, H:i" }}</span>
                                 {% if report.incident_date %}
                                     <span>&bull;</span>
-                                    <span><strong>Incident Date:</strong> {{ report.incident_date|date:"d M Y" }}</span>
+                                    <span><strong>{% trans "Incident Date:" %}</strong> {{ report.incident_date|date:"d M Y" }}</span>
                                 {% endif %}
                                 <span>&bull;</span>
-                                <span><strong>Status:</strong> {{ report.get_state_display }}</span>
+                                <span><strong>{% trans "Status:" %}</strong> {{ report.get_state_display }}</span>
                             </div>
                         </div>
 
                         <!-- Target Subject Details Filed on Record -->
                         <div class="p-3 rounded mb-3" style="background:#F8FAFC;border:1px solid #E2E8F0;">
-                            <div class="small fw-semibold text-muted text-uppercase mb-2" style="font-size:0.75rem;">Subject Information on Record</div>
+                            <div class="small fw-semibold text-muted text-uppercase mb-2" style="font-size:0.75rem;">{% trans "Subject Information on Record" %}</div>
                             <div class="row g-2 small" style="font-size:0.83rem;">
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Target Name / Entity:</span>
+                                    <span class="text-muted">{% trans "Target Name / Entity:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">{{ report.target_subject.name }} ({{ report.target_subject.get_type_display }})</span>
                                 </div>
                                 {% if report.suspect_phone %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Reported Phone:</span>
+                                    <span class="text-muted">{% trans "Reported Phone:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">{{ report.suspect_phone }}</span>
                                 </div>
                                 {% endif %}
                                 {% if report.suspect_email %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Reported Email:</span>
+                                    <span class="text-muted">{% trans "Reported Email:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">{{ report.suspect_email }}</span>
                                 </div>
                                 {% endif %}
                                 {% if report.suspect_bank_account or report.suspect_bank_name %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Reported Bank:</span>
+                                    <span class="text-muted">{% trans "Reported Bank:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">{{ report.suspect_bank_account }} {% if report.suspect_bank_name %}({{ report.suspect_bank_name }}){% endif %}</span>
                                 </div>
                                 {% endif %}
                                 {% if report.suspect_cac_number %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">CAC Registration:</span>
+                                    <span class="text-muted">{% trans "CAC Registration:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">{{ report.suspect_cac_number }}</span>
                                 </div>
                                 {% endif %}
                                 {% if report.suspect_location or report.suspect_city or report.suspect_state %}
                                 <div class="col-sm-12">
-                                    <span class="text-muted">Reported Location:</span>
+                                    <span class="text-muted">{% trans "Reported Location:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">
                                         {{ report.suspect_location }}{% if report.suspect_location and report.suspect_city %}, {% endif %}{{ report.suspect_city }}{% if report.suspect_city and report.suspect_state %}, {% endif %}{{ report.suspect_state }}
                                     </span>
@@ -285,25 +286,25 @@
                             <!-- Workplace Misconduct Profile details (if workplace report) -->
                             {% if report.is_misconduct and report.misconduct_profile %}
                             <hr class="my-2" style="border-color:#CBD5E1;">
-                            <div class="small fw-semibold text-muted text-uppercase mb-2" style="font-size:0.75rem;">Workplace Credential Context</div>
+                            <div class="small fw-semibold text-muted text-uppercase mb-2" style="font-size:0.75rem;">{% trans "Workplace Credential Context" %}</div>
                             <div class="row g-2 small" style="font-size:0.83rem;">
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Reporting Employer:</span>
+                                    <span class="text-muted">{% trans "Reporting Employer:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">{{ report.misconduct_profile.employer.company_name }}</span>
                                 </div>
                                 {% if report.misconduct_profile.certificate_number %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Certificate ID:</span>
+                                    <span class="text-muted">{% trans "Certificate ID:" %}</span>
                                     <span class="font-monospace fw-semibold ms-1 text-dark">{{ report.misconduct_profile.certificate_number }}</span>
                                 </div>
                                 {% endif %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Misconduct Category:</span>
+                                    <span class="text-muted">{% trans "Misconduct Category:" %}</span>
                                     <span class="badge bg-warning text-dark ms-1">{{ report.misconduct_profile.get_misconduct_type_display }}</span>
                                 </div>
                                 {% if report.misconduct_profile.employment_start_date %}
                                 <div class="col-sm-6">
-                                    <span class="text-muted">Employment Term:</span>
+                                    <span class="text-muted">{% trans "Employment Term:" %}</span>
                                     <span class="fw-semibold ms-1 text-dark">
                                         {{ report.misconduct_profile.employment_start_date|date:"M Y" }} &ndash; {{ report.misconduct_profile.employment_end_date|date:"M Y"|default:"Present" }}
                                     </span>
@@ -315,7 +316,7 @@
 
                         <!-- Full Complainant Allegation Narrative -->
                         <div class="mb-3">
-                            <label class="small fw-bold text-uppercase text-muted mb-2" style="font-size:0.75rem;">Complainant Allegation Statement:</label>
+                            <label class="small fw-bold text-uppercase text-muted mb-2" style="font-size:0.75rem;">{% trans "Complainant Allegation Statement:" %}</label>
                             <div class="p-3 rounded" style="background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:0.92rem;line-height:1.6;color:#1E293B;white-space:pre-wrap;max-height:280px;overflow-y:auto;">{{ report.allegation }}</div>
                         </div>
 
@@ -335,9 +336,9 @@
                                         <div class="d-inline-flex align-items-center gap-1">
                                             <a href="{% url 'reports:evidence_download' ev.id %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size:0.75rem;">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                                View
+                                                {% trans "View" %}
                                             </a>
-                                            <a href="{% url 'reports:evidence_download' ev.id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size:0.75rem;" title="Download evidence file">
+                                            <a href="{% url 'reports:evidence_download' ev.id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size:0.75rem;" title="{% trans 'Download evidence file' %}">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                             </a>
                                         </div>
@@ -346,7 +347,7 @@
                                 </div>
                             {% else %}
                                 <div class="p-2.5 rounded bg-light border text-muted small" style="font-size:0.8rem;">
-                                    No physical evidence documents were attached by the complainant to this initial report.
+                                    {% trans "No physical evidence documents were attached by the complainant to this initial report." %}
                                 </div>
                             {% endif %}
                         </div>
@@ -360,7 +361,7 @@
                         <span class="small fw-bold text-success text-uppercase" style="font-size:0.75rem;">
                             Your Prior Submission{{ existing_disputes.count|pluralize }} ({{ existing_disputes.count }})
                         </span>
-                        <span class="badge bg-success bg-opacity-25 text-success" style="font-size:0.7rem;">Active on File</span>
+                        <span class="badge bg-success bg-opacity-25 text-success" style="font-size:0.7rem;">{% trans "Active on File" %}</span>
                     </div>
                     <div class="card-body p-3">
                         {% for disp in existing_disputes %}
@@ -373,7 +374,7 @@
                                 {% if disp.counter_evidence %}
                                     <div class="d-flex align-items-center justify-content-between p-1.5 rounded bg-light border small" style="font-size:0.78rem;">
                                         <span class="text-truncate" style="max-width:240px;">
-                                            <strong>Document:</strong> {{ disp.counter_evidence.name|cut:"disputes/" }}
+                                            <strong>{% trans "Document:" %}</strong> {{ disp.counter_evidence.name|cut:"disputes/" }}
                                         </span>
                                         <a href="{% url 'reports:dispute_counter_evidence' disp.id %}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-success py-0.5 px-2" style="font-size:0.72rem;">
                                             View &rarr;

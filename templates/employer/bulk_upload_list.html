@@ -1,6 +1,6 @@
 
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Bulk Check Uploads | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -9,13 +9,13 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <a href="{% url 'employer:dashboard' %}" class="small text-muted text-decoration-none">← Employer Portal</a>
-            <h1 class="h3 fw-bold mt-2 mb-1">Bulk Check Uploads</h1>
-            <p class="text-muted small mb-0">Upload a CSV with candidate names and phone numbers to run batch checks.</p>
+            <a href="{% url 'employer:dashboard' %}" class="small text-muted text-decoration-none">{% trans "← Employer Portal" %}</a>
+            <h1 class="h3 fw-bold mt-2 mb-1">{% trans "Bulk Check Uploads" %}</h1>
+            <p class="text-muted small mb-0">{% trans "Upload a CSV with candidate names and phone numbers to run batch checks." %}</p>
         </div>
         <div class="flex-shrink-0">
             <a href="{% url 'employer:bulk_upload_create' %}" class="btn btn-vng-primary">
-                + New Bulk Upload
+                {% trans "+ New Bulk Upload" %}
             </a>
         </div>
     </div>
@@ -26,11 +26,11 @@
             <table class="table mb-0" style="font-size:0.875rem;">
                 <thead>
                     <tr style="color:var(--vng-muted); border-bottom:2px solid var(--vng-border);">
-                        <th class="fw-semibold px-4 py-3">File</th>
-                        <th class="fw-semibold py-3 text-center">Rows</th>
-                        <th class="fw-semibold py-3 text-center">Progress</th>
-                        <th class="fw-semibold py-3">Status</th>
-                        <th class="fw-semibold py-3">Uploaded</th>
+                        <th class="fw-semibold px-4 py-3">{% trans "File" %}</th>
+                        <th class="fw-semibold py-3 text-center">{% trans "Rows" %}</th>
+                        <th class="fw-semibold py-3 text-center">{% trans "Progress" %}</th>
+                        <th class="fw-semibold py-3">{% trans "Status" %}</th>
+                        <th class="fw-semibold py-3">{% trans "Uploaded" %}</th>
                         <th class="fw-semibold py-3"></th>
                     </tr>
                 </thead>
@@ -49,20 +49,20 @@
                         </td>
                         <td class="py-3">
                             {% if upload.status == 'completed' %}
-                                <span class="badge bg-success">Completed</span>
+                                <span class="badge bg-success">{% trans "Completed" %}</span>
                             {% elif upload.status == 'processing' %}
-                                <span class="badge bg-primary">Processing</span>
+                                <span class="badge bg-primary">{% trans "Processing" %}</span>
                             {% elif upload.status == 'failed' %}
-                                <span class="badge bg-danger">Failed</span>
+                                <span class="badge bg-danger">{% trans "Failed" %}</span>
                             {% else %}
-                                <span class="badge bg-secondary">Pending</span>
+                                <span class="badge bg-secondary">{% trans "Pending" %}</span>
                             {% endif %}
                         </td>
                         <td class="py-3 text-muted">{{ upload.created_at|date:"d M Y, H:i" }}</td>
                         <td class="py-3">
                             <a href="{% url 'employer:bulk_upload_detail' upload.id %}"
                                class="btn btn-vng-outline btn-sm" style="font-size:0.8rem;padding:0.3rem 0.75rem;">
-                                View
+                                {% trans "View" %}
                             </a>
                         </td>
                     </tr>
@@ -74,13 +74,13 @@
         {% if page_obj.has_other_pages %}
         <div class="d-flex justify-content-center py-3 gap-2">
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-vng-outline btn-sm">← Previous</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-vng-outline btn-sm">{% trans "← Previous" %}</a>
             {% endif %}
             <span class="btn btn-sm disabled" style="color:var(--vng-muted);">
                 Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
             </span>
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-vng-outline btn-sm">Next →</a>
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-vng-outline btn-sm">{% trans "Next →" %}</a>
             {% endif %}
         </div>
         {% endif %}
@@ -94,8 +94,8 @@
                 <line x1="9" y1="15" x2="15" y2="15"/>
             </svg>
             <div class="fw-semibold mb-1">No uploads yet</div>
-            <p class="small mb-3">No CSV files uploaded yet.</p>
-            <a href="{% url 'employer:bulk_upload_create' %}" class="btn btn-vng-primary btn-sm">Upload Your First CSV</a>
+            <p class="small mb-3">{% trans "No CSV files uploaded yet." %}</p>
+            <a href="{% url 'employer:bulk_upload_create' %}" class="btn btn-vng-primary btn-sm">{% trans "Upload Your First CSV" %}</a>
         </div>
         {% endif %}
     </div>

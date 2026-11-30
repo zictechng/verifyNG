@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n i18n i18n i18n %}
 
 {% block title %}Report {{ report.reference_number }} | {{ site_config.site_name|default:"VerifyNG" }}
 {% endblock %}
@@ -17,8 +17,8 @@
             <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
         <div>
-            <p class="fw-semibold mb-0 small" style="color:#92400E;">Active Dispute on Record</p>
-            <p class="small mb-0" style="color:#78350F;">A formal right-of-response dispute has been lodged against this allegation. The matter is currently under moderator review.</p>
+            <p class="fw-semibold mb-0 small" style="color:#92400E;">{% trans "Active Dispute on Record" %}</p>
+            <p class="small mb-0" style="color:#78350F;">{% trans "A formal right-of-response dispute has been lodged against this allegation. The matter is currently under moderator review." %}</p>
         </div>
     </div>
     {% endif %}
@@ -29,9 +29,9 @@
             {% if back_url %}
                 <a href="{{ back_url }}" class="text-decoration-none small text-muted">&larr; {{ back_label }}</a>
             {% elif user.is_authenticated %}
-                <a href="{% url 'reports:my_reports' %}" class="text-decoration-none small text-muted">&larr; My Submitted Reports</a>
+                <a href="{% url 'reports:my_reports' %}" class="text-decoration-none small text-muted">{% trans "&larr; My Submitted Reports" %}</a>
             {% else %}
-                <a href="{% url 'home' %}" class="text-decoration-none small text-muted">&larr; Home</a>
+                <a href="{% url 'home' %}" class="text-decoration-none small text-muted">{% trans "&larr; Home" %}</a>
             {% endif %}
             <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
                 <span class="font-monospace small fw-semibold text-muted">{{ report.reference_number }}</span>
@@ -39,7 +39,7 @@
                 <span class="small text-muted">{{ report.created_at|date:"M j, Y" }}</span>
                 {% if is_merchant_dispute %}
                 <span class="text-muted">·</span>
-                <span class="badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;font-size:11.5px;font-weight:600;">Merchant Order Dispute</span>
+                <span class="badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;font-size:11.5px;font-weight:600;">{% trans "Merchant Order Dispute" %}</span>
                 {% endif %}
             </div>
             <h1 class="h3 fw-bold mt-1 mb-0">{{ report.title }}</h1>
@@ -53,7 +53,7 @@
             {% endif %}
             {% if can_submit_rebuttal %}
                 <a href="{% url 'reports:create_rebuttal' report.reference_number %}" class="btn btn-sm btn-warning text-dark fw-semibold">
-                    Submit Final Rebuttal &rarr;
+                    {% trans "Submit Final Rebuttal &rarr;" %}
                 </a>
             {% endif %}
             {% if can_dispute %}
@@ -110,8 +110,8 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <div>
-                    <h6 class="fw-bold mb-0.5 text-success">This Case Has Been Confirmed as Resolved</h6>
-                    <p class="small text-muted mb-0">The transaction dispute or complaint was settled satisfactorily. Any linked Verified Merchant seals have been restored to good standing.</p>
+                    <h6 class="fw-bold mb-0.5 text-success">{% trans "This Case Has Been Confirmed as Resolved" %}</h6>
+                    <p class="small text-muted mb-0">{% trans "The transaction dispute or complaint was settled satisfactorily. Any linked Verified Merchant seals have been restored to good standing." %}</p>
                 </div>
             </div>
             {% endif %}
@@ -125,13 +125,13 @@
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                     <div>
-                      <h6 class="fw-bold mb-1 text-dark" style="font-size:1.02rem;">Has this issue been resolved with the merchant?</h6>
-                      <p class="small text-muted mb-0" style="line-height:1.5;">If the seller has refunded your payment or successfully delivered your items, you can confirm settlement to formally close this dispute and restore their verified status.</p>
+                      <h6 class="fw-bold mb-1 text-dark" style="font-size:1.02rem;">{% trans "Has this issue been resolved with the merchant?" %}</h6>
+                      <p class="small text-muted mb-0" style="line-height:1.5;">{% trans "If the seller has refunded your payment or successfully delivered your items, you can confirm settlement to formally close this dispute and restore their verified status." %}</p>
                     </div>
                   </div>
                   <button type="button" class="btn btn-success fw-bold text-nowrap px-3.5 py-2.5 rounded-pill shadow-sm flex-shrink-0 d-inline-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#confirmResolveModal">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Confirm Resolved</span>
+                    <span>{% trans "Confirm Resolved" %}</span>
                   </button>
                 </div>
               </div>
@@ -145,12 +145,12 @@
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
                     <div>
-                        <h6 class="fw-bold mb-1 text-dark">Defense Registered &bull; Your Right of Rebuttal is Open</h6>
-                        <p class="small text-muted mb-0">The respondent has submitted their formal statement of defense and counter-evidence. You have the right under due process to file a 1-time factual rebuttal to close pleadings for adjudication.</p>
+                        <h6 class="fw-bold mb-1 text-dark">{% trans "Defense Registered &bull; Your Right of Rebuttal is Open" %}</h6>
+                        <p class="small text-muted mb-0">{% trans "The respondent has submitted their formal statement of defense and counter-evidence. You have the right under due process to file a 1-time factual rebuttal to close pleadings for adjudication." %}</p>
                     </div>
                 </div>
                 <a href="{% url 'reports:create_rebuttal' report.reference_number %}" class="btn btn-warning text-dark fw-semibold text-nowrap px-3 py-2 flex-shrink-0">
-                    Submit Rebuttal &rarr;
+                    {% trans "Submit Rebuttal &rarr;" %}
                 </a>
             </div>
             {% endif %}
@@ -159,8 +159,8 @@
             <div class="card border-primary shadow-sm mb-4" style="border-left:4px solid #2563EB !important; background:#F8FAFC;">
                 <div class="card-body p-3 p-md-4">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge bg-primary">Action Required</span>
-                        <span class="fw-bold text-dark small text-uppercase">Compliance Moderator Clarification Request</span>
+                        <span class="badge bg-primary">{% trans "Action Required" %}</span>
+                        <span class="fw-bold text-dark small text-uppercase">{% trans "Compliance Moderator Clarification Request" %}</span>
                         <span class="text-muted small ms-auto">{{ pending_info_request.created_at|date:"d M Y, H:i" }}</span>
                     </div>
                     <h6 class="fw-bold text-dark mb-1">{{ pending_info_request.details.title|default:"Information / Document Request" }}</h6>
@@ -169,16 +169,16 @@
                     <form method="post" action="{% url 'reports:fulfill_info_request' report.reference_number pending_info_request.id %}" enctype="multipart/form-data" class="bg-white p-3 rounded border">
                         {% csrf_token %}
                         <label class="form-label small fw-semibold text-dark">Your Response Statement <span class="text-danger">*</span></label>
-                        <textarea name="response_statement" rows="3" class="form-control form-control-sm mb-3" placeholder="Provide the requested clarification or explanation..." required></textarea>
+                        <textarea name="response_statement" rows="3" class="form-control form-control-sm mb-3" placeholder="{% trans "Provide the requested clarification or explanation..." %}" required></textarea>
                         
                         <div class="row g-2 align-items-end mb-3">
                             <div class="col-sm-8">
-                                <label class="form-label small fw-semibold text-dark">Attach Document / Evidence (Optional)</label>
+                                <label class="form-label small fw-semibold text-dark">{% trans "Attach Document / Evidence (Optional)" %}</label>
                                 <input type="file" name="response_file" class="form-control form-control-sm" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx,.webp">
                             </div>
                             <div class="col-sm-4 text-end">
                                 <button type="submit" class="btn btn-primary btn-sm w-100 py-1.5 fw-semibold">
-                                    Submit Response &rarr;
+                                    {% trans "Submit Response &rarr;" %}
                                 </button>
                             </div>
                         </div>
@@ -212,7 +212,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                         </svg>
-                        <span class="small fw-semibold text-muted text-uppercase">Target Subject</span>
+                        <span class="small fw-semibold text-muted text-uppercase">{% trans "Target Subject" %}</span>
                     </div>
                     {# Name + photo row (Mobile-optimized) #}
                     <div class="d-flex align-items-start justify-content-between gap-2 gap-sm-3 mb-2">
@@ -242,7 +242,7 @@
                                 <label for="subjectPhotoInput"
                                        class="vng-subject-photo-box d-block rounded-3 overflow-hidden position-relative"
                                        style="cursor:pointer;"
-                                       title="Click to upload subject photo">
+                                       title="{% trans "Click to upload subject photo" %}">
                                     {% if report.target_subject.photo %}
                                     <img src="{{ report.target_subject.photo.url }}"
                                          alt="Photo of {{ report.target_subject.name }}"
@@ -254,7 +254,7 @@
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5">
                                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                                         </svg>
-                                        <span class="mt-1" style="font-size:8.5px;color:#94A3B8;font-weight:700;letter-spacing:.02em;white-space:nowrap;line-height:1;">ADD PHOTO</span>
+                                        <span class="mt-1" style="font-size:8.5px;color:#94A3B8;font-weight:700;letter-spacing:.02em;white-space:nowrap;line-height:1;">{% trans "ADD PHOTO" %}</span>
                                     </div>
                                     {% endif %}
                                     <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
@@ -295,11 +295,11 @@
 
                     {% if suspect_context.bank_name or suspect_context.location or suspect_context.state or suspect_context.city %}
                     <hr class="my-3">
-                    <p class="small fw-semibold text-muted text-uppercase mb-2">Suspect Context</p>
+                    <p class="small fw-semibold text-muted text-uppercase mb-2">{% trans "Suspect Context" %}</p>
                     <div class="row g-2 small">
                         {% if suspect_context.bank_name or suspect_context.bank_account %}
                         <div class="col-sm-6">
-                            <span class="text-muted">Associated Bank:</span>
+                            <span class="text-muted">{% trans "Associated Bank:" %}</span>
                             <span class="fw-semibold ms-1">{{ suspect_context.bank_name|default:"Financial Institution" }}</span>
                             {% if suspect_context.bank_account %}
                             <div class="font-monospace text-danger fw-semibold mt-1">{{ report.masked_bank_account|default:suspect_context.bank_account }}</div>
@@ -311,7 +311,7 @@
                         {% endif %}
                         {% if suspect_context.state or suspect_context.city or suspect_context.location %}
                         <div class="col-sm-6">
-                            <span class="text-muted">Location:</span>
+                            <span class="text-muted">{% trans "Location:" %}</span>
                             <span class="fw-semibold ms-1">
                                 {{ suspect_context.location }}{% if suspect_context.location and suspect_context.city %}, {% endif %}{{ suspect_context.city }}{% if suspect_context.city and suspect_context.state %}, {% endif %}{{ suspect_context.state }}
                             </span>
@@ -325,14 +325,14 @@
             {# Allegation card #}
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-bottom py-3">
-                    <span class="small fw-semibold text-muted text-uppercase">Allegation Details</span>
+                    <span class="small fw-semibold text-muted text-uppercase">{% trans "Allegation Details" %}</span>
                 </div>
                 <div class="card-body p-4">
                     <div class="p-3 rounded" style="background:#F8FAFC;border-left:3px solid var(--vng-primary);">
                         {{ report.allegation|linebreaks }}
                     </div>
                     <p class="small text-muted mt-2 mb-0">
-                        <strong>Notice:</strong> This is an unverified allegation submitted by a member. {{ site_config.site_name|default:"VerifyNG" }} does not confirm the accuracy of this claim.
+                        <strong>{% trans "Notice:" %}</strong> This is an unverified allegation submitted by a member. {{ site_config.site_name|default:"VerifyNG" }} does not confirm the accuracy of this claim.
                     </p>
                 </div>
             </div>
@@ -340,7 +340,7 @@
             {# Evidence card #}
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span class="small fw-semibold text-muted text-uppercase">Attached Evidence</span>
+                    <span class="small fw-semibold text-muted text-uppercase">{% trans "Attached Evidence" %}</span>
                     <span class="badge bg-light text-dark">{{ report.evidence_files.count }} file{{ report.evidence_files.count|pluralize }}</span>
                 </div>
                 <div class="card-body p-0">
@@ -349,9 +349,9 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Type</th>
-                                    <th>Description</th>
-                                    <th>Access</th>
+                                    <th>{% trans "Type" %}</th>
+                                    <th>{% trans "Description" %}</th>
+                                    <th>{% trans "Access" %}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -362,18 +362,18 @@
                                     <td class="small text-muted">{{ item.description|default:"No description" }}</td>
                                     <td>
                                         {% if item.is_confidential %}
-                                            <span class="badge bg-danger">Confidential</span>
+                                            <span class="badge bg-danger">{% trans "Confidential" %}</span>
                                         {% else %}
-                                            <span class="badge bg-success">Public</span>
+                                            <span class="badge bg-success">{% trans "Public" %}</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         <div class="d-inline-flex align-items-center gap-2">
                                             <a href="{% url 'reports:evidence_download' item.id %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
-                                                View Evidence &rarr;
+                                                {% trans "View Evidence &rarr;" %}
                                             </a>
-                                            <a href="{% url 'reports:evidence_download' item.id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="Download directly">
-                                                Download
+                                            <a href="{% url 'reports:evidence_download' item.id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="{% trans "Download directly" %}">
+                                                {% trans "Download" %}
                                             </a>
                                         </div>
                                     </td>
@@ -384,7 +384,7 @@
                     </div>
                     {% else %}
                     <div class="text-center py-4">
-                        <p class="small text-muted mb-0">No evidence files attached to this report.</p>
+                        <p class="small text-muted mb-0">{% trans "No evidence files attached to this report." %}</p>
                     </div>
                     {% endif %}
                 </div>
@@ -395,13 +395,13 @@
             {% if report.state == 'submitted' or report.state == 'under_review' %}
             <div class="card border-0 shadow-sm mb-4">
             <div class="card-header bg-white border-bottom py-3">
-                <span class="small fw-semibold text-muted text-uppercase">Add More Evidence</span>
+                <span class="small fw-semibold text-muted text-uppercase">{% trans "Add More Evidence" %}</span>
             </div>
             <div class="card-body">
-                <p class="text-muted mb-3">Upload additional supporting documents. Label each file clearly so moderators know what they are looking at. You can return to this page to add more.</p>
+                <p class="text-muted mb-3">{% trans "Upload additional supporting documents. Label each file clearly so moderators know what they are looking at. You can return to this page to add more." %}</p>
                 <div class="d-flex align-items-start gap-2 rounded-2 px-3 py-2 mb-3" style="background:#EAF1FF;border-left:3px solid #2457D6;">
                 <svg class="flex-shrink-0 mt-1" width="14" height="14" fill="none" stroke="#2457D6" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
-                <p class="small mb-0" style="color:#17233B;">Accepted formats: JPEG, PNG, WebP, PDF — max 10 MB per file. If you have multiple related documents, scan them into a single PDF before uploading.</p>
+                <p class="small mb-0" style="color:#17233B;">{% trans "Accepted formats: JPEG, PNG, WebP, PDF — max 10 MB per file. If you have multiple related documents, scan them into a single PDF before uploading." %}</p>
                 </div>
                 <form method="post"
                     action="{% url 'reports:upload_evidence' report.reference_number %}"
@@ -411,28 +411,28 @@
                 {% csrf_token %}
                 <div class="row g-3 align-items-end">
                     <div class="col-md-4">
-                    <label class="form-label small fw-semibold">File type</label>
+                    <label class="form-label small fw-semibold">{% trans "File type" %}</label>
                     <select name="file_type" class="form-select form-select-sm">
-                        <option value="screenshot">Screenshot / Image</option>
-                        <option value="document">Document / PDF</option>
-                        <option value="receipt">Payment Receipt</option>
-                        <option value="chat_log">Chat Log</option>
-                        <option value="other">Other</option>
+                        <option value="screenshot">{% trans "Screenshot / Image" %}</option>
+                        <option value="document">{% trans "Document / PDF" %}</option>
+                        <option value="receipt">{% trans "Payment Receipt" %}</option>
+                        <option value="chat_log">{% trans "Chat Log" %}</option>
+                        <option value="other">{% trans "Other" %}</option>
                     </select>
                     </div>
                     <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Description <span class="text-muted fw-normal">(optional)</span></label>
-                    <input type="text" name="description" class="form-control form-control-sm" placeholder="Brief note about this file" maxlength="255">
+                    <label class="form-label small fw-semibold">Description <span class="text-muted fw-normal">{% trans "(optional)" %}</span></label>
+                    <input type="text" name="description" class="form-control form-control-sm" placeholder="{% trans "Brief note about this file" %}" maxlength="255">
                     </div>
                     <div class="col-md-4">
-                    <label class="form-label small fw-semibold">File</label>
+                    <label class="form-label small fw-semibold">{% trans "File" %}</label>
                     <input type="file" name="evidence_file" class="form-control form-control-sm"
                             accept=".jpg,.jpeg,.png,.webp,.pdf" required>
                     </div>
                 </div>
                 <div class="mt-3">
                     <button type="submit" class="btn btn-primary btn-sm" :disabled="uploading">
-                    <span x-show="!uploading">Upload Evidence</span>
+                    <span x-show="!uploading">{% trans "Upload Evidence" %}</span>
                     <span x-show="uploading" x-cloak>
                         <span class="spinner-border spinner-border-sm me-1"></span>Uploading…
                     </span>
@@ -451,12 +451,12 @@
                     <span class="small fw-semibold text-muted text-uppercase">Right of Response &amp; Defense Statements ({{ disputes.count }})</span>
                     {% if can_dispute %}
                         <a href="{% url 'reports:create_dispute' report.reference_number %}" class="btn btn-sm btn-outline-danger py-1 px-2.5">
-                            Submit Right of Response / Defense
+                            {% trans "Submit Right of Response / Defense" %}
                         </a>
                     {% elif complainant_rebuttal %}
-                        <span class="badge bg-secondary text-wrap text-start text-sm-end" style="line-height:1.35; font-size:0.75rem;">Pleadings Closed &bull; Awaiting Adjudication</span>
+                        <span class="badge bg-secondary text-wrap text-start text-sm-end" style="line-height:1.35; font-size:0.75rem;">{% trans "Pleadings Closed &bull; Awaiting Adjudication" %}</span>
                     {% elif user_has_disputed %}
-                        <span class="badge bg-info text-dark text-wrap text-start text-sm-end" style="line-height:1.35; font-size:0.75rem;">Defense on Record &bull; Awaiting Rebuttal</span>
+                        <span class="badge bg-info text-dark text-wrap text-start text-sm-end" style="line-height:1.35; font-size:0.75rem;">{% trans "Defense on Record &bull; Awaiting Rebuttal" %}</span>
                     {% endif %}
                 </div>
                 <div class="card-body p-3 p-md-4">
@@ -469,11 +469,11 @@
                             </div>
                             <div>
                                 {% if d.status == 'opened' %}
-                                    <span class="badge bg-warning text-dark">Under Review</span>
+                                    <span class="badge bg-warning text-dark">{% trans "Under Review" %}</span>
                                 {% elif d.status == 'accepted' %}
-                                    <span class="badge bg-success">Defense Accepted</span>
+                                    <span class="badge bg-success">{% trans "Defense Accepted" %}</span>
                                 {% elif d.status == 'rejected' %}
-                                    <span class="badge bg-danger">Defense Rejected</span>
+                                    <span class="badge bg-danger">{% trans "Defense Rejected" %}</span>
                                 {% else %}
                                     <span class="badge bg-secondary">{{ d.get_status_display }}</span>
                                 {% endif %}
@@ -483,14 +483,14 @@
                         {% if d.counter_evidence %}
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded bg-white border small">
                             <span class="text-muted text-truncate" style="max-width:320px;">
-                                <strong>Counter-Evidence:</strong> {{ d.counter_evidence.name|cut:"disputes/" }}
+                                <strong>{% trans "Counter-Evidence:" %}</strong> {{ d.counter_evidence.name|cut:"disputes/" }}
                             </span>
                             <div class="d-inline-flex align-items-center gap-1">
                                 <a href="{% url 'reports:dispute_counter_evidence' d.id %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-1 px-2">
-                                    View File &rarr;
+                                    {% trans "View File &rarr;" %}
                                 </a>
-                                <a href="{% url 'reports:dispute_counter_evidence' d.id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download counter-evidence">
-                                    Download
+                                <a href="{% url 'reports:dispute_counter_evidence' d.id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2" title="{% trans "Download counter-evidence" %}">
+                                    {% trans "Download" %}
                                 </a>
                             </div>
                         </div>
@@ -507,13 +507,13 @@
                 <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div class="d-flex align-items-center gap-2">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                        <span class="small fw-semibold text-muted text-uppercase">Complainant Final Rebuttal (Pleadings Closed)</span>
+                        <span class="small fw-semibold text-muted text-uppercase">{% trans "Complainant Final Rebuttal (Pleadings Closed)" %}</span>
                     </div>
-                    <span class="badge bg-secondary text-wrap">Round 2 Complete</span>
+                    <span class="badge bg-secondary text-wrap">{% trans "Round 2 Complete" %}</span>
                 </div>
                 <div class="card-body p-3 p-md-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold small text-dark">Formal Rebuttal Statement</span>
+                        <span class="fw-bold small text-dark">{% trans "Formal Rebuttal Statement" %}</span>
                         <span class="text-muted small" style="font-size:0.8rem;">{{ complainant_rebuttal.submitted_at|date:"d M Y, H:i" }}</span>
                     </div>
                     <div class="p-3 rounded bg-light border small mb-3" style="white-space:pre-wrap;line-height:1.6;color:#1E293B;">{{ complainant_rebuttal.statement }}</div>
@@ -521,20 +521,20 @@
                     {% if complainant_rebuttal.evidence_id %}
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded bg-white border small">
                         <span class="text-muted text-truncate" style="max-width:320px;">
-                            <strong>Rebuttal Proof:</strong> {{ complainant_rebuttal.evidence_name|default:"Document Attached" }}
+                            <strong>{% trans "Rebuttal Proof:" %}</strong> {{ complainant_rebuttal.evidence_name|default:"Document Attached" }}
                         </span>
                         <div class="d-inline-flex align-items-center gap-1">
                             <a href="{% url 'reports:evidence_download' complainant_rebuttal.evidence_id %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-1 px-2">
-                                View Evidence &rarr;
+                                {% trans "View Evidence &rarr;" %}
                             </a>
-                            <a href="{% url 'reports:evidence_download' complainant_rebuttal.evidence_id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download evidence">
-                                Download
+                            <a href="{% url 'reports:evidence_download' complainant_rebuttal.evidence_id %}?download=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2" title="{% trans "Download evidence" %}">
+                                {% trans "Download" %}
                             </a>
                         </div>
                     </div>
                     {% endif %}
                     <div class="mt-2 text-muted small" style="font-size:0.75rem;">
-                        <em>Evidentiary pleadings are now formally closed. Case is pending compliance moderator review and adjudication.</em>
+                        <em>{% trans "Evidentiary pleadings are now formally closed. Case is pending compliance moderator review and adjudication." %}</em>
                     </div>
                 </div>
             </div>
@@ -543,8 +543,8 @@
             {# Moderator quick link #}
             {% if is_moderator %}
             <div class="d-flex justify-content-between align-items-center p-3 rounded" style="background:#EAF1FF;">
-                <span class="small fw-semibold" style="color:var(--vng-primary);">You are viewing this as a Moderator</span>
-                <a href="{% url 'reports:moderation_queue' %}" class="btn btn-sm btn-primary">Open Moderation Desk &rarr;</a>
+                <span class="small fw-semibold" style="color:var(--vng-primary);">{% trans "You are viewing this as a Moderator" %}</span>
+                <a href="{% url 'reports:moderation_queue' %}" class="btn btn-sm btn-primary">{% trans "Open Moderation Desk &rarr;" %}</a>
             </div>
             {% endif %}
         </div>
@@ -552,11 +552,11 @@
         {# ── Sidebar ── #}
         <div class="col-lg-4">
                         <div class="vng-card p-4 mb-3">
-                <p class="small fw-semibold text-muted text-uppercase mb-3">Report Summary</p>
+                <p class="small fw-semibold text-muted text-uppercase mb-3">{% trans "Report Summary" %}</p>
 
                 {# ── Reference ── #}
                 <div class="mb-3">
-                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">REFERENCE</p>
+                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">{% trans "REFERENCE" %}</p>
                     <div class="d-flex align-items-center gap-2">
                         <svg width="13" height="13" fill="none" stroke="#2457D6" stroke-width="2" viewBox="0 0 24 24"><path d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
                         <span class="font-monospace fw-semibold small" style="color:#17233B;letter-spacing:.03em;">{{ report.reference_number }}</span>
@@ -567,7 +567,7 @@
 
                 {# ── Submitted ── #}
                 <div class="mb-3">
-                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">SUBMITTED</p>
+                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">{% trans "SUBMITTED" %}</p>
                     <div class="d-flex align-items-center gap-2">
                         <svg width="13" height="13" fill="none" stroke="#64748B" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
                         <span class="small" style="color:#17233B;">{{ report.created_at|date:"M j, Y" }}</span>
@@ -578,7 +578,7 @@
 
                 {# ── Status ── #}
                 <div>
-                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">STATUS</p>
+                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">{% trans "STATUS" %}</p>
                     <div class="d-flex align-items-center gap-2">
                         {% if report.state == 'published' %}
                             <span style="width:8px;height:8px;border-radius:50%;background:#16A34A;display:inline-block;flex-shrink:0;"></span>
@@ -607,7 +607,7 @@
 
                 {# ── Financial Loss ── #}
                 <div>
-                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">FINANCIAL LOSS CLAIMED</p>
+                    <p class="small text-muted mb-1" style="font-size:11px;letter-spacing:.04em;">{% trans "FINANCIAL LOSS CLAIMED" %}</p>
                     <div class="d-flex align-items-center gap-2">
                         <svg width="14" height="14" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                         <span class="fs-5 fw-bold text-danger">{{ report.amount_lost_formatted }}</span>
@@ -631,48 +631,48 @@
                             {% endif %}
                         </div>
                         <div>
-                            <h6 class="mb-0 fw-bold" style="color:#0F172A;font-size:15px;letter-spacing:-0.01em;">Merchant Due Process Desk</h6>
+                            <h6 class="mb-0 fw-bold" style="color:#0F172A;font-size:15px;letter-spacing:-0.01em;">{% trans "Merchant Due Process Desk" %}</h6>
                             {% if report.state == 'resolved' %}
-                                <span class="badge" style="background:rgba(22,163,74,0.15);color:#15803D;font-size:11px;font-weight:700;letter-spacing:.03em;">DISPUTE RESOLVED &bull; SEAL ACTIVE</span>
+                                <span class="badge" style="background:rgba(22,163,74,0.15);color:#15803D;font-size:11px;font-weight:700;letter-spacing:.03em;">{% trans "DISPUTE RESOLVED &bull; SEAL ACTIVE" %}</span>
                             {% elif user_has_disputed %}
-                                <span class="badge" style="background:rgba(124,58,237,0.15);color:#6D28D9;font-size:11px;font-weight:700;letter-spacing:.03em;">DEFENSE UNDER REVIEW</span>
+                                <span class="badge" style="background:rgba(124,58,237,0.15);color:#6D28D9;font-size:11px;font-weight:700;letter-spacing:.03em;">{% trans "DEFENSE UNDER REVIEW" %}</span>
                             {% else %}
-                                <span class="badge" style="background:rgba(217,119,6,0.15);color:#B45309;font-size:11px;font-weight:700;letter-spacing:.03em;">ACTION REQUIRED &bull; FAIR HEARING OPEN</span>
+                                <span class="badge" style="background:rgba(217,119,6,0.15);color:#B45309;font-size:11px;font-weight:700;letter-spacing:.03em;">{% trans "ACTION REQUIRED &bull; FAIR HEARING OPEN" %}</span>
                             {% endif %}
                         </div>
                     </div>
 
                     {% if report.state == 'resolved' %}
                         <p class="small text-muted mb-3" style="font-size:13px;line-height:1.6;">
-                            <strong class="d-block text-success mb-1" style="font-size:13.5px;">Dispute Settled Satisfactorily</strong>
-                            <span>The customer or mediation compliance team has confirmed that this transaction dispute has been settled satisfactorily.</span>
+                            <strong class="d-block text-success mb-1" style="font-size:13.5px;">{% trans "Dispute Settled Satisfactorily" %}</strong>
+                            <span>{% trans "The customer or mediation compliance team has confirmed that this transaction dispute has been settled satisfactorily." %}</span>
                         </p>
                         {% if disputed_merchant %}
                         <a href="{% url 'public_merchant_trust' disputed_merchant.store_slug %}" target="_blank" class="btn btn-outline-success w-100 fw-bold py-2 mb-2 d-flex align-items-center justify-content-center gap-1.5 shadow-sm">
-                            <span>View Live Store Trust Seal &rarr;</span>
+                            <span>{% trans "View Live Store Trust Seal &rarr;" %}</span>
                         </a>
                         {% endif %}
                         <a href="{% url 'dashboard:index' %}" class="btn btn-light w-100 border text-muted small fw-semibold py-1.5">
-                            Return to Dashboard
+                            {% trans "Return to Dashboard" %}
                         </a>
                     {% else %}
                         <p class="small text-muted mb-3" style="font-size:13px;line-height:1.6;">
-                            <strong class="d-block text-dark mb-1" style="font-size:13.5px;">Customer Order Dispute Filed</strong>
-                            <span>A customer has lodged a dispute regarding an order fulfillment or payment. VerifyNG provides you with fair hearing due process to respond, upload waybills, proof of delivery, or refund receipts.</span>
+                            <strong class="d-block text-dark mb-1" style="font-size:13.5px;">{% trans "Customer Order Dispute Filed" %}</strong>
+                            <span>{% trans "A customer has lodged a dispute regarding an order fulfillment or payment. VerifyNG provides you with fair hearing due process to respond, upload waybills, proof of delivery, or refund receipts." %}</span>
                         </p>
 
                         <ul class="list-unstyled small text-muted mb-3" style="font-size:12.5px;line-height:1.65;">
                             <li class="d-flex align-items-start gap-2 mb-2">
                                 <svg width="15" height="15" class="text-warning mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                                <span><strong>Fair Hearing Window:</strong> You have 7 days to register your defense before any administrative or public trust determinations are made.</span>
+                                <span><strong>{% trans "Fair Hearing Window:" %}</strong> You have 7 days to register your defense before any administrative or public trust determinations are made.</span>
                             </li>
                             <li class="d-flex align-items-start gap-2 mb-2">
                                 <svg width="15" height="15" class="text-warning mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                                <span><strong>Proof of Resolution:</strong> If this was a delivery delay or miscommunication, you can submit delivery confirmation or bank transfer receipt to settle the claim.</span>
+                                <span><strong>{% trans "Proof of Resolution:" %}</strong> If this was a delivery delay or miscommunication, you can submit delivery confirmation or bank transfer receipt to settle the claim.</span>
                             </li>
                             <li class="d-flex align-items-start gap-2">
                                 <svg width="15" height="15" class="text-warning mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                                <span><strong>Seal Standing:</strong> Once resolved, your store's Verified Seal immediately restores to full active standing.</span>
+                                <span><strong>{% trans "Seal Standing:" %}</strong> Once resolved, your store's Verified Seal immediately restores to full active standing.</span>
                             </li>
                         </ul>
 
@@ -683,7 +683,7 @@
                             </a>
                         {% elif user_has_disputed %}
                             <div class="alert alert-secondary py-2 px-3 mb-0 small text-center rounded">
-                                <strong>Defense on record.</strong> Compliance moderators and the buyer can review your submitted evidence in the timeline.
+                                <strong>{% trans "Defense on record." %}</strong> Compliance moderators and the buyer can review your submitted evidence in the timeline.
                             </div>
                         {% endif %}
                     {% endif %}
@@ -700,20 +700,20 @@
                             <h6 class="mb-0 fw-bold" style="color:#0F172A;font-size:15px;letter-spacing:-0.01em;">
                                 {% if is_merchant_dispute %}Commercial Dispute Settled{% else %}Case Resolved &amp; Closed{% endif %}
                             </h6>
-                            <span class="badge" style="background:rgba(22,163,74,0.15);color:#15803D;font-size:11px;font-weight:700;letter-spacing:.03em;">SETTLEMENT CONFIRMED</span>
+                            <span class="badge" style="background:rgba(22,163,74,0.15);color:#15803D;font-size:11px;font-weight:700;letter-spacing:.03em;">{% trans "SETTLEMENT CONFIRMED" %}</span>
                         </div>
                     </div>
 
                     <p class="small text-muted mb-3" style="font-size:13px;line-height:1.6;">
-                        <strong class="d-block text-success mb-1" style="font-size:13.5px;">This matter has been resolved.</strong>
-                        <span>The dispute between the parties has been settled satisfactorily. Formal police petitions and bank account freezing enforcement requests are closed for resolved cases.</span>
+                        <strong class="d-block text-success mb-1" style="font-size:13.5px;">{% trans "This matter has been resolved." %}</strong>
+                        <span>{% trans "The dispute between the parties has been settled satisfactorily. Formal police petitions and bank account freezing enforcement requests are closed for resolved cases." %}</span>
                     </p>
 
                     {% if has_unlocked_dossier or request.user.is_staff %}
                         <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3" style="font-size:12px;border-radius:8px;">
                             <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             <div>
-                                <strong>Archived Case Documentation on File</strong>
+                                <strong>{% trans "Archived Case Documentation on File" %}</strong>
                                 {% if active_dossier %}
                                 <div class="text-muted" style="font-size:11px;">Tracking ID: <code>{{ active_dossier.tracking_id }}</code></div>
                                 {% endif %}
@@ -734,32 +734,32 @@
                             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                         </div>
                         <div>
-                            <h6 class="mb-0 fw-bold" style="color:#0F172A;font-size:15px;letter-spacing:-0.01em;">Police Petition &amp; Bank Freezing Letter</h6>
-                            <span class="badge" style="background:rgba(220,38,38,0.12);color:#B91C1C;font-size:11px;font-weight:700;letter-spacing:.03em;">INSTANT LEGAL PETITION</span>
+                            <h6 class="mb-0 fw-bold" style="color:#0F172A;font-size:15px;letter-spacing:-0.01em;">{% trans "Police Petition &amp; Bank Freezing Letter" %}</h6>
+                            <span class="badge" style="background:rgba(220,38,38,0.12);color:#B91C1C;font-size:11px;font-weight:700;letter-spacing:.03em;">{% trans "INSTANT LEGAL PETITION" %}</span>
                         </div>
                     </div>
 
                     <p class="small text-muted mb-3" style="font-size:13px;line-height:1.6;">
-                        <strong class="d-block text-dark mb-1" style="font-size:13.5px;">Skip paying ₦25,000–₦50,000 to a lawyer.</strong>
-                        <span>Generate an official, court-ready Petition Letter and Section 84 Evidence Package in 60 seconds to submit directly to the Police station (DPO / CID), EFCC, or your Bank to freeze the suspect's bank account and initiate fund recovery.</span>
+                        <strong class="d-block text-dark mb-1" style="font-size:13.5px;">{% trans "Skip paying ₦25,000–₦50,000 to a lawyer." %}</strong>
+                        <span>{% trans "Generate an official, court-ready Petition Letter and Section 84 Evidence Package in 60 seconds to submit directly to the Police station (DPO / CID), EFCC, or your Bank to freeze the suspect's bank account and initiate fund recovery." %}</span>
                     </p>
 
                     <ul class="list-unstyled small text-muted mb-3" style="font-size:12.5px;line-height:1.65;">
                         <li class="d-flex align-items-start gap-2 mb-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>Standard Police, EFCC &amp; Bank Petition:</strong> Formally addressed to the DPO, EFCC Zonal Office, or Bank Fraud Desk with legal demands for immediate Post-No-Debit (PND) account restriction, suspect investigation, and fund recall.</span>
+                            <span><strong>{% trans "Standard Police, EFCC &amp; Bank Petition:" %}</strong> Formally addressed to the DPO, EFCC Zonal Office, or Bank Fraud Desk with legal demands for immediate Post-No-Debit (PND) account restriction, suspect investigation, and fund recall.</span>
                         </li>
                         <li class="d-flex align-items-start gap-2 mb-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>Court-Admissible Section 84 Certificate:</strong> Certified under Section 84 of the Nigerian Evidence Act 2011 so Police investigators, prosecutors, and Courts accept your computer-printed proof without dispute.</span>
+                            <span><strong>{% trans "Court-Admissible Section 84 Certificate:" %}</strong> Certified under Section 84 of the Nigerian Evidence Act 2011 so Police investigators, prosecutors, and Courts accept your computer-printed proof without dispute.</span>
                         </li>
                         <li class="d-flex align-items-start gap-2 mb-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>Live Smartphone QR Verification:</strong> Police officers and bank branch managers can instantly scan the dynamic QR code on their phones to verify the document's digital seal and authenticity on the spot.</span>
+                            <span><strong>{% trans "Live Smartphone QR Verification:" %}</strong> Police officers and bank branch managers can instantly scan the dynamic QR code on their phones to verify the document's digital seal and authenticity on the spot.</span>
                         </li>
                         <li class="d-flex align-items-start gap-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>Forensic Timeline &amp; Attached Proofs:</strong> Chronological schedule of transaction dates, recipient bank accounts, suspect phone numbers, payment receipts, signed contracts, and chat logs.</span>
+                            <span><strong>{% trans "Forensic Timeline &amp; Attached Proofs:" %}</strong> Chronological schedule of transaction dates, recipient bank accounts, suspect phone numbers, payment receipts, signed contracts, and chat logs.</span>
                         </li>
                     </ul>
 
@@ -767,7 +767,7 @@
                         <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3" style="font-size:12px;border-radius:8px;">
                             <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             <div>
-                                <strong>Petition Package Ready to Print / Download</strong>
+                                <strong>{% trans "Petition Package Ready to Print / Download" %}</strong>
                                 {% if active_dossier %}
                                 <div class="text-muted" style="font-size:11px;">Tracking ID: <code>{{ active_dossier.tracking_id }}</code></div>
                                 {% endif %}
@@ -832,7 +832,7 @@
                                     State Loss Amount to Generate Petition
                                 </button>
                                 <small class="text-muted d-block text-center mt-2" style="font-size:11px;">
-                                    Evidence is on file. State your financial loss to generate your formal petition.
+                                    {% trans "Evidence is on file. State your financial loss to generate your formal petition." %}
                                 </small>
                             {% elif report.amount_lost and not report.evidence_files.exists %}
                                 <button type="button" class="btn btn-outline-danger w-100 fw-bold py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#dossierEvidenceGateModal">
@@ -848,7 +848,7 @@
                                     Add Loss &amp; Evidence to Generate Petition
                                 </button>
                                 <small class="text-muted d-block text-center mt-2" style="font-size:11px;">
-                                    Requires financial loss claim &amp; proof document
+                                    {% trans "Requires financial loss claim &amp; proof document" %}
                                 </small>
                             {% endif %}
                         {% endif %}
@@ -857,7 +857,7 @@
             {% endif %}
 
             <div class="vng-card p-4">
-                <p class="small fw-semibold text-muted text-uppercase mb-2">Platform Notice</p>
+                <p class="small fw-semibold text-muted text-uppercase mb-2">{% trans "Platform Notice" %}</p>
                 <p class="small text-muted mb-0">
                     {{ site_config.site_name|default:"VerifyNG" }} Verification Reports document alleged incidents submitted by verified members. Reports are moderated before publication. Subjects have the right to dispute any allegation.
                 </p>
@@ -877,15 +877,15 @@
                     <div class="d-flex align-items-center justify-content-center rounded-circle" style="width:34px;height:34px;background:rgba(220,38,38,0.1);color:#DC2626;">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                     </div>
-                    <h5 class="modal-title fw-bold" id="dossierEvidenceGateModalLabel" style="font-size:16px;">Complete Police Petition Requirements</h5>
+                    <h5 class="modal-title fw-bold" id="dossierEvidenceGateModalLabel" style="font-size:16px;">{% trans "Complete Police Petition Requirements" %}</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
             </div>
             <form action="{% url 'reports:dossier_prepare' report.reference_number %}" method="post" enctype="multipart/form-data" onsubmit="syncDossierAmount(this)">
                 {% csrf_token %}
                 <div class="modal-body p-4">
                     <p class="small text-muted mb-3" style="font-size:13px;line-height:1.5;">
-                        To generate an official legal evidence package under <strong>Section 84 of the Evidence Act 2011</strong>, the platform requires both the total financial loss and at least one evidentiary document (such as a bank debit alert, transfer receipt, signed contract or agreement document, or chat screenshot).
+                        To generate an official legal evidence package under <strong>{% trans "Section 84 of the Evidence Act 2011" %}</strong>, the platform requires both the total financial loss and at least one evidentiary document (such as a bank debit alert, transfer receipt, signed contract or agreement document, or chat screenshot).
                     </p>
 
                     {% if not report.amount_lost %}
@@ -897,7 +897,7 @@
                                    id="id_amount_lost_display" 
                                    class="form-control fw-semibold" 
                                    inputmode="decimal" 
-                                   placeholder="e.g. 50,000" 
+                                   placeholder="{% trans "e.g. 50,000" %}" 
                                    autocomplete="off"
                                    required 
                                    oninput="formatDossierAmount(this)">
@@ -909,7 +909,7 @@
                     <div class="p-3 mb-3 rounded bg-light border d-flex justify-content-between align-items-center gap-2">
                         <div class="d-flex align-items-center gap-2">
                             <svg width="16" height="16" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                            <span class="small text-muted">Loss Claim on Record:</span>
+                            <span class="small text-muted">{% trans "Loss Claim on Record:" %}</span>
                         </div>
                         <span class="small fw-bold text-danger">{{ report.amount_lost_formatted }}</span>
                     </div>
@@ -925,7 +925,7 @@
                     <div class="p-3 mb-3 rounded bg-light border d-flex justify-content-between align-items-center gap-2">
                         <div class="d-flex align-items-center gap-2">
                             <svg width="16" height="16" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                            <span class="small text-muted">Evidence Document on File:</span>
+                            <span class="small text-muted">{% trans "Evidence Document on File:" %}</span>
                         </div>
                         <span class="small fw-bold text-success">{{ report.evidence_files.count }} file(s) attached</span>
                     </div>
@@ -939,8 +939,8 @@
                     </div>
                 </div>
                 <div class="modal-footer bg-light py-2 px-4">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-sm btn-primary fw-bold">Save Details &amp; Continue &rarr;</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+                    <button type="submit" class="btn btn-sm btn-primary fw-bold">{% trans "Save Details &amp; Continue &rarr;" %}</button>
                 </div>
             </form>
         </div>
@@ -956,29 +956,29 @@
                     <div class="d-flex align-items-center justify-content-center rounded-circle" style="width:34px;height:34px;background:rgba(36,87,214,0.1);color:#2457D6;">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     </div>
-                    <h5 class="modal-title fw-bold" id="dossierPaymentModalLabel" style="font-size:16px;">Generate Official Police Petition &amp; Bank Freezing Letter</h5>
+                    <h5 class="modal-title fw-bold" id="dossierPaymentModalLabel" style="font-size:16px;">{% trans "Generate Official Police Petition &amp; Bank Freezing Letter" %}</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
             </div>
             
             <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
                 <div>
-                    <span class="small text-muted d-block" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;">OFFICIAL CERTIFICATION FEE</span>
+                    <span class="small text-muted d-block" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;">{% trans "OFFICIAL CERTIFICATION FEE" %}</span>
                     <strong class="text-dark fs-5">₦{{ dossier_price|default:1000|floatformat:0 }}</strong>
                 </div>
-                <span class="badge bg-danger py-2 px-3 fw-bold" style="font-size:11px;">Section 84 Certified</span>
+                <span class="badge bg-danger py-2 px-3 fw-bold" style="font-size:11px;">{% trans "Section 84 Certified" %}</span>
             </div>
 
             <!-- Payment Method Tabs -->
             <ul class="nav nav-tabs nav-fill px-3 pt-3" id="dossierPayTab" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active fw-semibold small" id="paystack-tab" data-bs-toggle="tab" data-bs-target="#paystackTabContent" type="button" role="tab" aria-selected="true">
-                        Instant Online (Paystack)
+                        {% trans "Instant Online (Paystack)" %}
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link fw-semibold small" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manualTabContent" type="button" role="tab" aria-selected="false">
-                        Direct Bank Transfer
+                        {% trans "Direct Bank Transfer" %}
                     </button>
                 </li>
             </ul>
@@ -987,7 +987,7 @@
                 <!-- Tab 1: Paystack Instant -->
                 <div class="tab-pane fade show active" id="paystackTabContent" role="tabpanel">
                     <p class="small text-muted mb-3" style="font-size:13px;line-height:1.5;">
-                        Fastest method: Pay securely via Paystack using <strong>ATM Card, Bank Transfer, USSD, or Barter</strong>. Your dossier is unlocked and ready to print <strong>immediately</strong> upon payment.
+                        Fastest method: Pay securely via Paystack using <strong>{% trans "ATM Card, Bank Transfer, USSD, or Barter" %}</strong>. Your dossier is unlocked and ready to print <strong>{% trans "immediately" %}</strong> upon payment.
                     </p>
                     <form action="{% url 'reports:dossier_request' report.reference_number %}" method="post">
                         {% csrf_token %}
@@ -998,14 +998,14 @@
                         </button>
                     </form>
                     <div class="text-center mt-2">
-                        <small class="text-muted" style="font-size:11px;">Secured by Paystack. Instant automated activation.</small>
+                        <small class="text-muted" style="font-size:11px;">{% trans "Secured by Paystack. Instant automated activation." %}</small>
                     </div>
                 </div>
 
                 <!-- Tab 2: Manual Bank Transfer -->
                 <div class="tab-pane fade" id="manualTabContent" role="tabpanel">
                     <p class="small text-muted mb-3" style="font-size:12px;line-height:1.5;">
-                        Pay directly to our designated corporate account and upload your payment receipt below for staff reconciliation.
+                        {% trans "Pay directly to our designated corporate account and upload your payment receipt below for staff reconciliation." %}
                     </p>
                     
                     <div class="p-3 rounded bg-light border mb-3">
@@ -1015,7 +1015,7 @@
                             <div class="col-4 text-muted">Account Name:</div>
                             <div class="col-8 fw-bold text-dark">{{ site_config.company_bank_account_name|default:company_bank_account_name|default:"VerifyNG Limited" }}</div>
                             <div class="col-4 text-muted">Account No:</div>
-                            <div class="col-8 fw-bold text-primary font-monospace fs-6">{% if site_config.company_bank_account_number %}{{ site_config.company_bank_account_number }}{% elif company_bank_account_number %}{{ company_bank_account_number }}{% else %}<span class="text-muted fw-normal" style="font-size:12px;">Contact Admin for Account No</span>{% endif %}</div>
+                            <div class="col-8 fw-bold text-primary font-monospace fs-6">{% if site_config.company_bank_account_number %}{{ site_config.company_bank_account_number }}{% elif company_bank_account_number %}{{ company_bank_account_number }}{% else %}<span class="text-muted fw-normal" style="font-size:12px;">{% trans "Contact Admin for Account No" %}</span>{% endif %}</div>
                         </div>
                     </div>
 
@@ -1044,7 +1044,7 @@
                         
                         <div class="mb-3">
                             <label for="id_manual_transfer_ref" class="form-label fw-bold small text-dark">Sender Name or Session ID <span class="text-danger">*</span></label>
-                            <input type="text" name="manual_transfer_ref" id="id_manual_transfer_ref" class="form-control form-control-sm" placeholder="e.g. Chukwuemeka Obi / NIP-9482749" required>
+                            <input type="text" name="manual_transfer_ref" id="id_manual_transfer_ref" class="form-control form-control-sm" placeholder="{% trans "e.g. Chukwuemeka Obi / NIP-9482749" %}" required>
                         </div>
 
                         <div class="mb-3">
@@ -1059,7 +1059,7 @@
                         </button>
                     </form>
                     <div class="text-center mt-2">
-                        <small class="text-muted" style="font-size:11px;">Reconciled by compliance staff during operating hours.</small>
+                        <small class="text-muted" style="font-size:11px;">{% trans "Reconciled by compliance staff during operating hours." %}</small>
                     </div>
                 </div>
             </div>
@@ -1078,27 +1078,27 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
           Confirm Dispute Settlement
         </h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
       </div>
       <form method="post" action="{% url 'reports:reporter_resolve_confirm' report.reference_number %}">
         {% csrf_token %}
         <div class="modal-body p-4">
           <div class="alert alert-light border small text-dark mb-3">
-            <strong>Case Ref:</strong> {{ report.reference_number }}<br>
-            <strong>Accused / Merchant:</strong> {{ report.target_subject.name|default:report.title }}
+            <strong>{% trans "Case Ref:" %}</strong> {{ report.reference_number }}<br>
+            <strong>{% trans "Accused / Merchant:" %}</strong> {{ report.target_subject.name|default:report.title }}
           </div>
           <p class="text-secondary small mb-3">
-            By confirming resolution, you certify that the merchant or respondent has rectified this complaint (e.g. issued a refund or fulfilled the order) to your satisfaction. The case status will be updated to <strong>Resolved</strong>.
+            By confirming resolution, you certify that the merchant or respondent has rectified this complaint (e.g. issued a refund or fulfilled the order) to your satisfaction. The case status will be updated to <strong>{% trans "Resolved" %}</strong>.
           </p>
           <div class="mb-3">
-            <label class="form-label small fw-bold text-dark">Resolution Notes / Details (Optional)</label>
-            <textarea name="resolution_notes" class="form-control form-control-sm" rows="3" placeholder="e.g. Received full refund of ₦35,000 via bank transfer on Tuesday..."></textarea>
+            <label class="form-label small fw-bold text-dark">{% trans "Resolution Notes / Details (Optional)" %}</label>
+            <textarea name="resolution_notes" class="form-control form-control-sm" rows="3" placeholder="{% trans "e.g. Received full refund of ₦35,000 via bank transfer on Tuesday..." %}"></textarea>
           </div>
         </div>
         <div class="modal-footer border-top bg-light py-2.5 px-4 rounded-bottom-4 d-flex justify-content-between">
-          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
           <button type="submit" class="btn btn-sm btn-success rounded-pill px-4 fw-bold">
-            Yes, Close as Resolved
+            {% trans "Yes, Close as Resolved" %}
           </button>
         </div>
       </form>

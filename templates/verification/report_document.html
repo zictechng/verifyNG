@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -391,7 +391,7 @@
             </div>
             <div class="meta-block">
                 <div class="reference-badge">{{ verification_request.reference_number }}</div>
-                <div class="meta-text">Status: <strong>Completed &amp; Validated</strong></div>
+                <div class="meta-text">Status: <strong>{% trans "Completed &amp; Validated" %}</strong></div>
                 <div class="meta-text">Issued: {{ verification_request.result.verified_at|date:"F j, Y" }}</div>
             </div>
         </div>
@@ -402,32 +402,32 @@
                 <div class="outcome-banner outcome-verified">
                     <div class="outcome-icon">&#10003;</div>
                     <div class="outcome-content">
-                        <h4>VERDICT: VERIFIED &amp; AUTHENTIC</h4>
-                        <p>All evaluated documents and claims were authenticated against authoritative primary registry records.</p>
+                        <h4>{% trans "VERDICT: VERIFIED &amp; AUTHENTIC" %}</h4>
+                        <p>{% trans "All evaluated documents and claims were authenticated against authoritative primary registry records." %}</p>
                     </div>
                 </div>
             {% elif outcome == 'flagged' %}
                 <div class="outcome-banner outcome-flagged">
                     <div class="outcome-icon">!</div>
                     <div class="outcome-content">
-                        <h4>VERDICT: DISCREPANCIES / ADVERSE INDICATORS IDENTIFIED</h4>
-                        <p>Discrepancies, encumbrances, or name inconsistencies were identified during registry inspection.</p>
+                        <h4>{% trans "VERDICT: DISCREPANCIES / ADVERSE INDICATORS IDENTIFIED" %}</h4>
+                        <p>{% trans "Discrepancies, encumbrances, or name inconsistencies were identified during registry inspection." %}</p>
                     </div>
                 </div>
             {% elif outcome == 'unverified' %}
                 <div class="outcome-banner outcome-unverified">
                     <div class="outcome-icon">&#10005;</div>
                     <div class="outcome-content">
-                        <h4>VERDICT: UNVERIFIED / COUNTERFEIT DETECTED</h4>
-                        <p>The record could not be substantiated or evidence indicates counterfeit credentials.</p>
+                        <h4>{% trans "VERDICT: UNVERIFIED / COUNTERFEIT DETECTED" %}</h4>
+                        <p>{% trans "The record could not be substantiated or evidence indicates counterfeit credentials." %}</p>
                     </div>
                 </div>
             {% else %}
                 <div class="outcome-banner outcome-inconclusive">
                     <div class="outcome-icon">?</div>
                     <div class="outcome-content">
-                        <h4>VERDICT: INCONCLUSIVE RECORDS</h4>
-                        <p>Available registry records were insufficient to conclusively authenticate or refute the submission.</p>
+                        <h4>{% trans "VERDICT: INCONCLUSIVE RECORDS" %}</h4>
+                        <p>{% trans "Available registry records were insufficient to conclusively authenticate or refute the submission." %}</p>
                     </div>
                 </div>
             {% endif %}
@@ -438,27 +438,27 @@
         <table class="data-table">
             <tbody>
                 <tr>
-                    <th>Full Legal Name / Registered Title</th>
+                    <th>{% trans "Full Legal Name / Registered Title" %}</th>
                     <td><strong>{{ verification_request.target_subject.name |capfirst }}</strong></td>
                 </tr>
                 <tr>
-                    <th>Target Type</th>
+                    <th>{% trans "Target Type" %}</th>
                     <td>{{ verification_request.target_subject.get_type_display |capfirst }}</td>
                 </tr>
                 <tr>
-                    <th>Verification Category</th>
+                    <th>{% trans "Verification Category" %}</th>
                     <td>{{ verification_request.get_verification_type_display |capfirst }}</td>
                 </tr>
                 <tr>
-                    <th>Verification Reference ID</th>
+                    <th>{% trans "Verification Reference ID" %}</th>
                     <td style="font-family: monospace; font-weight: 600;">{{ verification_request.reference_number }}</td>
                 </tr>
                 <tr>
-                    <th>Date Requested</th>
+                    <th>{% trans "Date Requested" %}</th>
                     <td>{{ verification_request.created_at|date:"F j, Y, H:i" }}</td>
                 </tr>
                 <tr>
-                    <th>Date Completed</th>
+                    <th>{% trans "Date Completed" %}</th>
                     <td>{{ verification_request.result.verified_at|date:"F j, Y, H:i T" }}</td>
                 </tr>
             </tbody>
@@ -476,30 +476,30 @@
             <tbody>
                 {% if verification_request.result.details.registry_checked %}
                 <tr>
-                    <th>Primary Registry Checked</th>
+                    <th>{% trans "Primary Registry Checked" %}</th>
                     <td><strong>{{ verification_request.result.details.registry_checked }}</strong></td>
                 </tr>
                 {% endif %}
                 {% if verification_request.result.details.registration_ref %}
                 <tr>
-                    <th>Official Document / Title Reference</th>
+                    <th>{% trans "Official Document / Title Reference" %}</th>
                     <td style="font-family: monospace;">{{ verification_request.result.details.registration_ref }}</td>
                 </tr>
                 {% endif %}
                 {% if verification_request.result.details.confirmed_owner %}
                 <tr>
-                    <th>Verified Legal Owner / Awardee</th>
+                    <th>{% trans "Verified Legal Owner / Awardee" %}</th>
                     <td><strong>{{ verification_request.result.details.confirmed_owner }}</strong></td>
                 </tr>
                 {% endif %}
                 {% if verification_request.result.details.record_status %}
                 <tr>
-                    <th>Registry Record &amp; Encumbrance Status</th>
+                    <th>{% trans "Registry Record &amp; Encumbrance Status" %}</th>
                     <td>{{ verification_request.result.details.record_status |capfirst }}</td>
                 </tr>
                 {% endif %}
                 <tr>
-                    <th>Inspection &amp; Assessment Date</th>
+                    <th>{% trans "Inspection &amp; Assessment Date" %}</th>
                     <td>{{ verification_request.result.details.inspection_date|default:verification_request.result.verified_at|date:"d M Y" }}</td>
                 </tr>
             </tbody>
@@ -509,7 +509,7 @@
         {% if verification_request.result.details.officer_advisory %}
         <div class="section-heading">4. Officer Recommendation &amp; Transaction Advisory</div>
         <div class="advisory-box">
-            <strong style="color:#1E3A8A;font-size:13.5px;">Advisory Note:</strong>
+            <strong style="color:#1E3A8A;font-size:13.5px;">{% trans "Advisory Note:" %}</strong>
             <span style="font-size:13.5px;color:#1E3A8A;">{{ verification_request.result.details.officer_advisory }}</span>
         </div>
         {% endif %}
@@ -533,7 +533,7 @@
 
         <!-- Statutory Compliance & Confidentiality Notice -->
         <div class="disclaimer-box">
-            <strong style="color:#0F172A;font-size:13px;">Statutory Compliance &amp; Legal Notice:</strong>
+            <strong style="color:#0F172A;font-size:13px;">{% trans "Statutory Compliance &amp; Legal Notice:" %}</strong>
             <span style="font-size:13px;color:#334155;">
                 This document is an independent factual verification report conducted by {{ site_config.site_name|default:"VerifyNG" }} in accordance with the Nigeria Data Protection Act (NDPA) and applicable registry vetting protocols. It is issued solely for due-diligence purposes to authenticate transactional, identity, property, vehicle, or academic claims. It does not replace a statutory Police Clearance Certificate or UK DBS check.
             </span>

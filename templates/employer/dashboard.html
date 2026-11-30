@@ -1,8 +1,8 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 {% load humanize %}
 
-{% block title %}Employer Dashboard | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Employer Dashboard" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -10,9 +10,9 @@
     {# ── Header ─────────────────────────────────────────────────────────── #}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <span class="vng-badge-trust mb-2">{{profile.organization_type_display}} Portal</span>
+            <span class="vng-badge-trust mb-2">{% blocktrans with type=profile.organization_type_display %}{{ type }} Portal{% endblocktrans %}</span>
             <h1 class="h3 fw-bold mb-1">{{ profile.company_name }}</h1>
-            <p class="small text-muted mb-0">Report Misconduct, run background checks, verify workforce clearance certificates, and review bulk uploads.</p>
+            <p class="small text-muted mb-0">{% trans "Report Misconduct, run background checks, verify workforce clearance certificates, and review bulk uploads." %}</p>
         </div>
       
         <div class="d-flex gap-2 flex-wrap">
@@ -23,13 +23,13 @@
                     <line x1="20" y1="8" x2="20" y2="14"/>
                     <line x1="23" y1="11" x2="17" y2="11"/>
                 </svg>
-                + New Staff Check
+                {% trans "+ New Staff Check" %}
             </a>
             <a href="{% url 'employer:certificate_verify' %}" class="btn btn-outline-secondary btn-vng-sm d-inline-flex align-items-center">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
-                Verify Certificate
+                {% trans "Verify Certificate" %}
             </a>
 
             <a href="{% url 'employer:staff_misconduct_report' %}" class="btn btn-outline-danger btn-vng-sm d-inline-flex align-items-center">
@@ -37,7 +37,7 @@
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                     <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
-                Report Misconduct
+                {% trans "Report Misconduct" %}
             </a>
             
         </div>
@@ -56,10 +56,16 @@
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">Pre-Paid Payment Active</span>
-                            <span class="text-muted small">Ready to use anytime</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">{% trans "Pre-Paid Payment Active" %}</span>
+                            <span class="text-muted small">{% trans "Ready to use anytime" %}</span>
                         </div>
-                        <h6 class="mb-0 fw-bold text-dark">You have {{ unconsumed_employer_orders|length }} active payment{{ unconsumed_employer_orders|length|pluralize }} ready to use</h6>
+                        <h6 class="mb-0 fw-bold text-dark">
+                            {% if unconsumed_employer_orders|length == 1 %}
+                                {% trans "You have 1 active payment ready to use" %}
+                            {% else %}
+                                {% blocktrans with count=unconsumed_employer_orders|length %}You have {{ count }} active payments ready to use{% endblocktrans %}
+                            {% endif %}
+                        </h6>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -84,10 +90,10 @@
                 <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
             </svg>
             <div>
-                <div class="fw-semibold" style="color:#1E40AF;">CAC Verification Under Review</div>
+                <div class="fw-semibold" style="color:#1E40AF;">{% trans "CAC Verification Under Review" %}</div>
                 <div class="small" style="color:#1E40AF;">
-                    Your CAC incorporation certificate is currently under compliance review.
-                    <a href="{% url 'employer:profile' %}" style="color:#1E40AF;font-weight:600;text-decoration:underline;">View submission status &rarr;</a>
+                    {% trans "Your CAC incorporation certificate is currently under compliance review." %}
+                    <a href="{% url 'employer:profile' %}" style="color:#1E40AF;font-weight:600;text-decoration:underline;">{% trans "View submission status →" %}</a>
                 </div>
             </div>
         </div>
@@ -98,10 +104,10 @@
                 <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
             <div>
-                <div class="fw-semibold" style="color:#991B1B;">CAC Verification Declined</div>
+                <div class="fw-semibold" style="color:#991B1B;">{% trans "CAC Verification Declined" %}</div>
                 <div class="small" style="color:#991B1B;">
                     {{ profile.rejection_reason|default:"Your CAC credentials could not be validated." }}
-                    <a href="{% url 'employer:profile' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">Upload updated CAC proof &rarr;</a>
+                    <a href="{% url 'employer:profile' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">{% trans "Upload updated CAC proof →" %}</a>
                 </div>
             </div>
         </div>
@@ -113,11 +119,11 @@
                 <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
             <div>
-                <div class="fw-semibold" style="color:#92400E;">Company verification required</div>
+                <div class="fw-semibold" style="color:#92400E;">{% trans "Company verification required" %}</div>
                 <div class="small" style="color:#92400E;">
-                    Submit your CAC registration number and upload your certificate on your
-                    <a href="{% url 'employer:profile' %}" style="color:#92400E;font-weight:600;text-decoration:underline;">company profile</a>
-                    to verify your company.
+                    {% trans "Submit your CAC registration number and upload your certificate on your" %}
+                    <a href="{% url 'employer:profile' %}" style="color:#92400E;font-weight:600;text-decoration:underline;">{% trans "company profile" %}</a>
+                    {% trans "to verify your company." %}
                 </div>
             </div>
         </div>
@@ -130,25 +136,25 @@
         <div class="col-6 col-md-3">
             <a href="{% url 'employer:staff_check_list' %}" class="vng-card p-3 text-center h-100 d-block text-decoration-none">
                 <div class="fw-bold fs-3 text-primary mb-1">{{ staff_checks_total }}</div>
-                <div class="small text-muted">Staff Checks</div>
+                <div class="small text-muted">{% trans "Staff Checks" %}</div>
             </a>
         </div>
         <div class="col-6 col-md-3">
             <a href="{% url 'employer:staff_check_list' %}?status=pending" class="vng-card p-3 text-center h-100 d-block text-decoration-none">
                 <div class="fw-bold fs-3 mb-1" style="color:var(--vng-warning);">{{ staff_checks_pending }}</div>
-                <div class="small text-muted">Pending Checks</div>
+                <div class="small text-muted">{% trans "Pending Checks" %}</div>
             </a>
         </div>
         <div class="col-6 col-md-3">
             <a href="{% url 'employer:staff_check_list' %}?status=completed" class="vng-card p-3 text-center h-100 d-block text-decoration-none">
                 <div class="fw-bold fs-3 mb-1" style="color:var(--vng-success);">{{ staff_checks_completed }}</div>
-                <div class="small text-muted">Completed</div>
+                <div class="small text-muted">{% trans "Completed" %}</div>
             </a>
         </div>
         <div class="col-6 col-md-3">
             <a href="{% url 'verification:list' %}" class="vng-card p-3 text-center h-100 d-block text-decoration-none">
                 <div class="fw-bold fs-3 mb-1" style="color:var(--vng-teal);">{{ verifications_total|default:0 }}</div>
-                <div class="small text-muted">Verification</div>
+                <div class="small text-muted">{% trans "Verification" %}</div>
             </a>
         </div>
     </div>
@@ -156,8 +162,8 @@
     {# ── Recent Staff Checks ──────────────────────────────────────────────── #}
     <div class="vng-card mb-4">
         <div class="d-flex justify-content-between align-items-center p-4 pb-0">
-            <h2 class="h6 fw-bold mb-0">Recent Staff Checks</h2>
-            <a href="{% url 'employer:staff_check_list' %}" class="small text-primary fw-semibold">View all</a>
+            <h2 class="h6 fw-bold mb-0">{% trans "Recent Staff Checks" %}</h2>
+            <a href="{% url 'employer:staff_check_list' %}" class="small text-primary fw-semibold">{% trans "View all" %}</a>
         </div>
         <div class="p-4">
             {% if recent_checks %}
@@ -165,10 +171,10 @@
                 <table class="table table-sm mb-0" style="font-size:0.875rem;">
                     <thead>
                         <tr style="color:var(--vng-muted);border-bottom:2px solid var(--vng-border);">
-                            <th class="fw-semibold pb-2">Name</th>
-                            <th class="fw-semibold pb-2">Type</th>
-                            <th class="fw-semibold pb-2">Status</th>
-                            <th class="fw-semibold pb-2">Submitted</th>
+                            <th class="fw-semibold pb-2">{% trans "Name" %}</th>
+                            <th class="fw-semibold pb-2">{% trans "Type" %}</th>
+                            <th class="fw-semibold pb-2">{% trans "Status" %}</th>
+                            <th class="fw-semibold pb-2">{% trans "Submitted" %}</th>
                             <th class="fw-semibold pb-2"></th>
                         </tr>
                     </thead>
@@ -181,22 +187,22 @@
                             </td>
                             <td class="py-2">
                                 {% if check.status == 'completed' %}
-                                    <span class="badge bg-success">Completed</span>
+                                    <span class="badge bg-success">{% trans "Completed" %}</span>
                                 {% elif check.status == 'processing' %}
-                                    <span class="badge bg-primary">Processing</span>
+                                    <span class="badge bg-primary">{% trans "Processing" %}</span>
                                 {% elif check.status == 'failed' %}
-                                    <span class="badge bg-danger">Failed</span>
+                                    <span class="badge bg-danger">{% trans "Failed" %}</span>
                                 {% elif check.status == 'cancelled' %}
-                                    <span class="badge bg-secondary">Cancelled</span>
+                                    <span class="badge bg-secondary">{% trans "Cancelled" %}</span>
                                 {% else %}
-                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    <span class="badge bg-warning text-dark">{% trans "Pending" %}</span>
                                 {% endif %}
                             </td>
                             <td class="py-2 text-muted">{{ check.created_at|date:"d M Y" }}</td>
                             <td class="py-2">
                                 <a href="{% url 'employer:staff_check_detail' check.id %}"
                                    class="btn btn-vng-outline btn-sm" style="font-size:0.8rem;padding:0.25rem 0.6rem;">
-                                    View
+                                    {% trans "View" %}
                                 </a>
                             </td>
                         </tr>
@@ -209,8 +215,8 @@
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-3 opacity-50">
                     <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                 </svg>
-                <div class="fw-semibold mb-1">No staff checks yet</div>
-                <a href="{% url 'employer:staff_check_create' %}" class="btn btn-vng-primary btn-sm mt-2">Submit First Check</a>
+                <div class="fw-semibold mb-1">{% trans "No staff checks yet" %}</div>
+                <a href="{% url 'employer:staff_check_create' %}" class="btn btn-vng-primary btn-sm mt-2">{% trans "Submit First Check" %}</a>
             </div>
             {% endif %}
         </div>
@@ -228,8 +234,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="fw-semibold" style="color:var(--vng-ink);">Verify Certificate (TrustPass)</div>
-                        <div class="small text-muted">Instant online clearance check</div>
+                        <div class="fw-semibold" style="color:var(--vng-ink);">{% trans "Verify Certificate (TrustPass)" %}</div>
+                        <div class="small text-muted">{% trans "Instant online clearance check" %}</div>
                     </div>
                 </div>
             </a>
@@ -244,8 +250,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="fw-semibold" style="color:var(--vng-ink);">Staff Check</div>
-                        <div class="small text-muted">Single candidate vetting</div>
+                        <div class="fw-semibold" style="color:var(--vng-ink);">{% trans "Staff Check" %}</div>
+                        <div class="small text-muted">{% trans "Single candidate vetting" %}</div>
                     </div>
                 </div>
             </a>
@@ -260,8 +266,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="fw-semibold" style="color:var(--vng-ink);">Person Quick-Check</div>
-                        <div class="small text-muted">Lookup by phone or NIN</div>
+                        <div class="fw-semibold" style="color:var(--vng-ink);">{% trans "Person Quick-Check" %}</div>
+                        <div class="small text-muted">{% trans "Lookup by phone or NIN" %}</div>
                     </div>
                 </div>
             </a>
@@ -277,8 +283,8 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="fw-semibold" style="color:var(--vng-ink);">Bulk CSV Upload</div>
-                        <div class="small text-muted">Verify multiple candidates</div>
+                        <div class="fw-semibold" style="color:var(--vng-ink);">{% trans "Bulk CSV Upload" %}</div>
+                        <div class="small text-muted">{% trans "Verify multiple candidates" %}</div>
                     </div>
                 </div>
             </a>
@@ -294,8 +300,14 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="fw-semibold" style="color:var(--vng-ink);">Team Members</div>
-                        <div class="small text-muted">{{ team_count }} active member{{ team_count|pluralize }}</div>
+                        <div class="fw-semibold" style="color:var(--vng-ink);">{% trans "Team Members" %}</div>
+                        <div class="small text-muted">
+                            {% if team_count == 1 %}
+                                {% trans "1 active member" %}
+                            {% else %}
+                                {% blocktrans with count=team_count %}{{ count }} active members{% endblocktrans %}
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </a>
@@ -305,14 +317,14 @@
     {# ── Plan / Subscription Widget — Batch 9 ──────────────────────────── #}
     <div class="vng-card mb-4">
         <div class="d-flex justify-content-between align-items-center p-4 pb-0">
-            <h2 class="h6 fw-bold mb-0">Your Plan &amp; Quota</h2>
-            <a href="{% url 'payments:plans' %}" class="small text-primary fw-semibold">View all plans</a>
+            <h2 class="h6 fw-bold mb-0">{% trans "Your Plan & Quota" %}</h2>
+            <a href="{% url 'payments:plans' %}" class="small text-primary fw-semibold">{% trans "View all plans" %}</a>
         </div>
         <div class="p-4">
             {% if entitlement_reason == 'free_platform_mode' %}
             <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3" style="border-radius:var(--vng-radius-md);font-size:0.875rem;">
                 <i class="bi bi-gift-fill text-success fs-5"></i>
-                <span><strong>Platform Free Access Mode is Active!</strong> All background checks and verifications are currently unrestricted and free of charge.</span>
+                <span><strong>{% trans "Platform Free Access Mode is Active!" %}</strong> {% trans "All background checks and verifications are currently unrestricted and free of charge." %}</span>
             </div>
             {% endif %}
             {% if active_subscription %}
@@ -332,7 +344,7 @@
                         <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
                             <span class="badge bg-success">Active</span>
                             {% if active_subscription.plan.has_unlimited_checks %}
-                                <span class="small text-muted">Unlimited checks</span>
+                                <span class="small text-muted">{% trans "Unlimited checks" %}</span>
                             {% else %}
                                 <span class="small text-muted">
                                     {{ active_subscription.checks_used }} / {{ active_subscription.plan.check_limit }} checks used ({{ entitlement_info.remaining|default:0 }} remaining)
@@ -349,11 +361,11 @@
                 <div class="d-flex gap-2 flex-wrap">
                     {% if not active_subscription.plan.has_unlimited_checks %}
                     <a href="{% url 'payments:plans' %}" class="btn btn-vng-primary btn-vng-sm">
-                        Upgrade Plan
+                        {% trans "Upgrade Plan" %}
                     </a>
                     {% endif %}
                     <a href="{% url 'payments:my_subscription' %}" class="btn btn-vng-outline btn-vng-sm">
-                        Manage Subscription
+                        {% trans "Manage Subscription" %}
                     </a>
                 </div>
             </div>
@@ -367,13 +379,13 @@
                     <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
                 <span style="color:#92400E;">
-                    Your plan will not renew after
+                    {% trans "Your plan will not renew after" %}
                     {% if active_subscription.current_period_end %}
                         {{ active_subscription.current_period_end|date:"d M Y" }}.
                     {% else %}
-                        the current period.
+                        {% trans "the current period." %}
                     {% endif %}
-                    <a href="{% url 'payments:my_subscription' %}" style="color:#92400E;font-weight:600;">Reactivate</a>
+                    <a href="{% url 'payments:my_subscription' %}" style="color:#92400E;font-weight:600;">{% trans "Reactivate" %}</a>
                 </span>
             </div>
             {% endif %}
@@ -390,14 +402,14 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="fw-bold" style="color:var(--vng-ink);">Free Plan</div>
+                        <div class="fw-bold" style="color:var(--vng-ink);">{% trans "Free Plan" %}</div>
                         <div class="small text-muted mt-1">
-                            Upgrade to run more checks, unlock monitoring, and get priority support.
+                            {% trans "Upgrade to run more checks, unlock monitoring, and get priority support." %}
                         </div>
                     </div>
                 </div>
                 <a href="{% url 'payments:plans' %}" class="btn btn-vng-primary btn-vng-sm flex-shrink-0">
-                    View Plans &amp; Upgrade
+                    {% trans "View Plans & Upgrade" %}
                 </a>
             </div>
             {% endif %}

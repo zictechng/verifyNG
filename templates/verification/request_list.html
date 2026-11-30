@@ -1,7 +1,8 @@
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}My Verifications | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "My Verifications" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -10,15 +11,15 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
         <div>
             {% if request.user.role in 'employer,agency,business' %}
-                <a href="{% url 'employer:dashboard' %}" class="text-decoration-none small text-muted">&larr; Back to Dashboard</a>
+                <a href="{% url 'employer:dashboard' %}" class="text-decoration-none small text-muted">{% trans "← Back to Dashboard" %}</a>
             {% else %}
-                <a href="{% url 'dashboard:index' %}" class="text-decoration-none small text-muted">&larr; Back to Member Portal</a>
+                <a href="{% url 'dashboard:index' %}" class="text-decoration-none small text-muted">{% trans "← Back to Member Portal" %}</a>
             {% endif %}
-            <h1 class="h3 fw-bold mt-1 mb-0">My Verification Requests</h1>
-            <p class="small text-muted mb-0">Background and identity verifications submitted under your account.</p>
+            <h1 class="h3 fw-bold mt-1 mb-0">{% trans "My Verification Requests" %}</h1>
+            <p class="small text-muted mb-0">{% trans "Background and identity verifications submitted under your account." %}</p>
         </div>
         <a href="{% url 'verification:create' %}" class="btn btn-vng-primary btn-vng-sm align-self-start align-self-md-center">
-            + New Request
+            {% trans "+ New Request" %}
         </a>
     </div>
 
@@ -26,7 +27,7 @@
         {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
             </div>
         {% endfor %}
     {% endif %}
@@ -36,25 +37,25 @@
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center">
                 <div class="h4 fw-bold mb-0 text-primary">{{ paginator.count }}</div>
-                <div class="small text-muted">Total Requests</div>
+                <div class="small text-muted">{% trans "Total Requests" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center">
                 <div class="h4 fw-bold mb-0 text-success">{{ completed_count }}</div>
-                <div class="small text-muted">Completed</div>
+                <div class="small text-muted">{% trans "Completed" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center">
                 <div class="h4 fw-bold mb-0 text-warning">{{ in_progress_count }}</div>
-                <div class="small text-muted">In Progress</div>
+                <div class="small text-muted">{% trans "In Progress" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center">
                 <div class="h4 fw-bold mb-0 text-secondary">{{ pending_count }}</div>
-                <div class="small text-muted">Pending</div>
+                <div class="small text-muted">{% trans "Pending" %}</div>
             </div>
         </div>
     </div>
@@ -65,12 +66,12 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Reference</th>
-                        <th>Target Subject</th>
-                        <th class="d-none d-md-table-cell">Scope</th>
-                        <th>Status</th>
-                        <th class="d-none d-md-table-cell">Submitted</th>
-                        <th class="text-end">Action</th>
+                        <th>{% trans "Reference" %}</th>
+                        <th>{% trans "Target Subject" %}</th>
+                        <th class="d-none d-md-table-cell">{% trans "Scope" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th class="d-none d-md-table-cell">{% trans "Submitted" %}</th>
+                        <th class="text-end">{% trans "Action" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -85,13 +86,13 @@
                             <td>
                                 {% with s=r.status %}
                                     {% if s == 'completed' %}
-                                        <span class="badge bg-success">Completed</span>
+                                        <span class="badge bg-success">{% trans "Completed" %}</span>
                                     {% elif s == 'in_progress' %}
-                                        <span class="badge bg-warning text-dark">In Progress</span>
+                                        <span class="badge bg-warning text-dark">{% trans "In Progress" %}</span>
                                     {% elif s == 'rejected' %}
-                                        <span class="badge bg-danger">Declined</span>
+                                        <span class="badge bg-danger">{% trans "Declined" %}</span>
                                     {% else %}
-                                        <span class="badge bg-secondary">Pending</span>
+                                        <span class="badge bg-secondary">{% trans "Pending" %}</span>
                                     {% endif %}
                                 {% endwith %}
                             </td>
@@ -103,7 +104,7 @@
                                     </a>
                                     {% if r.status == 'completed' %}
                                     <a href="{% url 'verification:report' r.reference_number %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success" style="font-size:0.75rem;padding:0.25rem 0.6rem;min-height:29px;display:inline-flex;align-items:center;">
-                                        Report
+                                        {% trans "Report" %}
                                     </a>
                                     {% endif %}
                                 </div>
@@ -112,8 +113,8 @@
                     {% empty %}
                         <tr>
                             <td colspan="6" class="text-center py-5">
-                                <div class="text-muted mb-2">No verification requests submitted yet.</div>
-                                <a href="{% url 'verification:create' %}" class="btn btn-vng-primary btn-vng-sm">Submit Your First Request</a>
+                                <div class="text-muted mb-2">{% trans "No verification requests submitted yet." %}</div>
+                                <a href="{% url 'verification:create' %}" class="btn btn-vng-primary btn-vng-sm">{% trans "Submit Your First Request" %}</a>
                             </td>
                         </tr>
                     {% endfor %}
@@ -123,7 +124,7 @@
 
         {% if is_paginated %}
         <div class="d-flex justify-content-center py-3 border-top">
-            <nav aria-label="Verification pagination">
+            <nav aria-label="{% trans 'Verification pagination' %}">
                 <ul class="pagination pagination-sm mb-0">
                     {% if page_obj.has_previous %}
                     <li class="page-item">

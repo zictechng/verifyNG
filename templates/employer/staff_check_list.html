@@ -1,8 +1,9 @@
 
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Staff Background Checks | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Staff Background Checks" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -10,18 +11,18 @@
     {# Header #}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <span class="vng-badge-trust mb-2">Employer Portal</span>
-            <h1 class="h3 fw-bold mb-1">Staff Background Checks</h1>
-            <p class="small text-muted mb-0">Submit and track verification checks for your staff members.</p>
+            <span class="vng-badge-trust mb-2">{% trans "Employer Portal" %}</span>
+            <h1 class="h3 fw-bold mb-1">{% trans "Staff Background Checks" %}</h1>
+            <p class="small text-muted mb-0">{% trans "Submit and track verification checks for your staff members." %}</p>
         </div>
             <div class="d-flex gap-2 flex-wrap">
             <a href="{% url 'employer:staff_check_create' %}" class="btn btn-vng-primary">
-                + New Staff Check
+                {% trans "+ New Staff Check" %}
             </a>
             <a href="{% url 'employer:staff_check_export' %}{% if status_filter %}?status={{ status_filter }}{% endif %}"
                class="btn btn-vng-outline"
-               title="Download staff check history as CSV">
-                ⬇ Export CSV
+               title="{% trans 'Download staff check history as CSV' %}">
+                {% trans "⬇ Export CSV" %}
             </a>
         </div>
     </div>
@@ -34,15 +35,15 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" class="flex-shrink-0">
                         <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
                     </svg>
-                    <span>Filter Status:</span>
+                    <span>{% trans "Filter Status:" %}</span>
                 </label>
                 <div class="flex-grow-1" style="min-width: 220px;">
                     <select id="staffCheckStatusSelect"
                             class="form-select form-select-sm fw-semibold shadow-none"
                             style="border-color:#CBD5E1;border-radius:8px;font-size:13.5px;min-height:40px;color:#0F172A;background-color:#F8FAFC;"
                             onchange="filterStaffChecksByStatus(this.value)"
-                            aria-label="Filter staff background checks by status">
-                        <option value="" {% if not status_filter %}selected{% endif %}>All Checks (All Statuses)</option>
+                            aria-label="{% trans 'Filter staff background checks by status' %}">
+                        <option value="" {% if not status_filter %}selected{% endif %}>{% trans "All Checks (All Statuses)" %}</option>
                         {% for val, label in check_status_tabs %}
                         <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
@@ -52,7 +53,7 @@
             {% if status_filter %}
             <div class="col-12 col-sm-auto d-flex align-items-center justify-content-between justify-content-sm-end gap-2 pt-2 pt-sm-0 border-top border-sm-0">
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 rounded-pill" style="font-size:12px;">
-                    Showing: <strong>{{ status_filter|title }}</strong>
+                    {% trans "Showing:" %} <strong>{{ status_filter|title }}</strong>
                 </span>
                 <a href="{% url 'employer:staff_check_list' %}" class="btn btn-sm btn-outline-secondary py-1 px-2.5" style="font-size:12px;border-radius:6px;">
                     Clear Filter &times;
@@ -69,12 +70,12 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Name</th>
-                        <th>Check Type</th>
-                        <th>Purpose</th>
-                        <th>Fraud Flags</th>
-                        <th>Status</th>
-                        <th>Submitted</th>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Check Type" %}</th>
+                        <th>{% trans "Purpose" %}</th>
+                        <th>{% trans "Fraud Flags" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th>{% trans "Submitted" %}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -92,26 +93,26 @@
                             {% if check.fraud_flags > 0 %}
                                 <span class="badge bg-danger">{{ check.fraud_flags }} flag{{ check.fraud_flags|pluralize }}</span>
                             {% else %}
-                                <span class="text-muted small">None</span>
+                                <span class="text-muted small">{% trans "None" %}</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if check.status == 'completed' %}
-                                <span class="badge bg-success">Completed</span>
+                                <span class="badge bg-success">{% trans "Completed" %}</span>
                             {% elif check.status == 'pending' %}
-                                <span class="badge bg-warning text-dark">Pending</span>
+                                <span class="badge bg-warning text-dark">{% trans "Pending" %}</span>
                             {% elif check.status == 'processing' %}
-                                <span class="badge bg-primary">Processing</span>
+                                <span class="badge bg-primary">{% trans "Processing" %}</span>
                             {% elif check.status == 'cancelled' %}
-                                <span class="badge bg-secondary">Cancelled</span>
+                                <span class="badge bg-secondary">{% trans "Cancelled" %}</span>
                             {% else %}
-                                <span class="badge bg-danger">Failed</span>
+                                <span class="badge bg-danger">{% trans "Failed" %}</span>
                             {% endif %}
                         </td>
                         <td class="small text-muted">{{ check.created_at|date:"d M Y" }}</td>
                         <td>
                             <a href="{% url 'employer:staff_check_detail' check.id %}"
-                               class="btn btn-vng-outline btn-vng-sm">View</a>
+                               class="btn btn-vng-outline btn-vng-sm">{% trans "View" %}</a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -126,7 +127,7 @@
                 <ul class="pagination pagination-sm mb-0">
                     {% if page_obj.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}">Previous</a>
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}">{% trans "Previous" %}</a>
                     </li>
                     {% endif %}
                     <li class="page-item disabled">
@@ -134,7 +135,7 @@
                     </li>
                     {% if page_obj.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}">Next</a>
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}">{% trans "Next" %}</a>
                     </li>
                     {% endif %}
                 </ul>
@@ -145,11 +146,11 @@
         {% else %}
         <div class="text-center py-5">
             <div class="mb-3" style="font-size:2.5rem;">🔍</div>
-            <h5 class="fw-semibold mb-1">No checks found</h5>
+            <h5 class="fw-semibold mb-1">{% trans "No checks found" %}</h5>
             <p class="text-muted small mb-4">
                 {% if status_filter %}No checks with this status.{% else %}You haven't submitted any staff checks yet.{% endif %}
             </p>
-            <a href="{% url 'employer:staff_check_create' %}" class="btn btn-vng-primary">Submit First Check</a>
+            <a href="{% url 'employer:staff_check_create' %}" class="btn btn-vng-primary">{% trans "Submit First Check" %}</a>
         </div>
         {% endif %}
     </div>

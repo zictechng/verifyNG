@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block title %}Officer Verification Queue | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -11,9 +11,9 @@
         <div>
             <span class="vng-badge-trust mb-2">Officer Desk</span>
             <h1 class="h3 fw-bold mb-1">Active Verification Queue</h1>
-            <p class="small text-muted mb-0">Pending and in-progress verification requests awaiting assessment.</p>
+            <p class="small text-muted mb-0">{% trans "Pending" %} and in-progress verification requests awaiting assessment.</p>
         </div>
-        <a href="{% url 'dashboard:index' %}" class="btn btn-vng-outline btn-vng-sm">&larr; Back to Dashboard</a>
+        <a href="{% url 'dashboard:index' %}" class="btn btn-vng-outline btn-vng-sm">{% trans "← Back to Dashboard" %}</a>
     </div>
 
     {# ── Django messages ── #}
@@ -31,7 +31,7 @@
         <div class="col-6 col-md-3">
             <div class="vng-card p-3 text-center">
                 <div class="fw-bold fs-3 text-primary mb-1">{{ paginator.count|default:0 }}</div>
-                <div class="small text-muted">Total in Queue</div>
+                <div class="small text-muted">{% trans "Total in Queue" %}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
@@ -39,7 +39,7 @@
                 <div class="fw-bold fs-3 mb-1" style="color:var(--vng-warning);">
                     {{ requests|length }}
                 </div>
-                <div class="small text-muted">This Page</div>
+                <div class="small text-muted">{% trans "This Page" %}</div>
             </div>
         </div>
     </div>
@@ -52,10 +52,10 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Reference</th>
-                            <th>Subject</th>
+                            <th>{% trans "Reference" %}</th>
+                            <th>{% trans "Subject" %}</th>
                             <th class="d-none d-md-table-cell">Type</th>
-                            <th>Status</th>
+                            <th>{% trans "Status" %}</th>
                             <th class="d-none d-md-table-cell">Requester</th>
                             <th class="d-none d-md-table-cell">Submitted</th>
                             <th></th>
@@ -72,16 +72,16 @@
                             <td class="d-none d-md-table-cell small text-muted">{{ req.get_verification_type_display }}</td>
                             <td>
                                 {% if req.status == 'in_progress' %}
-                                    <span class="badge bg-warning text-dark">In Progress</span>
+                                    <span class="badge bg-warning text-dark">{% trans "In Progress" %}</span>
                                 {% else %}
-                                    <span class="badge bg-primary">Pending</span>
+                                    <span class="badge bg-primary">{% trans "Pending" %}</span>
                                 {% endif %}
                             </td>
                             <td class="d-none d-md-table-cell small text-muted">{{ req.requester.username|default:"—" }}</td>
                             <td class="d-none d-md-table-cell small text-muted">{{ req.created_at|date:"M j, Y" }}</td>
                             <td>
                                 <a href="{% url 'verification:detail' req.reference_number %}" class="btn btn-sm btn-primary">
-                                    Review &rarr;
+                                    {% trans "Review →" %}
                                 </a>
                             </td>
                         </tr>
@@ -122,8 +122,8 @@
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                     <polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
-                <p class="fw-semibold mb-1">Queue is clear</p>
-                <p class="small text-muted mb-0">No pending or in-progress verification requests at this time.</p>
+                <p class="fw-semibold mb-1">{% trans "Queue is clear" %}</p>
+                <p class="small text-muted mb-0">{% trans "No pending or in-progress verification requests at this time." %}</p>
             </div>
             {% endif %}
         </div>

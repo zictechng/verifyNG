@@ -1,18 +1,19 @@
 
 {% extends 'public/base.html' %}
+{% load i18n %}
 {% load static %}
 {% load humanize %}
 
-{% block title %}Person Quick-Check | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Person Quick-Check" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5" style="max-width:680px;">
 
     <div class="mb-4">
-        <a href="{% url 'employer:dashboard' %}" class="small text-muted text-decoration-none">← Employer Portal</a>
-        <h1 class="h3 fw-bold mt-2 mb-1">Person Quick-Check</h1>
+        <a href="{% url 'employer:dashboard' %}" class="small text-muted text-decoration-none">{% trans "← Employer Portal" %}</a>
+        <h1 class="h3 fw-bold mt-2 mb-1">{% trans "Person Quick-Check" %}</h1>
         <p class="text-muted small mb-0">
-            Search for a person by their Nigerian phone number or NIN to see their {{ site_config.site_name|default:"VerifyNG" }} trust summary.
+            {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}Search for a person by their Nigerian phone number or NIN to see their {{ site_name }} trust summary.{% endblocktrans %}
         </p>
     </div>
 
@@ -21,29 +22,29 @@
         <form method="post">
             {% csrf_token %}
             <div class="mb-3">
-                <label for="query" class="form-label fw-semibold small">Phone Number or NIN</label>
+                <label for="query" class="form-label fw-semibold small">{% trans "Phone Number or NIN" %}</label>
                 <input
                     type="text"
                     id="query"
                     name="query"
                     class="form-control"
-                    placeholder="e.g. 08012345678 or 11-digit NIN"
+                    placeholder="{% trans "e.g. 08012345678 or 11-digit NIN" %}"
                     value="{{ query|default:'' }}"
                     autocomplete="off"
                     maxlength="11"
                     inputmode="numeric"
                     pattern="[0-9]{11}"
                 >
-                <div class="form-text">Enter exactly 11 digits. Nigerian phone numbers start 070 / 080 / 081 / 090 / 091.</div>
+                <div class="form-text">{% trans "Enter exactly 11 digits. Nigerian phone numbers start 070 / 080 / 081 / 090 / 091." %}</div>
             </div>
             <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center">
                 <button type="submit" name="action" value="search" class="btn btn-vng-primary" data-loading-text="Searching…">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    Search
+                    {% trans "Search" %}
                 </button>
                 {% if result %}
                 <button type="button" class="btn btn-vng-outline"
-                        onclick="window.location='{% url 'employer:person_check_search' %}'">Clear</button>
+                        onclick="window.location='{% url 'employer:person_check_search' %}'">{% trans "Clear" %}</button>
                 {% endif %}
             </div>
         </form>
@@ -61,14 +62,14 @@
                     </svg>
                 </div>
                 <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1" style="color:#92400E;font-size:1.05rem;">Subscription or Single Check Required</h5>
+                    <h5 class="fw-bold mb-1" style="color:#92400E;font-size:1.05rem;">{% trans "Subscription or Single Check Required" %}</h5>
                     <p class="mb-3" style="color:#78350F;font-size:.9rem;line-height:1.5;">
                         {{ result.error }}
                     </p>
 
                     {% if result.user_balance and result.user_balance > 0 and result.user_balance < result.payg_price %}
                     <div class="alert alert-info py-2 px-3 mb-2 rounded-3 small text-start" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF;">
-                        <strong>Account Balance Applied:</strong> ₦{{ result.user_balance|floatformat:0|intcomma }} will be deducted from your account. You only need to pay the remaining <strong>₦{{ result.topup_needed|floatformat:0|intcomma }}</strong> via Paystack.
+                        <strong>{% trans "Account Balance Applied:" %}</strong> ₦{{ result.user_balance|floatformat:0|intcomma }} will be deducted from your account. You only need to pay the remaining <strong>₦{{ result.topup_needed|floatformat:0|intcomma }}</strong> {% trans "via Paystack." %}
                     </div>
                     {% endif %}
 
@@ -113,7 +114,7 @@
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-3 opacity-40">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <h2 class="h6 fw-bold mb-2">No record found</h2>
+            <h2 class="h6 fw-bold mb-2">{% trans "No record found" %}</h2>
             <p class="text-muted small mb-0">
                 No {{ site_config.site_name|default:"VerifyNG" }} profile found for <strong>{{ result.query }}</strong>.
                 This person has not yet been added to the {{ site_config.site_name|default:"VerifyNG" }} database.
@@ -143,7 +144,7 @@
             </div>
             <div>
                 <div class="fw-bold mb-1">
-                    Trust Score — <span class="badge bg-{{ result.trust_score.label_colour }}">{{ result.trust_score.label }}</span>
+                    {% trans "Trust Score —" %} <span class="badge bg-{{ result.trust_score.label_colour }}">{{ result.trust_score.label }}</span>
                 </div>
                 <div class="small text-muted">
                     Identity: {{ result.trust_score.identity_score }}/300 &nbsp;·&nbsp;
@@ -155,28 +156,28 @@
         </div>
         {% else %}
         <div class="alert alert-secondary mb-3" style="border-radius:var(--vng-radius-md);">
-            No trust score calculated for this record yet.
+            {% trans "No trust score calculated for this record yet." %}
         </div>
         {% endif %}
 
         {# Subject details #}
         <div class="vng-card p-4 mb-3">
-            <h2 class="h6 fw-bold mb-3">Profile</h2>
+            <h2 class="h6 fw-bold mb-3">{% trans "Profile" %}</h2>
             <dl class="row small mb-0">
-                <dt class="col-4 text-muted fw-normal">Name</dt>
+                <dt class="col-4 text-muted fw-normal">{% trans "Name" %}</dt>
                 <dd class="col-8 fw-semibold">{{ result.subject.name|default:"Not disclosed" }}</dd>
 
                 {% if result.subject.contact_phone %}
-                <dt class="col-4 text-muted fw-normal">Phone</dt>
+                <dt class="col-4 text-muted fw-normal">{% trans "Phone" %}</dt>
                 <dd class="col-8">{{ result.subject.contact_phone }}</dd>
                 {% endif %}
 
-                <dt class="col-4 text-muted fw-normal">Search type</dt>
+                <dt class="col-4 text-muted fw-normal">{% trans "Search type" %}</dt>
                 <dd class="col-8">
                     {% if result.query_type == 'phone' %}Phone number{% else %}NIN{% endif %}
                 </dd>
 
-                <dt class="col-4 text-muted fw-normal">Record created</dt>
+                <dt class="col-4 text-muted fw-normal">{% trans "Record created" %}</dt>
                 <dd class="col-8">{{ result.subject.created_at|date:"d M Y" }}</dd>
             </dl>
         </div>
@@ -188,7 +189,7 @@
                 {% if result.fraud_count > 0 %}
                 <span class="badge bg-danger ms-1">{{ result.fraud_count }}</span>
                 {% else %}
-                <span class="badge bg-success ms-1">None</span>
+                <span class="badge bg-success ms-1">{% trans "None" %}</span>
                 {% endif %}
             </h2>
 
@@ -197,11 +198,11 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
-                <span class="small fw-semibold">No verified fraud reports on record.</span>
+                <span class="small fw-semibold">{% trans "No verified fraud reports on record." %}</span>
             </div>
             {% else %}
             <div class="alert alert-danger mb-3" style="border-radius:var(--vng-radius-md);font-size:0.875rem;">
-                <strong>⚠ Warning:</strong> {{ result.fraud_count }} verified fraud report{{ result.fraud_count|pluralize }} found.
+                <strong>{% trans "⚠ Warning:" %}</strong> {{ result.fraud_count }} verified fraud report{{ result.fraud_count|pluralize }} found.
                 These are reports that have been reviewed and confirmed by {{ site_config.site_name|default:"VerifyNG" }} moderators.
             </div>
             {% for report in result.fraud_reports %}
@@ -218,10 +219,10 @@
 
         {# Legal disclaimer #}
         <div class="alert alert-light border small text-muted" style="border-radius:var(--vng-radius-md);">
-            <strong>Important:</strong> This is a {{ site_config.site_name|default:"VerifyNG" }} trust summary based on available data at the time of search.
+            <strong>{% trans "Important:" %}</strong> This is a {{ site_config.site_name|default:"VerifyNG" }} trust summary based on available data at the time of search.
             It is not a government-issued certificate. Fraud reports shown are those verified by {{ site_config.site_name|default:"VerifyNG" }}'s moderation process.
             Unverified allegations are never displayed. For a full background check, use
-            <a href="{% url 'employer:staff_check_create' %}" class="text-primary">Staff Check</a>.
+            <a href="{% url 'employer:staff_check_create' %}" class="text-primary">{% trans "Staff Check" %}</a>.
         </div>
 
         {% endif %}
