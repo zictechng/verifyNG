@@ -129,7 +129,7 @@
                 {% if profile.verification_status == 'pending' %}
                 <strong class="d-block text-dark fw-bold" style="font-size:0.95rem;">{% trans "Company Verification Under Compliance Review" %}</strong>
                 <p class="small text-muted mb-0" style="line-height:1.45;">
-                    Your company CAC incorporation documents have been submitted and are currently being reviewed by {{ site_config.site_name|default:"VerifyNG" }} compliance officers. Candidate workforce clearance records and full dossiers will be unlocked as soon as your company profile is verified. Any Pay-As-You-Go payments made remain safely credited to your wallet balance.
+                    {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}Your company CAC incorporation documents have been submitted and are currently being reviewed by {{ site_name }} compliance officers. Candidate workforce clearance records and full dossiers will be unlocked as soon as your company profile is verified. Any Pay-As-You-Go payments made remain safely credited to your wallet balance.{% endblocktrans %}
                 </p>
                 {% elif profile.verification_status == 'rejected' %}
                 <strong class="d-block text-danger fw-bold" style="font-size:0.95rem;">{% trans "Company CAC Verification Declined" %}</strong>
@@ -144,14 +144,14 @@
                 {% else %}
                 <strong class="d-block text-dark fw-bold" style="font-size:0.95rem;">{% trans "Company Profile Verification Required" %}</strong>
                 <p class="small text-muted mb-0" style="line-height:1.45;">
-                    Your employer account is currently unverified. Under NDPR and workforce vetting regulations, official candidate clearance certificates and identity records can only be disclosed to verified organizations. You may purchase Pay-As-You-Go checks, but candidate records will remain locked until your company CAC incorporation documents are verified by compliance. Any payments made will be safely credited to your wallet balance.
+                    {% trans "Your employer account is currently unverified. Under NDPR and workforce vetting regulations, official candidate clearance certificates and identity records can only be disclosed to verified organizations. You may purchase Pay-As-You-Go checks, but candidate records will remain locked until your company CAC incorporation documents are verified by compliance. Any payments made will be safely credited to your wallet balance." %}
                 </p>
                 {% endif %}
             </div>
         </div>
         <div class="mt-3 mt-md-0 ms-md-3 flex-shrink-0">
             <a href="{% url 'employer:profile' %}?tab=verification" class="btn btn-{% if profile.verification_status == 'pending' %}primary{% elif profile.verification_status == 'rejected' %}danger{% else %}warning{% endif %} btn-sm fw-bold px-3 py-2 text-nowrap shadow-sm" style="border-radius:8px;">
-                {% if profile.verification_status == 'pending' %}View Verification Status &rarr;{% else %}Verify Company Profile &rarr;{% endif %}
+                {% if profile.verification_status == 'pending' %}{% trans "View Verification Status &rarr;" %}{% else %}{% trans "Verify Company Profile &rarr;" %}{% endif %}
             </a>
         </div>
     </div>
@@ -281,12 +281,12 @@
                 {% endif %}
 
                 <p class="text-muted small mb-4">
-                    In compliance with Nigerian Data Protection Regulations (NDPR), candidate identity data, background vetting history, and clearance certificate records can only be disclosed to organizations whose Corporate Affairs Commission (CAC) incorporation has been verified by {{ site_config.site_name|default:"VerifyNG" }} compliance officers.
+                    {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}In compliance with Nigerian Data Protection Regulations (NDPR), candidate identity data, background vetting history, and clearance certificate records can only be disclosed to organizations whose Corporate Affairs Commission (CAC) incorporation has been verified by {{ site_name }} compliance officers.{% endblocktrans %}
                 </p>
 
                 <div class="d-flex flex-column flex-sm-row gap-2 gap-sm-3">
                     <a href="{% url 'employer:profile' %}?tab=verification" class="btn btn-warning fw-semibold px-4 py-2" style="border-radius:8px;">
-                        Upload CAC Documents to Verify Company &rarr;
+                        {% trans "Upload CAC Documents to Verify Company &rarr;" %}
                     </a>
                     <a href="{% url 'employer:dashboard' %}" class="btn btn-outline-secondary px-3 py-2" style="border-radius:8px;">
                         {% trans "Return to Employer Dashboard" %}

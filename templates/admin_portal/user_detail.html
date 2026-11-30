@@ -455,7 +455,7 @@
                 <label class="form-label fw-semibold small" for="creditPlanSelect">Plan <span class="text-danger">*</span></label>
                 <select id="creditPlanSelect" name="plan_id"
                     class="form-select form-select-sm" required>
-                  <option value="">— Select a plan —</option>
+                  <option value=">— Select a plan —</option>
                   {% for plan in available_plans %}
                   <option value="{{ plan.pk }}"
                     {% if plan.pk == user_active_plan_id %}data-active="true"{% endif %}>
@@ -1167,7 +1167,7 @@
             <td>
               {% if s.status == 'active' %}
                 <button type="button" class="btn-adm-outline-danger btn-adm-sm"
-                        data-confirm-action=""
+                        data-confirm-action="
                         data-title="Revoke / Cancel Subscription"
                         data-body="Are you sure you want to cancel the active <strong>{{ s.plan.name }}</strong> plan for <strong>{{ target_user.username }}</strong>? This will immediately remove active subscription privileges."
                         data-confirm-label="Yes, Revoke Plan"
@@ -1293,7 +1293,7 @@
                   </td>
                   <td class="mono">{{ l.ip_address|default:"—" }}</td>
                   <td class="td-muted">{{ l.device_type|default:"—" }} / {{ l.browser|default:"—" }}</td>
-                  <td class="td-muted">{{ l.location_city|default:"" }}{% if l.location_city and l.location_country %}, {% endif %}{{ l.location_country|default:"" }}</td>
+                  <td class="td-muted">{{ l.location_city|default:" }}{% if l.location_city and l.location_country %}, {% endif %}{{ l.location_country|default:" }}</td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="5" class="text-center text-muted py-4">No login history found.</td></tr>

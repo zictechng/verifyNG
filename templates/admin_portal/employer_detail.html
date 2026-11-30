@@ -56,7 +56,7 @@
     </button>
     {% if active_subscription %}
     <button type="button" class="btn-adm-outline-danger"
-            data-confirm-action=""
+            data-confirm-action="
             data-title="Revoke Active Subscription"
             data-body="Are you sure you want to revoke the active <strong>{{ active_subscription.plan.name }}</strong> plan for <strong>{{ profile.company_name }}</strong>? (Expires: {{ active_subscription.current_period_end|date:'d M Y' }})<br><br>This will immediately deactivate subscription access."
             data-confirm-label="Yes, Revoke Plan"
@@ -82,7 +82,7 @@
     </span>
     {% else %}
     <button type="button" class="btn-adm-primary"
-            data-confirm-action=""
+            data-confirm-action="
             data-title="Approve Business Registration Verification"
             data-body="Are you sure you want to approve business verification for <strong>{{ profile.company_name }}</strong> ({{ reg_authority }}: {{ profile.company_rc_number|default:'Not provided' }})?<br><br>This will activate their verified organization badge and team access."
             data-confirm-label="Yes, Approve & Verify"
@@ -115,7 +115,7 @@
     {% endif %}
     {% if profile.user.is_active %}
     <button type="button" class="btn-adm-outline-danger"
-            data-confirm-action=""
+            data-confirm-action="
             data-title="Suspend Employer Account"
             data-body="Suspending <strong>{{ profile.company_name }}</strong> will immediately block all its team members from running background checks or accessing candidate data."
             data-confirm-label="Yes, Suspend Account"
@@ -127,7 +127,7 @@
     </button>
     {% else %}
     <button type="button" class="btn-adm-primary"
-            data-confirm-action=""
+            data-confirm-action="
             data-title="Reinstate Employer Account"
             data-body="This will restore active login and check processing access for <strong>{{ profile.company_name }}</strong>."
             data-confirm-label="Yes, Reinstate"
@@ -168,7 +168,7 @@
                 {% if profile.is_verified %}
                   <span class="adm-badge adm-badge-green ms-1" style="font-size:0.68rem;">Verified</span>
                 {% elif profile.verification_status == 'pending' %}
-                  <span class="adm-badge adm-badge-amber ms-1" style="font-size:0.68rem;">Under Review</span>
+                  <span class="adm-badge adm-badge-amber ms-1" style="font-size:0.68rem;"{% trans "Under Review" %}</span>
                 {% elif profile.verification_status == 'rejected' %}
                   <span class="adm-badge adm-badge-red ms-1" style="font-size:0.68rem;">Declined</span>
                 {% elif profile.verification_status == 'suspended' %}
@@ -1060,7 +1060,7 @@
             <label class="form-label fw-semibold small" for="creditPlanSelect">Plan <span class="text-danger">*</span></label>
             <select id="creditPlanSelect" name="plan_id"
                 class="form-select form-select-sm" required>
-              <option value="">— Select a plan —</option>
+              <option value=">— Select a plan —</option>
               {% for plan in available_plans %}
               <option value="{{ plan.pk }}"
                 {% if plan.pk == user_active_plan_id %}data-active="true"{% endif %}>

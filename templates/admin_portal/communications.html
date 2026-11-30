@@ -82,7 +82,7 @@
                         </button>
                         <ul class="dropdown-menu w-100 shadow" aria-labelledby="roleDropdownBtn" style="border-radius:8px;border-color:var(--adm-border);max-height:280px;overflow-y:auto;z-index:1050;">
                             <li>
-                                <a class="dropdown-item py-2 role-dd-item" href="javascript:void(0);" data-value="">
+                                <a class="dropdown-item py-2 role-dd-item" href="javascript:void(0);" data-value=">
                                     <span class="text-muted">-- Choose User Role --</span>
                                 </a>
                             </li>
@@ -118,7 +118,7 @@
 
                     <!-- Standard Form Select (kept in DOM for native form submission & tests) -->
                     <select name="target_role" id="targetRoleSelect" class="d-none">
-                        <option value="" {% if not request.POST.target_role %}selected{% endif %}>-- Choose User Role --</option>
+                        <option value=" {% if not request.POST.target_role %}selected{% endif %}>-- Choose User Role --</option>
                         {% if roles_with_counts %}
                             {% for r in roles_with_counts %}
                                 <option value="{{ r.value }}" data-count="{{ r.count }}" data-emails="{{ r.emails|join:', ' }}" {% if request.POST.target_role == r.value %}selected{% endif %}>

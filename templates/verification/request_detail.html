@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load i18n %}
+{% load i18n  notification_tags %}
 {% load static %}
 
 {% block title %}Verification {{ verification_request.reference_number }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -11,7 +11,7 @@
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3" role="alert">
-                {{ message }}
+                {{ message|translate_notification_text }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}

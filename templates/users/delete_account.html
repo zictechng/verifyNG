@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static i18n %}
+{% load static i18n  notification_tags %}
 
 {% block title %}{% trans "Delete Account" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -30,7 +30,7 @@
 
                 {% if messages %}
                 {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'danger' }} small mb-4" role="alert">{{ message }}</div>
+                <div class="alert alert-{{ message.tags|default:'danger' }} small mb-4" role="alert">{{ message|translate_notification_text }}</div>
                 {% endfor %}
                 {% endif %}
 

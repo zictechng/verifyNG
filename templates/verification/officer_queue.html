@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static i18n %}
+{% load static i18n  notification_tags %}
 
 {% block title %}Officer Verification Queue | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -20,7 +20,7 @@
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                {{ message }}
+                {{ message|translate_notification_text }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}
@@ -57,7 +57,7 @@
                             <th class="d-none d-md-table-cell">Type</th>
                             <th>{% trans "Status" %}</th>
                             <th class="d-none d-md-table-cell">Requester</th>
-                            <th class="d-none d-md-table-cell">Submitted</th>
+                            <th class="d-none d-md-table-cell"{% trans "Submitted" %}</th>
                             <th></th>
                         </tr>
                     </thead>

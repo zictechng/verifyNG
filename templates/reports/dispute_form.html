@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-    {% if existing_disputes %}Submit Additional Defense{% elif report.state == 'published' %}Dispute Report{% else %}Fair-Hearing Defense{% endif %} | {{ report.reference_number }}
+    {% if existing_disputes %}{% trans "Submit Additional Defense" %}{% elif report.state == 'published' %}{% trans "Dispute Report" %}{% else %}{% trans "Fair-Hearing Defense" %}{% endif %} | {{ report.reference_number }}
 {% endblock %}
 
 {% block content %}
@@ -13,7 +13,7 @@
     <div class="mb-3">
         <a href="{% url 'reports:my_disputes' %}" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1">
             <span>&larr;</span>
-            <span>Back to Disputes &amp; Allegations</span>
+            <span>{% trans "Back to Disputes & Allegations" %}</span>
         </a>
     </div>
 
@@ -32,11 +32,11 @@
         </div>
         <h1 class="h3 fw-bold mb-1">
             {% if existing_disputes %}
-                Submit Additional Defense or Counter-Evidence
+                {% trans "Submit Additional Defense or Counter-Evidence" %}
             {% elif report.state == 'published' %}
-                Dispute Published Allegation
+                {% trans "Dispute Published Allegation" %}
             {% else %}
-                Submit Fair-Hearing Defense Statement
+                {% trans "Submit Fair-Hearing Defense Statement" %}
             {% endif %}
         </h1>
         <p class="text-muted small mb-0">
@@ -59,9 +59,9 @@
                 <div class="border-bottom pb-3 mb-4">
                     <h5 class="fw-bold mb-1">
                         {% if existing_disputes %}
-                            Addendum Statement &amp; Additional Counter-Evidence
+                            {% trans "Addendum Statement & Additional Counter-Evidence" %}
                         {% else %}
-                            Your Formal Statement of Defense
+                            {% trans "Your Formal Statement of Defense" %}
                         {% endif %}
                     </h5>
                     <p class="small text-muted mb-0">
@@ -99,7 +99,7 @@
                                 {% trans "Be factual and clear (minimum 20 characters)." %}
                             </div>
                             <div class="invalid-feedback d-block small" x-show="errors.reason" x-text="errors.reason" x-cloak></div>
-                            <div class="text-muted small" style="font-size:0.75rem;" x-text="reasonText.length + ' chars'"></div>
+                            <div class="text-muted small" style="font-size:0.75rem;" x-text="reasonText.length + ' {% trans "chars" %}'"></div>
                         </div>
                         {% if form.reason.errors %}
                             <div class="text-danger small mt-1">{{ form.reason.errors.0 }}</div>
@@ -144,9 +144,9 @@
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                                         </div>
                                     </div>
-                                    <div class="fw-semibold small text-dark mb-1">Drag &amp; drop or click to choose counter-evidence</div>
+                                    <div class="fw-semibold small text-dark mb-1">{% trans "Drag & drop or click to choose counter-evidence" %}</div>
                                     <div class="text-muted small" style="font-size:0.75rem;">
-                                        PDF, PNG, JPG, WEBP, DOCX &bull; Court Judgment, Police Report, Receipts (Max 10 MB)
+                                        {% trans "PDF, PNG, JPG, WEBP, DOCX &bull; Court Judgment, Police Report, Receipts (Max 10 MB)" %}
                                     </div>
                                 </div>
                             </template>
@@ -166,7 +166,7 @@
                                         <div class="fw-bold text-primary small" x-text="fileName"></div>
                                         <div class="text-muted small" x-text="fileSize"></div>
                                         <button type="button" @click.stop.prevent="clearFile()" class="btn btn-link text-danger p-0 small text-decoration-none mt-1" style="font-size:0.75rem;">
-                                            &times; Remove selected file
+                                            &times; {% trans "Remove selected file" %}
                                         </button>
                                     </div>
                                 </div>
@@ -196,7 +196,7 @@
                                 class="btn btn-vng-primary py-2 px-4 d-inline-flex align-items-center justify-content-center"
                                 :disabled="!confirmedGoodFaith || submitting">
                             <span x-show="!submitting">
-                                {% if existing_disputes %}Submit Additional Defense &rarr;{% else %}Submit &rarr;{% endif %}
+                                {% if existing_disputes %}{% trans "Submit Additional Defense &rarr;" %}{% else %}{% trans "Submit &rarr;" %}{% endif %}
                             </span>
                             <span x-show="submitting" x-cloak class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                             <span x-show="submitting" x-cloak>{% trans "Submitting..." %}</span>
@@ -317,13 +317,13 @@
                         <!-- Full Complainant Allegation Narrative -->
                         <div class="mb-3">
                             <label class="small fw-bold text-uppercase text-muted mb-2" style="font-size:0.75rem;">{% trans "Complainant Allegation Statement:" %}</label>
-                            <div class="p-3 rounded" style="background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:0.92rem;line-height:1.6;color:#1E293B;white-space:pre-wrap;max-height:280px;overflow-y:auto;">{{ report.allegation }}</div>
+                            <div class="p-3 rounded" style="background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:0.92rem;line-height:1.6;color:#1E293B;white-space:pre-wrap;max-height:280px;overflow-y:auto;">{{ report.localized_allegation }}</div>
                         </div>
 
                         <!-- Complainant's Attached Evidence Files -->
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-uppercase text-muted" style="font-size:0.75rem;">Attached Complainant Evidence ({{ report.evidence_files.count }})</span>
+                                <span class="small fw-bold text-uppercase text-muted" style="font-size:0.75rem;">{% blocktrans with count=report.evidence_files.count %}Attached Complainant Evidence ({{ count }}){% endblocktrans %}</span>
                             </div>
                             {% if report.evidence_files.all %}
                                 <div class="list-group list-group-flush border rounded overflow-hidden">
@@ -359,7 +359,7 @@
                 <div class="card border-0 shadow-sm mb-3" style="background:#F0FDF4;border:1px solid #BBF7D0 !important;">
                     <div class="card-header bg-transparent border-bottom py-2.5 d-flex justify-content-between align-items-center">
                         <span class="small fw-bold text-success text-uppercase" style="font-size:0.75rem;">
-                            Your Prior Submission{{ existing_disputes.count|pluralize }} ({{ existing_disputes.count }})
+                            {% blocktrans count count=existing_disputes.count %}Your Prior Submission ({{ count }}){% plural %}Your Prior Submissions ({{ count }}){% endblocktrans %}
                         </span>
                         <span class="badge bg-success bg-opacity-25 text-success" style="font-size:0.7rem;">{% trans "Active on File" %}</span>
                     </div>
@@ -367,7 +367,7 @@
                         {% for disp in existing_disputes %}
                             <div class="p-2.5 mb-2 rounded bg-white border">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="small fw-semibold text-dark" style="font-size:0.8rem;">Submission #{{ forloop.counter }} &bull; {{ disp.created_at|date:"d M Y, H:i" }}</span>
+                                    <span class="small fw-semibold text-dark" style="font-size:0.8rem;">{% trans "Submission #" %}{{ forloop.counter }} &bull; {{ disp.created_at|date:"d M Y, H:i" }}</span>
                                     <span class="badge bg-warning text-dark" style="font-size:0.7rem;">{{ disp.get_status_display }}</span>
                                 </div>
                                 <p class="small text-muted mb-2" style="white-space:pre-wrap;font-size:0.82rem;">{{ disp.reason }}</p>
@@ -377,7 +377,7 @@
                                             <strong>{% trans "Document:" %}</strong> {{ disp.counter_evidence.name|cut:"disputes/" }}
                                         </span>
                                         <a href="{% url 'reports:dispute_counter_evidence' disp.id %}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-success py-0.5 px-2" style="font-size:0.72rem;">
-                                            View &rarr;
+                                            {% trans "View &rarr;" %}
                                         </a>
                                     </div>
                                 {% endif %}
@@ -429,14 +429,14 @@ function disputeUploadComponent() {
             this.errors.file = '';
             // 10 MB limit
             if (file.size > 10 * 1024 * 1024) {
-                this.errors.file = 'File size exceeds 10 MB limit.';
+                this.errors.file = '{% trans "File size exceeds 10 MB limit." %}';
                 this.clearFile();
                 return;
             }
             const allowed = ['.png', '.jpg', '.jpeg', '.pdf', '.doc', '.docx', '.webp'];
             const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
             if (!allowed.includes(ext)) {
-                this.errors.file = 'Unsupported format. Allowed: PDF, PNG, JPG, WEBP, DOCX.';
+                this.errors.file = '{% trans "Unsupported format. Allowed: PDF, PNG, JPG, WEBP, DOCX." %}';
                 this.clearFile();
                 return;
             }
@@ -466,7 +466,7 @@ function disputeUploadComponent() {
             this.errors.reason = '';
             this.errors.file = '';
             if (!this.reasonText || this.reasonText.trim().length < 20) {
-                this.errors.reason = 'Please provide a detailed defense statement (at least 20 characters).';
+                this.errors.reason = '{% trans "Please provide a detailed defense statement (at least 20 characters)." %}';
                 e.preventDefault();
                 return;
             }

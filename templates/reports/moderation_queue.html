@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static i18n %}
+{% load static i18n  notification_tags %}
 
 {% block title %}Moderation Desk | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -20,7 +20,7 @@
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-3" role="alert">
-                {{ message }}
+                {{ message|translate_notification_text }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}

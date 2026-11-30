@@ -196,9 +196,9 @@
                     <div class="fw-bold text-danger" style="font-size:14.5px;">{% trans "Previous Verification Declined" %}</div>
                     <div class="small text-danger mt-0.5" style="font-size:13px;">
                         {% if has_declined_gov_id %}
-                            Reason: {{ user_profile.id_rejection_reason|default:"Your verification submission could not be approved at this time." }}
+                            {% trans "Reason:" %} {% if user_profile.id_rejection_reason %}{{ user_profile.id_rejection_reason }}{% else %}{% trans "Your verification submission could not be approved at this time." %}{% endif %}
                         {% else %}
-                            Reason: Your alternative personhood proof could not be verified.
+                            {% trans "Reason: Your alternative personhood proof could not be verified." %}
                         {% endif %}
                     </div>
                     <div class="small text-muted mt-1" style="font-size:12.5px;">{% trans "You can now update and re-submit your proof, or switch to the alternative verification method below." %}</div>
@@ -225,9 +225,9 @@
                         <div class="fw-bold text-primary" style="font-size:14.5px;">{% trans "Verification Under Compliance Review" %}</div>
                         <div class="small text-muted" style="font-size:13px;">
                             {% if has_pending_gov_id %}
-                                Your verification documents have been submitted and are currently undergoing compliance review.
+                                {% trans "Your verification documents have been submitted and are currently undergoing compliance review." %}
                             {% else %}
-                                Your Alternative Personhood submission is currently undergoing compliance vetting.
+                                {% trans "Your Alternative Personhood submission is currently undergoing compliance vetting." %}
                             {% endif %}
                         </div>
                     </div>
@@ -305,7 +305,7 @@
                                     <div id="desktopQrSpinner" class="spinner-border text-success" role="status">
                                         <span class="visually-hidden">{% trans "Loading QR..." %}</span>
                                     </div>
-                                    <img id="desktopQrImg" src="" alt="Mobile QR Code" class="w-100 h-100 d-none" style="object-fit: contain;">
+                                    <img id="desktopQrImg" src=" alt="Mobile QR Code" class="w-100 h-100 d-none" style="object-fit: contain;">
                                 </div>
                                 <div class="small text-muted mt-2 fw-medium" style="font-size: 12px;">
                                     {% trans "Point phone camera to scan" %}
@@ -501,11 +501,11 @@
                                 <polyline points="9 12 11 14 15 10" stroke-width="2.5"/>
                             </svg>
                             <div class="flex-grow-1">
-                                <div class="fw-bold text-success" style="font-size:15px;">Profile Approved &bull; Verified Standing</div>
+                                <div class="fw-bold text-success" style="font-size:15px;">{% trans "Profile Approved &bull; Verified Standing" %}</div>
                                 <div class="small text-muted mt-1">
-                                    {% trans "Verified via" %} <strong>{{ user_profile.get_id_type_display|default:"Identity Document" }}</strong>
+                                    {% trans "Verified via" %} <strong>{% if user_profile.get_id_type_display %}{{ user_profile.get_id_type_display }}{% else %}{% trans "Identity Document" %}{% endif %}</strong>
                                     {% if user_profile.masked_id_number %}&bull; <span class="font-monospace text-dark fw-semibold">{{ user_profile.masked_id_number }}</span>{% endif %}
-                                    {% if user_profile.id_verified_at %}&bull; Verified on {{ user_profile.id_verified_at|date:"d M Y" }}{% endif %}
+                                    {% if user_profile.id_verified_at %}&bull; {% blocktrans with vdate=user_profile.id_verified_at|date:"d M Y" %}Verified on {{ vdate }}{% endblocktrans %}{% endif %}
                                 </div>
                                 <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top border-success-subtle flex-wrap">
                                     <span class="small text-muted">{% trans "🔒 Name is locked to approved profile." %}</span>
@@ -522,11 +522,11 @@
                                         <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                                     </svg>
                                     <div>
-                                        <div class="fw-bold text-primary" style="font-size:14.5px;">Document Submitted &bull; Compliance Review in Progress</div>
+                                        <div class="fw-bold text-primary" style="font-size:14.5px;">{% trans "Document Submitted &bull; Compliance Review in Progress" %}</div>
                                         <div class="small text-muted mt-0.5">
-                                             {% trans "Submitted:" %} <strong>{{ user_profile.get_id_type_display|default:"Government ID" }}</strong>
+                                             {% trans "Submitted:" %} <strong>{% if user_profile.get_id_type_display %}{{ user_profile.get_id_type_display }}{% else %}{% trans "Government ID" %}{% endif %}</strong>
                                             {% if user_profile.masked_id_number %}(<span class="font-monospace">{{ user_profile.masked_id_number }}</span>){% endif %}
-                                            {% if user_profile.id_submitted_at %}&bull; {{ user_profile.id_submitted_at|timesince }} ago{% endif %}
+                                            {% if user_profile.id_submitted_at %}&bull; {% blocktrans with time_ago=user_profile.id_submitted_at|timesince %}{{ time_ago }} ago{% endblocktrans %}{% endif %}
                                         </div>
                                     </div>
                                 </div>
@@ -549,7 +549,7 @@
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                     </div>
                                     <div>
-                                        <div class="fw-bold text-dark" style="font-size:14.5px;">Verification Expired &bull; Document Renewal Required</div>
+                                        <div class="fw-bold text-dark" style="font-size:14.5px;">{% trans "Verification Expired &bull; Document Renewal Required" %}</div>
                                         <div class="small text-muted mt-0.5">
                                             {% trans "Your previous identity document validity has reached expiration. Please select an accepted document type below and provide an updated document to restore active verified standing." %}
                                         </div>
@@ -677,8 +677,8 @@
                             <input type="hidden" name="phone_number" id="wizard_phone_number" value="{{ user_phone }}">
                             <input type="hidden" name="phone_verified" id="wizard_phone_verified" value="{% if is_phone_verified %}true{% else %}false{% endif %}">
                             <input type="hidden" name="email_verified" id="wizard_email_verified" value="{% if is_email_verified %}true{% else %}false{% endif %}">
-                            <input type="hidden" name="id_document_data" id="wizard_id_document_data" value="">
-                            <input type="hidden" name="id_selfie_data" id="wizard_id_selfie_data" value="">
+                            <input type="hidden" name="id_document_data" id="wizard_id_document_data" value=">
+                            <input type="hidden" name="id_selfie_data" id="wizard_id_selfie_data" value=">
                             <input type="file" name="id_document" id="idDocumentFileInput" accept=".pdf,.png,.jpg,.jpeg" class="d-none">
                             <input type="file" name="id_selfie_image" id="idSelfieFileInput" accept=".png,.jpg,.jpeg,.webp" class="d-none">
 
@@ -920,7 +920,7 @@
                                                     {% endfor %}
                                                 </div>
                                                 <div id="vngCountryEmptyState" class="d-none text-center py-4 px-2 text-muted small">
-                                                    <div>{% trans "No African country found matching \"" %}<span id="vngCountrySearchTerm"></span>".</div>
+                                                    <div>{% trans "No African country found matching" %} "<span id="vngCountrySearchTerm"></span>".</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -943,7 +943,7 @@
                                             {# State / Region / Province Select / Input #}
                                             <div class="col-sm-6">
                                                 <select id="vng_state_select" class="form-select bg-white" style="height: 46px; font-size: 14.5px; border-color: #CBD5E1;" onchange="onStateSelectChange()">
-                                                    <option value="">{% trans "-- Select State --" %}</option>
+                                                    <option value=">{% trans "-- Select State --" %}</option>
                                                 </select>
                                                 <input type="text" id="vng_state_input" class="form-control bg-white d-none" style="height: 46px; font-size: 14.5px; border-color: #CBD5E1;" placeholder="{% trans 'Enter state or region...' %}" oninput="onStateInputChange()">
                                             </div>
@@ -955,7 +955,7 @@
                                                     <span class="badge bg-light text-secondary border fw-normal py-0.5 px-1.5" style="font-size:10.5px;">{% trans "Optional" %}</span>
                                                 </label>
                                                 <select id="vng_lga_select" class="form-select bg-white" style="height: 46px; font-size: 14.5px; border-color: #CBD5E1;" onchange="onLgaSelectChange()">
-                                                    <option value="">{% trans "-- Select State First --" %}</option>
+                                                    <option value=">{% trans "-- Select State First --" %}</option>
                                                 </select>
                                                 <input type="text" id="vng_lga_input" class="form-control bg-white d-none" style="height: 46px; font-size: 14.5px; border-color: #CBD5E1;" placeholder="{% trans 'Enter city, district or area...' %}" oninput="onLgaInputChange()">
                                             </div>
@@ -967,7 +967,7 @@
 
                                     {# Hidden Native Select (For Form Synchronization & Backward Compatibility) #}
                                     <select id="issuing_country_select" class="d-none">
-                                        <option value="">{% trans "-- Select Country --" %}</option>
+                                        <option value=">{% trans "-- Select Country --" %}</option>
                                         {% for c_code, c_name in supported_countries %}
                                             <option value="{{ c_code }}" {% if default_issuing_country == c_code %}selected{% endif %}>{{ c_name }}</option>
                                         {% endfor %}
@@ -1183,7 +1183,7 @@
                                     <div id="docReadyPreviewCard" class="d-none p-3 bg-white border border-success-subtle rounded-3 mb-2 shadow-xs w-100">
                                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                                             <div class="d-flex align-items-center gap-2.5">
-                                                <img id="docPreviewThumbnail" src="" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Preview">
+                                                <img id="docPreviewThumbnail" src=" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Preview">
                                                 <div id="docPdfIcon" class="rounded border d-flex align-items-center justify-content-center bg-light text-danger" style="width: 48px; height: 48px; display: none;">
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                                 </div>
@@ -1296,7 +1296,7 @@
                                     <div id="selfieReadyPreviewCard" class="d-none p-3 bg-white border border-success-subtle rounded-3 mb-2 shadow-xs w-100">
                                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                                             <div class="d-flex align-items-center gap-2.5">
-                                                <img id="selfiePreviewThumbnail" src="" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Selfie Preview">
+                                                <img id="selfiePreviewThumbnail" src=" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Selfie Preview">
                                                 <div>
                                                     <div class="d-flex align-items-center gap-1.5">
                                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 11px;">{% trans "✓ Liveness Confirmed" %}</span>
@@ -1403,7 +1403,7 @@
                                                 <button type="button" class="btn btn-link p-0 text-primary text-decoration-none small" style="font-size:12px;" onclick="wizardJumpToStep(5)">{% trans "Edit" %}</button>
                                             </div>
                                             <div class="d-flex align-items-center gap-2">
-                                                <img id="revDocImgPreview" src="" alt="Document Preview" class="rounded border shadow-sm d-none" style="width:54px;height:40px;object-fit:cover;">
+                                                <img id="revDocImgPreview" src=" alt="Document Preview" class="rounded border shadow-sm d-none" style="width:54px;height:40px;object-fit:cover;">
                                                 <span id="revDocStatusText" class="small {% if user_profile.has_id_document and not has_expired_gov_id and not has_declined_gov_id %}text-success{% else %}text-danger{% endif %} fw-medium">
                                                     {% if user_profile.has_id_document and not has_expired_gov_id and not has_declined_gov_id %}✓ Existing document on file{% else %}⚠ No document attached{% endif %}
                                                 </span>
@@ -1417,7 +1417,7 @@
                                                 <button type="button" class="btn btn-link p-0 text-primary text-decoration-none small" style="font-size:12px;" onclick="wizardJumpToStep(6)">{% trans "Edit" %}</button>
                                             </div>
                                             <div class="d-flex align-items-center gap-2">
-                                                <img id="revSelfieImgPreview" src="" alt="Selfie Preview" class="rounded border shadow-sm d-none" style="width:40px;height:40px;object-fit:cover;border-radius:50%!important;">
+                                                <img id="revSelfieImgPreview" src=" alt="Selfie Preview" class="rounded border shadow-sm d-none" style="width:40px;height:40px;object-fit:cover;border-radius:50%!important;">
                                                 <span id="revSelfieStatusText" class="small {% if has_selfie and not has_expired_gov_id and not has_declined_gov_id %}text-success{% else %}text-danger{% endif %} fw-medium">
                                                     {% if has_selfie and not has_expired_gov_id and not has_declined_gov_id %}✓ Existing selfie on file{% else %}⚠ Selfie not taken{% endif %}
                                                 </span>
@@ -1501,8 +1501,8 @@
                             <div>
                                 <div class="fw-bold text-primary" style="font-size:14.5px;">{% trans "Alternative Verification Under Compliance Review" %}</div>
                                 <div class="small text-muted mt-0.5">
-                                    Your selfie challenge and residential declaration are queued for compliance review.
-                                    {% if latest_path_b and latest_path_b.created_at %}Submitted {{ latest_path_b.created_at|timesince }} ago.{% endif %}
+                                    {% trans "Your selfie challenge and residential declaration are queued for compliance review." %}
+                                    {% if latest_path_b and latest_path_b.created_at %}{% blocktrans with time_ago=latest_path_b.created_at|timesince %}Submitted {{ time_ago }} ago.{% endblocktrans %}{% endif %}
                                 </div>
                             </div>
                         </div>
@@ -1512,7 +1512,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                             </div>
                             <div>
-                                <div class="fw-bold text-dark" style="font-size:14.5px;">Verification Expired &bull; Alternative Renewal Available</div>
+                                <div class="fw-bold text-dark" style="font-size:14.5px;">{% trans "Verification Expired &bull; Alternative Renewal Available" %}</div>
                                 <div class="small text-muted mt-0.5">
                                     {% trans "Your previous verification standing has expired. You may establish personhood below to renew your account without an official government ID." %}
                                 </div>
@@ -1845,7 +1845,7 @@
                                                     {% endfor %}
                                                 </div>
                                                 <div id="altCountryEmptyState" class="d-none text-center py-4 px-2 text-muted small">
-                                                    <div>{% trans "No country found matching \"" %}<span id="altCountrySearchTerm"></span>".</div>
+                                                    <div>{% trans "No country found matching" %} "<span id="altCountrySearchTerm"></span>".</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1868,23 +1868,23 @@
                                             {# State / Region / Province Select #}
                                             <div class="col-sm-6">
                                                 <select id="alt_state_select" class="form-select bg-white" style="height: 46px; font-size: 14.5px; border-color: #CBD5E1;" onchange="onAltStateSelectChange()">
-                                                    <option value="">{% trans "-- Select State --" %}</option>
+                                                    <option value=">{% trans "-- Select State --" %}</option>
                                                 </select>
                                             </div>
 
                                             {# LGA / District / Municipality Select #}
                                             <div class="col-sm-6">
                                                 <select id="alt_lga_select" class="form-select bg-white" style="height: 46px; font-size: 14.5px; border-color: #CBD5E1;" onchange="onAltLgaSelectChange()">
-                                                    <option value="">{% trans "-- Select State First --" %}</option>
+                                                    <option value=">{% trans "-- Select State First --" %}</option>
                                                 </select>
                                             </div>
                                         </div>
-                                        <input type="hidden" name="residential_address" id="alt_residential_address" value="">
+                                        <input type="hidden" name="residential_address" id="alt_residential_address" value=">
                                     </div>
 
                                     {# Hidden inputs for form synchronization #}
                                     <select name="residential_country" id="alt_residential_country" class="d-none">
-                                        <option value="">{% trans "-- Select Country --" %}</option>
+                                        <option value=">{% trans "-- Select Country --" %}</option>
                                         {% for c_code, c_name in supported_countries %}
                                             <option value="{{ c_code }}" {% if default_issuing_country == c_code %}selected{% endif %}>{{ c_name }}</option>
                                         {% endfor %}
@@ -2075,7 +2075,7 @@
                                         <div id="altPoseReadyPreviewCard" class="d-none p-3 bg-white border border-success-subtle rounded-3 mb-2 shadow-xs w-100">
                                             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                                                 <div class="d-flex align-items-center gap-2.5">
-                                                    <img id="altPosePreviewThumbnail" src="" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Pose Photo Preview">
+                                                    <img id="altPosePreviewThumbnail" src=" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Pose Photo Preview">
                                                     <div>
                                                         <div class="d-flex align-items-center gap-1.5">
                                                             <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 11px;">{% trans "✓ Photo Captured" %}</span>
@@ -2107,7 +2107,7 @@
                                         <div id="altPoseUploadReadyCard" class="d-none p-3 bg-white border border-success-subtle rounded-3 mb-2 shadow-xs">
                                             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                                                 <div class="d-flex align-items-center gap-2.5">
-                                                    <img id="altPoseUploadThumbnail" src="" class="rounded border" style="width: 44px; height: 44px; object-fit: cover; display: none;" alt="Preview">
+                                                    <img id="altPoseUploadThumbnail" src=" class="rounded border" style="width: 44px; height: 44px; object-fit: cover; display: none;" alt="Preview">
                                                     <div>
                                                         <div class="fw-semibold text-dark small" id="altPoseUploadFileName">{% trans "photo.jpg" %}</div>
                                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill" style="font-size: 11px;">{% trans "✓ File Attached" %}</span>
@@ -2214,7 +2214,7 @@
                                     <div id="altSelfieReadyPreviewCard" class="d-none p-3 bg-white border border-success-subtle rounded-3 mb-2 shadow-xs w-100">
                                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                                             <div class="d-flex align-items-center gap-2.5">
-                                                <img id="altSelfiePreviewThumbnail" src="" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Selfie Preview">
+                                                <img id="altSelfiePreviewThumbnail" src=" class="rounded border" style="width: 48px; height: 48px; object-fit: cover; display: none;" alt="Selfie Preview">
                                                 <div>
                                                     <div class="d-flex align-items-center gap-1.5">
                                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 11px;">{% trans "✓ Liveness Confirmed" %}</span>
@@ -2430,7 +2430,7 @@
                                                 <button type="button" class="btn btn-link p-0 text-primary text-decoration-none small" style="font-size:12px;" onclick="altWizardJumpToStep(4)">{% trans "Edit" %}</button>
                                             </div>
                                             <div class="d-flex align-items-center gap-2">
-                                                <img id="altRevPoseImgPreview" src="" alt="Pose Photo Preview" class="rounded border shadow-sm d-none" style="width:54px;height:40px;object-fit:cover;">
+                                                <img id="altRevPoseImgPreview" src=" alt="Pose Photo Preview" class="rounded border shadow-sm d-none" style="width:54px;height:40px;object-fit:cover;">
                                                 <span id="altRevPoseStatusText" class="small text-danger fw-medium" style="font-size:11.5px;">
                                                     {% trans "⚠ Photo not taken" %}
                                                 </span>
@@ -2444,7 +2444,7 @@
                                                 <button type="button" class="btn btn-link p-0 text-primary text-decoration-none small" style="font-size:12px;" onclick="altWizardJumpToStep(5)">{% trans "Edit" %}</button>
                                             </div>
                                             <div class="d-flex align-items-center gap-2">
-                                                <img id="altRevSelfieImgPreview" src="" alt="Selfie Preview" class="rounded border shadow-sm d-none" style="width:40px;height:40px;object-fit:cover;border-radius:50%!important;">
+                                                <img id="altRevSelfieImgPreview" src=" alt="Selfie Preview" class="rounded border shadow-sm d-none" style="width:40px;height:40px;object-fit:cover;border-radius:50%!important;">
                                                 <span id="altRevSelfieStatusText" class="small text-danger fw-medium" style="font-size:11.5px;">
                                                     {% trans "⚠ Selfie not taken" %}
                                                 </span>
@@ -3658,7 +3658,7 @@ function populateRegionsForCountry(countryCode) {
     if (config.states && config.states.length > 0) {
         if (stateSelect) {
             stateSelect.classList.remove('d-none');
-            stateSelect.innerHTML = `<option value="">-- Select ${config.state_label} (Optional) --</option>`;
+            stateSelect.innerHTML = `<option value=">-- Select ${config.state_label} (Optional) --</option>`;
             config.states.forEach(st => {
                 const opt = document.createElement('option');
                 opt.value = st;
@@ -3705,7 +3705,7 @@ function populateLgasForState(countryCode, stateName) {
 
     const config = africanRegionsCatalog[countryCode];
     if (!config || !config.lgas) {
-        lgaSelect.innerHTML = '<option value="">-- Select State First --</option>';
+        lgaSelect.innerHTML = '<option value=">-- Select State First --</option>';
         return;
     }
 
@@ -3713,7 +3713,7 @@ function populateLgasForState(countryCode, stateName) {
     lgaSelect.innerHTML = '';
 
     if (!stateName) {
-        lgaSelect.innerHTML = `<option value="">-- Select ${config.state_label || 'State'} First --</option>`;
+        lgaSelect.innerHTML = `<option value=">-- Select ${config.state_label || 'State'} First --</option>`;
         return;
     }
 
@@ -3779,7 +3779,7 @@ function populateDocTypesForCountry(countryCode) {
 
     if (!selectEl) return;
     if (!countryCode || !countryDocsMap[countryCode]) {
-        selectEl.innerHTML = '<option value="">-- Please Select Country First (Step 3) --</option>';
+        selectEl.innerHTML = '<option value=">-- Please Select Country First (Step 3) --</option>';
         selectedDocCode = '';
         selectedDocName = '';
         return;
@@ -5363,7 +5363,7 @@ function toggleAltSubmitBtn() {
     if (btn && chk) {
         btn.disabled = !chk.checked;
         if (hidden) {
-            hidden.value = chk.checked ? "I solemnly declare and certify that my identity, residential address, and personhood challenge details submitted belong to me and are authentic and accurate. I understand that submitting false or misleading information will result in permanent account termination." : "";
+            hidden.value = chk.checked ? "I solemnly declare and certify that my identity, residential address, and personhood challenge details submitted belong to me and are authentic and accurate. I understand that submitting false or misleading information will result in permanent account termination." : ";
         }
     }
 }
@@ -5811,9 +5811,9 @@ function populateAltRegionsForCountry(countryCode, preselectState = '{{ user_pro
     const lgaSelect = document.getElementById('alt_lga_select');
     if (!wrap || !stateSelect) return;
 
-    stateSelect.innerHTML = '<option value="">-- Select State / Region (Optional) --</option>';
+    stateSelect.innerHTML = '<option value=">-- Select State / Region (Optional) --</option>';
     if (lgaSelect) {
-        lgaSelect.innerHTML = '<option value="">-- Select State First --</option>';
+        lgaSelect.innerHTML = '<option value=">-- Select State First --</option>';
     }
 
     if (!countryCode) {
@@ -5864,7 +5864,7 @@ function onAltStateSelectChange(preselectLga = '') {
 
     const config = africanRegionsCatalog[altSelectedCountryCode];
     const lgaLabel = (config && config.lga_label) ? config.lga_label : 'LGA / District';
-    lgaSelect.innerHTML = `<option value="">-- Select ${lgaLabel} (Optional) --</option>`;
+    lgaSelect.innerHTML = `<option value=">-- Select ${lgaLabel} (Optional) --</option>`;
 
     if (!altSelectedCountryCode || !stateVal || !config || !config.lgas) return;
 
@@ -6834,7 +6834,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div id="qrLoadingSpinner" class="spinner-border text-primary" role="status">
                         <span class="visually-hidden">{% trans "Generating QR..." %}</span>
                     </div>
-                    <img id="mobileQrCodeImg" src="" alt="Mobile QR Code" class="w-100 h-100 d-none" style="object-fit: contain;">
+                    <img id="mobileQrCodeImg" src=" alt="Mobile QR Code" class="w-100 h-100 d-none" style="object-fit: contain;">
                 </div>
 
                 <!-- 3 Steps Instructions -->

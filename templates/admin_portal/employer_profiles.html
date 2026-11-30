@@ -10,7 +10,7 @@
     <div class="col-md-4">
       <label class="form-label small fw-semibold mb-1" style="color:var(--adm-muted);">Verified</label>
       <select name="verified" class="form-select form-select-sm" style="height:38px;">
-        <option value="">All Statuses</option>
+        <option value=">All Statuses</option>
         <option value="pending" {% if verified_filter == 'pending' %}selected{% endif %}>Pending CAC Review</option>
         <option value="yes" {% if verified_filter == 'yes' %}selected{% endif %}>Verified</option>
         <option value="no" {% if verified_filter == 'no' %}selected{% endif %}>Unverified</option>
@@ -59,7 +59,7 @@
           {% if not ep.is_verified %}
           {% if ep.verification_status != 'rejected' %}
           <button type="button" class="btn btn-adm-sm btn-adm-success"
-                  data-confirm-action=""
+                  data-confirm-action="
                   data-title="Approve Employer CAC Verification"
                   data-body="Are you sure you want to approve CAC verification for &lt;strong&gt;{{ ep.company_name|escape }}&lt;/strong&gt; (RC/BN: {{ ep.company_rc_number|default:'Not provided' }})?&lt;br&gt;&lt;br&gt;&lt;span class='text-muted small'&gt;This will activate their verified organization badge, unlock candidate vetting, and enable complimentary service entitlements.&lt;/span&gt;"
                   data-confirm-label="Yes, Approve &amp; Verify"
@@ -73,7 +73,7 @@
           {% endif %}
           {% else %}
           <button type="button" class="btn btn-adm-sm btn-adm-outline"
-                  data-confirm-action=""
+                  data-confirm-action="
                   data-title="Remove Verification Badge"
                   data-body="Are you sure you want to remove verified organization status for &lt;strong&gt;{{ ep.company_name|escape }}&lt;/strong&gt;?&lt;br&gt;&lt;br&gt;&lt;span class='text-muted small'&gt;Candidate vetting and active clearance checks will be locked.&lt;/span&gt;"
                   data-confirm-label="Yes, Remove Verification"
@@ -85,7 +85,7 @@
           {% endif %}
           {% if ep.user.is_active %}
           <button type="button" class="btn btn-adm-sm btn-adm-danger"
-                  data-confirm-action=""
+                  data-confirm-action="
                   data-title="Suspend Employer Account"
                   data-body="Suspending &lt;strong&gt;{{ ep.company_name|escape }}&lt;/strong&gt; will immediately block all its team members (&lt;strong&gt;{{ ep.user.email }}&lt;/strong&gt;) from logging in, conducting background checks, or accessing candidate data."
                   data-confirm-label="Yes, Suspend Account"
@@ -96,7 +96,7 @@
           </button>
           {% else %}
           <button type="button" class="btn btn-adm-sm btn-adm-success"
-                  data-confirm-action=""
+                  data-confirm-action="
                   data-title="Reinstate Employer Account"
                   data-body="This will restore active login and background check processing access for &lt;strong&gt;{{ ep.company_name|escape }}&lt;/strong&gt; (&lt;strong&gt;{{ ep.user.email }}&lt;/strong&gt;)."
                   data-confirm-label="Yes, Reinstate"

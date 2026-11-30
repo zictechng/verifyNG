@@ -220,7 +220,7 @@
                     <div>
                         <div class="fw-bold text-danger" style="font-size:14.5px;">{% trans "Previous Verification Application Declined" %}</div>
                         <div class="small text-danger mt-0.5" style="font-size:13px;">
-                            <strong>{% trans "Reason:" %}</strong> {{ profile.rejection_reason|default:"The corporate details or registration document could not be authenticated against regulatory records." }}
+                            <strong>{% trans "Reason:" %}</strong> {% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "The corporate details or registration document could not be authenticated against regulatory records." %}{% endif %}
                         </div>
                         <div class="small text-muted mt-1" style="font-size:12.5px;">{% trans "Please update any incorrect details, upload valid documents, and submit a new application below." %}</div>
                     </div>
@@ -232,7 +232,7 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" class="flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 <div>
                     <div class="fw-bold text-warning-emphasis">{% trans "Corporate Verification Temporarily Suspended" %}</div>
-                    <div class="small text-muted mt-0.5">{{ profile.rejection_reason|default:"A compliance discrepancy was flagged. Please review and update your credentials below to resolve." }}</div>
+                    <div class="small text-muted mt-0.5">{% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "A compliance discrepancy was flagged. Please review and update your credentials below to resolve." %}{% endif %}</div>
                 </div>
             </div>
             {% elif profile.verification_status == 'expired' %}
@@ -864,7 +864,7 @@
                                 <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                                     <span class="fw-bold small text-uppercase text-muted" style="letter-spacing:0.4px;">{% trans "Application Overview" %}</span>
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-0.5 rounded-pill" style="font-size:11px;">
-                                        {% if profile.is_verified %}Verified Entity{% elif profile.verification_status == 'pending' %}Under Compliance Review{% else %}Ready for Live Validation{% endif %}
+                                        {% if profile.is_verified %}{% trans "Verified Entity" %}{% elif profile.verification_status == 'pending' %}{% trans "Under Compliance Review" %}{% else %}{% trans "Ready for Live Validation" %}{% endif %}
                                     </span>
                                 </div>
                                 <div class="row g-3 small">
@@ -1353,6 +1353,28 @@ function updateStepperUI(targetStep) {
     window.scrollTo({ top: 120, behavior: 'smooth' });
 }
 
+const STEPPER_FR_TRANSLATIONS = {
+    "Please enter your official legal registered company name.": "{% trans 'Please enter your official legal registered company name.' %}",
+    "Please enter your company registration / incorporation number.": "{% trans 'Please enter your company registration / incorporation number.' %}",
+    "Please specify your industry sector.": "{% trans 'Please specify your industry sector.' %}",
+    "Please provide a valid company official email address.": "{% trans 'Please provide a valid company official email address.' %}",
+    "Please verify your Company Official Email using the confirmation code before proceeding.": "{% trans 'Please verify your Company Official Email using the confirmation code before proceeding.' %}",
+    "Please provide your registered physical office address.": "{% trans 'Please provide your registered physical office address.' %}",
+    "Please provide your corporate contact phone number.": "{% trans 'Please provide your corporate contact phone number.' %}",
+    "Please enter the full legal name of the authorized representative.": "{% trans 'Please enter the full legal name of the authorized representative.' %}",
+    "Please specify the representative job title or role (e.g. Managing Director, Head of HR).": "{% trans 'Please specify the representative job title or role (e.g. Managing Director, Head of HR).' %}",
+    "Please enter a valid representative work email.": "{% trans 'Please enter a valid representative work email.' %}",
+    "Please verify the Authorized Representative Official Email using the confirmation code before proceeding.": "{% trans 'Please verify the Authorized Representative Official Email using the confirmation code before proceeding.' %}",
+    "Please enter the representative direct phone number.": "{% trans 'Please enter the representative direct phone number.' %}",
+    "Please enter the representative government ID document number.": "{% trans 'Please enter the representative government ID document number.' %}",
+    "Please enter a valid email address before requesting a verification code.": "{% trans 'Please enter a valid email address before requesting a verification code.' %}",
+    "The selected document exceeds the 8MB limit. Please choose a smaller file.": "{% trans 'The selected document exceeds the 8MB limit. Please choose a smaller file.' %}",
+    "Please verify your Company Official Email before submitting.": "{% trans 'Please verify your Company Official Email before submitting.' %}",
+    "Please verify the Authorized Representative Official Email before submitting.": "{% trans 'Please verify the Authorized Representative Official Email before submitting.' %}",
+    "Please upload your official business registration certificate before submitting.": "{% trans 'Please upload your official business registration certificate before submitting.' %}",
+    "Please review and check the legal authorization declaration to proceed.": "{% trans 'Please review and check the legal authorization declaration to proceed.' %}"
+};
+
 function showStepError(inputElement, message) {
     hideStepperAlert();
     if (inputElement) {
@@ -1364,7 +1386,8 @@ function showStepError(inputElement, message) {
     const alertBox = document.getElementById('stepperAlertBox');
     const alertMsg = document.getElementById('stepperAlertMsg');
     if (alertBox && alertMsg) {
-        alertMsg.textContent = message;
+        const localizedMsg = (document.documentElement.lang === 'fr' && STEPPER_FR_TRANSLATIONS[message]) ? STEPPER_FR_TRANSLATIONS[message] : message;
+        alertMsg.textContent = localizedMsg;
         alertBox.classList.remove('d-none');
         alertBox.classList.add('d-flex');
         alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

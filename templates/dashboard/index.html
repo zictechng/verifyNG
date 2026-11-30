@@ -38,7 +38,7 @@
             <div>
                 <strong class="text-danger" style="font-size: 14px;">{% trans "Customer Dispute Notice:" %}</strong>
                 <span class="text-danger-emphasis small">
-                    You have <strong>{{ pending_allegations_count }}</strong> active dispute case{{ pending_allegations_count|pluralize }} on record.
+                    {% blocktrans count count=pending_allegations_count %}You have <strong>{{ count }}</strong> active dispute case on record.{% plural %}You have <strong>{{ count }}</strong> active dispute cases on record.{% endblocktrans %}
                 </span>
             </div>
         </div>
@@ -50,9 +50,9 @@
         <button type="button"
                 class="btn-close position-absolute top-0 end-0 m-2.5"
                 data-bs-dismiss="alert"
-                aria-label="Dismiss dispute notice"
+                aria-label="{% trans 'Dismiss dispute notice' %}"
                 onclick="localStorage.setItem('vng_dismiss_dispute_notice', 'true'); document.getElementById('customerDisputeNoticeBanner')?.remove();"
-                title="Dismiss this notice">
+                title="{% trans 'Dismiss this notice' %}">
         </button>
     </div>
     <script>
@@ -93,13 +93,13 @@
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     {% for order in unconsumed_orders %}
                     <a href="{{ order.action_url }}" class="btn btn-outline-primary btn-sm px-3 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="border-radius: 9999px;">
-                        Complete {{ order.title }} (₦{{ order.amount_naira|floatformat:0|intcomma }}) &rarr;
+                        {% trans "Complete" %} {{ order.title }} (₦{{ order.amount_naira|floatformat:0|intcomma }}) &rarr;
                     </a>
                     {% endfor %}
                 </div>
             </div>
         </div>
-        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" aria-label="Dismiss banner" title="Dismiss banner" onclick="fetch('{% url 'payments:dismiss_prepaid_banner' %}', {headers:{'X-Requested-With':'XMLHttpRequest'}}).then(() => { document.getElementById('prepaidBannerCard')?.remove(); });"></button>
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" aria-label="{% trans 'Dismiss banner' %}" title="{% trans 'Dismiss banner' %}" onclick="fetch('{% url 'payments:dismiss_prepaid_banner' %}', {headers:{'X-Requested-With':'XMLHttpRequest'}}).then(() => { document.getElementById('prepaidBannerCard')?.remove(); });"></button>
     </div>
     {% endif %}
 
@@ -143,17 +143,17 @@
             <div class="flex-grow-1 pe-2">
                 <div class="fw-semibold" style="color:#991B1B;">{% trans "Profile Verification Declined" %}</div>
                 <div class="small" style="color:#991B1B;">
-                    {{ request.user.id_rejection_reason|default:"Your credentials could not be authenticated." }}
+                    {% if request.user.id_rejection_reason %}{{ request.user.id_rejection_reason }}{% else %}{% trans "Your credentials could not be authenticated." %}{% endif %}
                     <a href="{% url 'users:verify_account' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">{% trans "Upload updated ID proof →" %}</a>
                 </div>
             </div>
             <button type="button"
                     class="btn-close"
                     data-bs-dismiss="alert"
-                    aria-label="Dismiss notification"
+                    aria-label="{% trans 'Dismiss notification' %}"
                     onclick="const a = this.closest('.alert'); if (a) { a.style.transition = 'opacity 0.25s ease, transform 0.25s ease'; a.style.opacity = '0'; a.style.transform = 'translateY(-6px)'; setTimeout(() => a.remove(), 250); }"
                     style="padding:0.75rem; margin-top:-2px; margin-right:-2px; opacity:0.6; cursor:pointer;"
-                    title="Dismiss"></button>
+                    title="{% trans 'Dismiss' %}"></button>
         </div>
         {% elif request.user.id_verification_status == 'pending' or request.user.has_id_document and request.user.id_verification_status not in 'verified,rejected,suspended,expired' %}
         <div class="alert alert-dismissible fade show d-flex align-items-start gap-3 mb-4 position-relative"
@@ -172,10 +172,10 @@
             <button type="button"
                     class="btn-close"
                     data-bs-dismiss="alert"
-                    aria-label="Dismiss notification"
+                    aria-label="{% trans 'Dismiss notification' %}"
                     onclick="const a = this.closest('.alert'); if (a) { a.style.transition = 'opacity 0.25s ease, transform 0.25s ease'; a.style.opacity = '0'; a.style.transform = 'translateY(-6px)'; setTimeout(() => a.remove(), 250); }"
                     style="padding:0.75rem; margin-top:-2px; margin-right:-2px; opacity:0.6; cursor:pointer;"
-                    title="Dismiss"></button>
+                    title="{% trans 'Dismiss' %}"></button>
         </div>
         {% else %}
         <div class="alert d-flex align-items-start gap-3 mb-4"

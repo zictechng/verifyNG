@@ -106,7 +106,7 @@
             <div>
                 <div class="fw-semibold" style="color:#991B1B;">{% trans "CAC Verification Declined" %}</div>
                 <div class="small" style="color:#991B1B;">
-                    {{ profile.rejection_reason|default:"Your CAC credentials could not be validated." }}
+                    {% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "Your CAC credentials could not be validated." %}{% endif %}
                     <a href="{% url 'employer:profile' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">{% trans "Upload updated CAC proof →" %}</a>
                 </div>
             </div>

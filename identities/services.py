@@ -1,4 +1,5 @@
 
+from django.utils.translation import gettext as _
 from identities.models import Identifier
 from verification.models import VerificationCertificate
 
@@ -55,9 +56,9 @@ def lookup_public_record(identifier_hash: str) -> dict | None:
 
     identity_verified = is_business_verified or has_verified_request
     if identity_verified:
-        verification_label = "Officially Verified"
+        verification_label = _("Officially Verified")
     else:
-        verification_label = "Unverified (No Official Verification on File)"
+        verification_label = _("Unverified (No Official Verification on File)")
 
     # Moderation filtering: Only 'published' and 'disputed'
     published_reports = [r for r in subject.reports.all() if r.state == 'published']
@@ -67,7 +68,7 @@ def lookup_public_record(identifier_hash: str) -> dict | None:
     disputed_count = len(disputed_reports)
     has_active_flags = published_count > 0
 
-    allegation_notice = (
+    allegation_notice = _(
         "Fraud reports represent unverified community allegations published for public awareness. "
         "They do not constitute formal judicial findings, court convictions, or regulatory adjudications."
     )
@@ -90,6 +91,8 @@ def lookup_public_record(identifier_hash: str) -> dict | None:
     ]
     # Fetch pre-computed trust score (None if not yet calculated)
     ts = getattr(subject, 'trust_score', None)
+    raw_trust_label = getattr(ts, 'label', 'Unknown')
+    trust_label = _(raw_trust_label) if raw_trust_label else None
     return {
         "subject_name": subject_name,
         "entity_type": entity_type,
@@ -103,7 +106,7 @@ def lookup_public_record(identifier_hash: str) -> dict | None:
         "allegation_notice": allegation_notice,
         # Trust Score (None if not yet calculated)
         'trust_score':       getattr(ts, 'score', None),
-        'trust_label':       getattr(ts, 'label', 'Unknown'),
+        'trust_label':       trust_label,
         'trust_label_colour': getattr(ts, 'label_colour', 'secondary'),
         "certificates":            certificates,
     }

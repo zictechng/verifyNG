@@ -149,6 +149,46 @@ class FraudReport(models.Model):
         return f"[{self.reference_number}] {self.title} - {self.get_state_display()}"
 
     @property
+    def localized_allegation(self):
+        """
+        Translates structured section headers and choice labels within workplace
+        misconduct or structured report narrative bodies while preserving original
+        factual user-entered text.
+        """
+        raw = self.allegation or ""
+        from django.utils.translation import get_language, gettext as _
+        if get_language() != 'fr':
+            return raw
+
+        # Translation mappings for structured headers and choices
+        replacements = [
+            ("WORKPLACE MISCONDUCT REPORT", _("RAPPORT DE FAUTE PROFESSIONNELLE")),
+            ("Employer:", _("Employeur :")),
+            ("Certificate ID:", _("Identifiant du certificat :")),
+            ("Role:", _("Rôle :")),
+            ("Staff", _("Personnel")),
+            ("Category:", _("Catégorie :")),
+            ("Financial Misappropriation & Cash Theft", _("Détournement financier et vol d'espèces")),
+            ("Absconded with Company Property or Goods", _("Fuite avec des biens ou marchandises de l'entreprise")),
+            ("Inventory Diversion / Stock Shortage", _("Détournement d'inventaire / Manquant de stock")),
+            ("Falsification of Business Records / Forgery", _("Falsification de documents professionnels / Faux et usage de faux")),
+            ("Workplace Violence / Safety Threat", _("Violence sur le lieu de travail / Menace à la sécurité")),
+            ("Estimated Loss:", _("Perte estimée :")),
+            ("Not specified", _("Non spécifié")),
+            ("Evidence Type:", _("Type de preuve :")),
+            ("internal_query", _("Demande d'explication interne & lettre de verdict")),
+            ("police_extract", _("Rapport de police / Extrait de première information (FIR)")),
+            ("audit_sheet", _("État de rapprochement d'audit / Relevé bancaire")),
+            ("termination_notice", _("Lettre formelle de licenciement pour faute grave")),
+            ("Factual Timeline & Details:", _("Chronologie factuelle et détails :")),
+        ]
+
+        text = raw
+        for eng, fr in replacements:
+            text = text.replace(eng, fr)
+        return text
+
+    @property
     def is_misconduct(self):
         title_str = self.title or ''
         allegation_str = self.allegation or ''

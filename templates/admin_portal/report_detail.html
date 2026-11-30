@@ -19,7 +19,7 @@
       <table class="table table-sm mb-0">
         <tr><th style="width:160px">Reference</th><td><code>{{ report.reference_number }}</code></td></tr>
         <tr><th>State</th><td><span class="badge text-bg-primary">{{ report.get_state_display }}</span></td></tr>
-        <tr><th>Reporter</th><td>{{ report.reporter.username|default:"—" }} &lt;{{ report.reporter.email|default:"" }}&gt;</td></tr>
+        <tr><th>Reporter</th><td>{{ report.reporter.username|default:"—" }} &lt;{{ report.reporter.email|default:" }}&gt;</td></tr>
         <tr>
           <th>Target Subject</th>
           <td>
@@ -134,7 +134,7 @@
           </td>
         </tr>
         <tr><th>Incident Date</th><td>{{ report.incident_date|default:"Not specified" }}</td></tr>
-        <tr><th>Submitted</th><td>{{ report.created_at|date:"d M Y H:i" }}</td></tr>
+        <tr><th>{% trans "Submitted" %}</th><td>{{ report.created_at|date:"d M Y H:i" }}</td></tr>
         <tr><th>Last Updated</th><td>{{ report.updated_at|date:"d M Y H:i" }}</td></tr>
       </table>
     </div>
@@ -166,7 +166,7 @@
             <td>
               {% if dos.payment_status == 'verified' %}<span class="adm-badge adm-badge-green">Verified</span>
               {% elif dos.payment_status == 'pending' %}<span class="adm-badge adm-badge-amber">Pending Verification</span>
-              {% elif dos.payment_status == 'rejected' %}<span class="adm-badge adm-badge-red">Rejected</span>
+              {% elif dos.payment_status == 'rejected' %}<span class="adm-badge adm-badge-red"{% trans "Rejected" %}</span>
               {% else %}<span class="adm-badge adm-badge-gray">{{ dos.get_payment_status_display }}</span>{% endif %}
             </td>
             <td>
@@ -550,7 +550,7 @@
           <div class="mb-3">
             <label class="form-label fw-semibold">New State</label>
             <select name="new_state" class="form-select" required>
-              <option value="">— select —</option>
+              <option value=">— select —</option>
               {% for state_key, state_label in state_choices %}
               {% if state_key != report.state %}
               <option value="{{ state_key }}">{{ state_label }}</option>
@@ -624,7 +624,7 @@
         </div>
         <div id="reportTransitionBannerDanger" class="alert alert-danger d-flex align-items-center gap-2 mb-3 d-none">
           <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
-          <span>Marking as <strong>Rejected</strong> will remove this report from public view permanently.</span>
+          <span>Marking as <strong>{% trans "Rejected" %}</strong> will remove this report from public view permanently.</span>
         </div>
         <div class="bg-light rounded p-3" style="font-size:.9rem;">
           <div class="row g-1">

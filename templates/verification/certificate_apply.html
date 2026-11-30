@@ -42,7 +42,7 @@
             <div class="alert alert-success alert-dismissible fade show shadow-sm d-flex align-items-center justify-content-between py-2.5 px-3 mb-4" role="alert" style="border-radius:10px; font-size:0.9rem;">
                 <div class="d-flex align-items-center gap-2">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <span>Payment Successful! Your payment Reference {{ prepaid_reference }} for TrustPass Clearance Certificate has been confirmed. You may now proceed with your request.</span>
+                    <span>{% blocktrans with ref=prepaid_reference %}Payment Successful! Your payment Reference {{ ref }} for TrustPass Clearance Certificate has been confirmed. You may now proceed with your request.{% endblocktrans %}</span>
                 </div>
                 <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}" style="font-size:0.8rem;"></button>
             </div>
@@ -86,19 +86,19 @@
                     this.errors.email = '';
                     let valid = true;
                     if (!this.fullName.trim()) {
-                        this.errors.fullName = 'Please enter your legal full name.';
+                        this.errors.fullName = '{% trans "Please enter your legal full name." %}';
                         valid = false;
                     }
                     if (!this.dob) {
-                        this.errors.dob = 'Please select your date of birth.';
+                        this.errors.dob = '{% trans "Please select your date of birth." %}';
                         valid = false;
                     }
                     if (!this.phone.trim()) {
-                        this.errors.phone = 'Please enter your mobile phone number.';
+                        this.errors.phone = '{% trans "Please enter your mobile phone number." %}';
                         valid = false;
                     }
                     if (!this.email.trim() || !this.email.includes('@')) {
-                        this.errors.email = 'Please enter a valid email address.';
+                        this.errors.email = '{% trans "Please enter a valid email address." %}';
                         valid = false;
                     }
                     if (valid) {
@@ -109,7 +109,7 @@
                     this.errors.nin = '';
                     const cleanNin = this.nin.replace(/\D/g, '');
                     if (cleanNin.length !== 11) {
-                        this.errors.nin = 'NIN must be exactly 11 numeric digits.';
+                        this.errors.nin = '{% trans "NIN must be exactly 11 numeric digits." %}';
                         return false;
                     }
                     this.step = 3;
@@ -135,7 +135,7 @@
                     this.errors.declaration = '';
                     if (!this.declared) {
                         e.preventDefault();
-                        this.errors.declaration = 'You must accept the good-faith legal declaration before submitting your application.';
+                        this.errors.declaration = '{% trans "You must accept the good-faith legal declaration before submitting your application." %}';
                         const declElem = document.getElementById('{{ form.declaration.id_for_label }}');
                         if (declElem) {
                             declElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -221,7 +221,7 @@
                                 {% trans "A verified clearance gives you instant trust with employers and clients" %}
                             </div>
                             <div class="text-secondary" style="font-size: 0.875rem; line-height: 1.45;">
-                                A TrustPass certificate proves your background integrity upfront. Once verified, your credential can be shared with multiple employers and verified online in seconds &mdash; saving you the stress and cost of repeat checks for every application.
+                                {% trans "A TrustPass certificate proves your background integrity upfront. Once verified, your credential can be shared with multiple employers and verified online in seconds &mdash; saving you the stress and cost of repeat checks for every application." %}
                             </div>
                         </div>
                     </div>
@@ -334,7 +334,7 @@
                         <!-- Step 1 Navigation -->
                         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 pt-2">
                             <button type="button" class="btn btn-vng-primary px-4 py-2 d-inline-flex align-items-center justify-content-center text-center fw-semibold" @click="validateStep1()">
-                                Continue to National Identity &rarr;
+                                {% trans "Continue to National Identity &rarr;" %}
                             </button>
                         </div>
                     </div>
@@ -412,9 +412,9 @@
 
                         <!-- Step 2 Navigation -->
                         <div class="d-flex flex-column-reverse flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 pt-2">
-                            <button type="button" class="btn btn-outline-secondary px-4 py-2 text-center" @click="step = 1">&larr; Back</button>
+                            <button type="button" class="btn btn-outline-secondary px-4 py-2 text-center" @click="step = 1">&larr; {% trans "Back" %}</button>
                             <button type="button" class="btn btn-vng-primary px-4 py-2 d-inline-flex align-items-center justify-content-center text-center fw-semibold" @click="validateStep2()">
-                                Continue to Clearance Tier &rarr;
+                                {% trans "Continue to Clearance Tier &rarr;" %}
                             </button>
                         </div>
                     </div>
@@ -540,7 +540,7 @@
 
                                 <dt class="col-sm-4 text-muted">{% trans "Selected Tier:" %}</dt>
                                 <dd class="col-sm-8">
-                                    <span class="badge" :class="checkLevel === 'employment' ? 'bg-success' : 'bg-primary'" x-text="checkLevel === 'employment' ? 'Standard TrustPass (1-Year Validity)' : 'Enhanced TrustPass (3-Year Validity)'"></span>
+                                    <span class="badge" :class="checkLevel === 'employment' ? 'bg-success' : 'bg-primary'" x-text="checkLevel === 'employment' ? '{% trans "Standard TrustPass (1-Year Validity)" %}' : '{% trans "Enhanced TrustPass (3-Year Validity)" %}'"></span>
                                 </dd>
 
                                 <dt class="col-sm-4 text-muted">{% trans "Target Workplace:" %}</dt>
@@ -555,7 +555,7 @@
                                 <dt class="col-sm-4 text-muted">{% trans "Service Fee:" %}</dt>
                                 <dd class="col-sm-8 fw-bold">
                                     {% if has_entitlement %}
-                                        <span class="text-success">Covered by active credit / Wallet Balance</span>
+                                        <span class="text-success">{% trans "Covered by active credit / Wallet Balance" %}</span>
                                     {% else %}
                                         <span class="text-primary" x-text="checkLevel === 'employment' ? '₦{{ price_trustpass_1yr|floatformat:0|intcomma }} (Pay-As-You-Go)' : '₦{{ price_trustpass_3yr|floatformat:0|intcomma }} (Pay-As-You-Go)'"></span>
                                     {% endif %}

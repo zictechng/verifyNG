@@ -58,7 +58,7 @@
             {% endif %}
             {% if can_dispute %}
                 <a href="{% url 'reports:create_dispute' report.reference_number %}" class="btn btn-sm btn-outline-danger">
-                    {% if disputes %}Submit Additional Defense / Counter-Evidence{% elif report.state == 'published' %}Dispute This Report{% else %}Submit Right of Response / Defense{% endif %}
+                    {% if disputes %}{% trans "Submit Additional Defense / Counter-Evidence" %}{% elif report.state == 'published' %}{% trans "Dispute This Report" %}{% else %}{% trans "Submit Right of Response / Defense" %}{% endif %}
                 </a>
             {% endif %}
             {# Colour-coded state badge #}
@@ -329,7 +329,7 @@
                 </div>
                 <div class="card-body p-4">
                     <div class="p-3 rounded" style="background:#F8FAFC;border-left:3px solid var(--vng-primary);">
-                        {{ report.allegation|linebreaks }}
+                        {{ report.localized_allegation|linebreaks }}
                     </div>
                     <p class="small text-muted mt-2 mb-0">
                         <strong>{% trans "Notice:" %}</strong> This is an unverified allegation submitted by a member. {{ site_config.site_name|default:"VerifyNG" }} does not confirm the accuracy of this claim.
@@ -448,7 +448,7 @@
             {% if disputes %}
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span class="small fw-semibold text-muted text-uppercase">Right of Response &amp; Defense Statements ({{ disputes.count }})</span>
+                    <span class="small fw-semibold text-muted text-uppercase">{% blocktrans with count=disputes.count %}Right of Response &amp; Defense Statements ({{ count }}){% endblocktrans %}</span>
                     {% if can_dispute %}
                         <a href="{% url 'reports:create_dispute' report.reference_number %}" class="btn btn-sm btn-outline-danger py-1 px-2.5">
                             {% trans "Submit Right of Response / Defense" %}
@@ -464,7 +464,7 @@
                     <div class="p-3 mb-3 rounded bg-light border {% if forloop.last %}mb-0{% endif %}">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <div>
-                                <span class="fw-bold small text-dark">Defense Submission #{{ forloop.counter }}</span>
+                                <span class="fw-bold small text-dark">{% trans "Defense Submission #" %}{{ forloop.counter }}</span>
                                 <span class="text-muted small ms-1">&bull; {{ d.created_at|date:"d M Y, H:i" }}</span>
                             </div>
                             <div>

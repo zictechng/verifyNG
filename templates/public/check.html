@@ -274,7 +274,7 @@
                     <div class="col-sm-5">
                         <label for="idTypeSelect" class="form-label small fw-semibold text-muted">{% trans "Search Record By" %}</label>
                         <select id="idTypeSelect" class="form-select py-2" x-model="idType" style="border-color: var(--vng-border);">
-                            <option value="" disabled selected>— {% trans "Choose what to check" %} —</option>
+                            <option value=" disabled selected>— {% trans "Choose what to check" %} —</option>
                             <option value="phone">{% trans "Phone Number" %}</option>
                             <option value="account">{% trans "Bank Account (10 Digits)" %}</option>
                             <option value="cac">{% trans "CAC / RC Number" %}</option>
@@ -324,44 +324,43 @@
                         <div class="p-3 rounded-3 mb-3 border border-success" style="background: #f0fdf4;">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <span class="small fw-bold text-uppercase text-success">
-                                    ✓ Valid {{ site_config.site_name|default:"VerifyNG" }} Certificate
+                                    {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}✓ Valid {{ site_name }} Certificate{% endblocktrans %}
                                 </span>
-                                <span class="badge bg-success fs-6 px-3 py-2">ACTIVE</span>
+                                <span class="badge bg-success fs-6 px-3 py-2">{% trans "ACTIVE" %}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Certificate ID</span>
+                                <span class="small text-muted">{% trans "Certificate ID" %}</span>
                                 <span class="small fw-bold font-monospace" x-text="certResult.certificate_id"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Certificate Holder</span>
+                                <span class="small text-muted">{% trans "Certificate Holder" %}</span>
                                 <span class="small fw-semibold text-dark" x-text="certResult.subject_name"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Check Type</span>
+                                <span class="small text-muted">{% trans "Check Type" %}</span>
                                 <span class="small fw-semibold text-dark" x-text="certResult.check_level_display"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Identity Verified</span>
+                                <span class="small text-muted">{% trans "Identity Verified" %}</span>
                                 <span class="small fw-semibold" :class="certResult.identity_verified ? 'text-success' : 'text-muted'"
-                                      x-text="certResult.identity_verified ? '✓ Confirmed' : 'Not verified'"></span>
+                                      x-text="certResult.identity_verified ? '{% trans "✓ Confirmed" %}' : '{% trans "Not verified" %}'"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Issued</span>
+                                <span class="small text-muted">{% trans "Issued" %}</span>
                                 <span class="small fw-semibold text-dark" x-text="certResult.issued_at || '—'"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2">
-                                <span class="small text-muted">Expires</span>
-                                <span class="small fw-semibold text-dark" x-text="certResult.expires_at || 'No expiry'"></span>
+                                <span class="small text-muted">{% trans "Expires" %}</span>
+                                <span class="small fw-semibold text-dark" x-text="certResult.expires_at || '{% trans "No expiry" %}'"></span>
                             </div>
                             <div class="mt-3">
                                 <a :href="'/verification/certificate/' + certResult.certificate_id + '/verify/'" class="btn btn-success btn-sm w-100">
-                                    View Verification Badge &rarr;
+                                    {% trans "View Verification Badge &rarr;" %}
                                 </a>
                             </div>
                         </div>
                         <div class="vng-callout-notice py-2 px-3 small text-muted">
-                            This is a {{ site_config.site_name|default:"VerifyNG" }} Verification Certificate and is not a government-issued document.
-                            Certificate validity is checked in real time.
+                            {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}This is a {{ site_name }} Verification Certificate and is not a government-issued document. Certificate validity is checked in real time.{% endblocktrans %}
                         </div>
                     </div>
 
@@ -370,28 +369,28 @@
                         <div class="p-3 rounded-3 mb-3 border border-danger" style="background: #fff5f5;">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <span class="small fw-bold text-uppercase text-danger">
-                                    ✗ Certificate Not Valid
+                                    {% trans "✗ Certificate Not Valid" %}
                                 </span>
                                 <span class="badge bg-danger px-3 py-2 text-uppercase" x-text="certResult.status"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Certificate ID</span>
+                                <span class="small text-muted">{% trans "Certificate ID" %}</span>
                                 <span class="small fw-bold font-monospace" x-text="certResult.certificate_id"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Certificate Holder</span>
+                                <span class="small text-muted">{% trans "Certificate Holder" %}</span>
                                 <span class="small fw-semibold text-dark" x-text="certResult.subject_name"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="small text-muted">Check Type</span>
+                                <span class="small text-muted">{% trans "Check Type" %}</span>
                                 <span class="small fw-semibold text-dark" x-text="certResult.check_level_display"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2">
-                                <span class="small text-muted">Expired / Revoked</span>
+                                <span class="small text-muted">{% trans "Expired / Revoked" %}</span>
                                 <span class="small fw-semibold text-danger" x-text="certResult.expires_at || '—'"></span>
                             </div>
                             <p class="small text-danger mt-3 mb-0">
-                                This certificate is no longer valid. Do not accept it as proof of verification.
+                                {% trans "This certificate is no longer valid. Do not accept it as proof of verification." %}
                             </p>
                         </div>
                     </div>
@@ -404,7 +403,7 @@
                     <!-- 0. Trust Score Banner — shown when score is available -->
                     <div x-show="result.trust_score !== null && result.trust_score !== undefined" class="mb-3 p-3 rounded-3 border text-center"
                          :style="`border-color: var(--vng-border); background: var(--vng-page-bg);`">
-                        <p class="small text-muted fw-bold text-uppercase mb-1">Trust Score</p>
+                        <p class="small text-muted fw-bold text-uppercase mb-1">{% trans "Trust Score" %}</p>
                         <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
                             <!-- Numeric score -->
                             <span class="display-6 fw-black" x-text="result.trust_score + ' / 1000'"
@@ -439,52 +438,52 @@
                             </div>
                         </div>
                         <p class="small text-muted mt-1 mb-0">
-                            Computed from verification history, community reports, and platform longevity.
+                            {% trans "Computed from verification history, community reports, and platform longevity." %}
                         </p>
                     </div>
 
                     <!-- 1. Verification Outcome Card -->
                     <div class="p-3 rounded-3 mb-3 border" :class="result.identity_verified ? 'border-success bg-light' : 'border-secondary bg-light'">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-muted fw-bold text-uppercase">Official Status</span>
+                            <span class="small text-muted fw-bold text-uppercase">{% trans "Official Status" %}</span>
                             <span class="badge" :class="result.identity_verified ? 'bg-success' : 'bg-secondary'" x-text="result.verification_label"></span>
                         </div>
                         <div class="d-flex justify-content-between py-1 border-bottom">
-                            <span class="small text-muted">Registered / Account Name:</span>
+                            <span class="small text-muted">{% trans "Registered / Account Name:" %}</span>
                             <span class="small fw-semibold text-dark" x-text="result.official_business_name || result.subject_name"></span>
                         </div>
                         <div class="d-flex justify-content-between py-1 border-bottom">
-                            <span class="small text-muted">Profile Type:</span>
+                            <span class="small text-muted">{% trans "Profile Type:" %}</span>
                             <span class="small fw-semibold text-capitalize text-dark" x-text="result.entity_type"></span>
                         </div>
                         <div class="d-flex justify-content-between py-1">
-                            <span class="small text-muted">Identity Verified:</span>
+                            <span class="small text-muted">{% trans "Identity Verified:" %}</span>
                             <span class="small fw-semibold" :class="result.identity_verified ? 'text-success' : 'text-muted'"
-                                  x-text="result.identity_verified ? '✓ Confirmed' : 'Not yet verified'">
+                                  x-text="result.identity_verified ? '{% trans "✓ Confirmed" %}' : '{% trans "Not yet verified" %}'">
                             </span>
                         </div>
                         <!-- Clarification note for unverified status -->
                         <div class="p-3 rounded-3 mt-2 bg-white border border-secondary border-opacity-25" x-show="!result.identity_verified" style="font-size:13.5px;line-height:1.55;color:#1E293B;">
-                            ℹ️ <strong>What "Not yet verified" means:</strong> This seller or individual has not submitted their government ID or CAC business registration on {{ site_config.site_name|default:"VerifyNG" }} yet. It does not mean they have done anything wrong.
+                            {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}ℹ️ <strong>What "Not yet verified" means:</strong> This seller or individual has not submitted their government ID or CAC business registration on {{ site_name }} yet. It does not mean they have done anything wrong.{% endblocktrans %}
                         </div>
                     </div>
 
                     <!-- 2. Community Allegations Card (Strictly Separated) -->
                     <div class="p-3 rounded-3 mb-3 border" :class="result.has_active_flags ? 'border-danger bg-light' : 'border-success bg-light'">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-muted fw-bold text-uppercase">Community Reports</span>
+                            <span class="small text-muted fw-bold text-uppercase">{% trans "Community Reports" %}</span>
                             <span class="badge" :class="result.has_active_flags ? 'bg-danger' : 'bg-success'" 
-                                  x-text="result.has_active_flags ? (result.published_reports_count + ' Published Report(s)') : 'Clean Record (0 Reports)'"></span>
+                                  x-text="result.has_active_flags ? (result.published_reports_count + ' {% trans "Published Report(s)" %}') : '{% trans "Clean Record (0 Reports)" %}'"></span>
                         </div>
                         <div class="d-flex justify-content-between py-1 border-bottom" x-show="result.disputed_reports_count > 0">
-                            <span class="small text-muted">Reports Under Dispute:</span>
-                            <span class="small fw-semibold text-warning" x-text="result.disputed_reports_count + ' disputed'"></span>
+                            <span class="small text-muted">{% trans "Reports Under Dispute:" %}</span>
+                            <span class="small fw-semibold text-warning" x-text="result.disputed_reports_count + ' {% trans "disputed" %}'"></span>
                         </div>
                         <p class="small text-muted mb-0 mt-1" x-show="!result.has_active_flags">
-                            No scam reports or fraud complaints have been filed against this account or person.
+                            {% trans "No scam reports or fraud complaints have been filed against this account or person." %}
                         </p>
                         <p class="small text-danger mb-0 mt-1" x-show="result.has_active_flags">
-                            Warning: Scam or fraud complaints have been filed and verified against this account.
+                            {% trans "Warning: Scam or fraud complaints have been filed and verified against this account." %}
                         </p>
                     </div>
 
@@ -496,7 +495,7 @@
                             <line x1="12" y1="16" x2="12" y2="12"/>
                             <line x1="12" y1="8" x2="12.01" y2="8"/>
                         </svg>
-                        <span x-text="result.allegation_notice"></span>
+                        <span x-text="result.allegation_notice || '{% trans "Fraud reports represent unverified community allegations published for public awareness. They do not constitute formal judicial findings, court convictions, or regulatory adjudications." %}'">{% trans "Fraud reports represent unverified community allegations published for public awareness. They do not constitute formal judicial findings, court convictions, or regulatory adjudications." %}</span>
                     </div>
 
                     <!-- 4. Verification Certificates held by this entity -->
@@ -504,14 +503,14 @@
                         <div class="p-3 rounded-3 border border-primary" style="background: #f0f4ff;">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <span class="small fw-bold text-uppercase text-primary">
-                                    {{ site_config.site_name|default:"VerifyNG" }} Certificates
+                                    {{ site_config.site_name|default:"VerifyNG" }} {% trans "Certificates" %}
                                 </span>
-                                <span class="badge bg-primary" x-text="result.certificates.length + ' Active'"></span>
+                                <span class="badge bg-primary" x-text="result.certificates.length + ' {% trans "Active" %}'"></span>
                             </div>
                             <template x-for="(cert, index) in result.certificates" :key="cert.certificate_id">
                                 <div class="rounded-3 border p-3 mb-2"
                                      :class="cert.is_valid ? 'border-success bg-white' : 'border-secondary bg-light'">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                     <div class="d-flex align-items-center justify-content-between mb-2">
                                         <span class="font-monospace small fw-bold" x-text="cert.certificate_id"></span>
                                         <span class="badge"
                                               :class="{
@@ -523,28 +522,27 @@
                                         </span>
                                     </div>
                                     <div class="d-flex justify-content-between py-1 border-bottom">
-                                        <span class="small text-muted">Check Type</span>
+                                        <span class="small text-muted">{% trans "Check Type" %}</span>
                                         <span class="small fw-semibold text-dark" x-text="cert.check_level_display"></span>
                                     </div>
                                     <div class="d-flex justify-content-between py-1 border-bottom">
-                                        <span class="small text-muted">Issued</span>
+                                        <span class="small text-muted">{% trans "Issued" %}</span>
                                         <span class="small text-dark" x-text="cert.issued_at || '—'"></span>
                                     </div>
                                     <div class="d-flex justify-content-between py-1">
-                                        <span class="small text-muted">Expires</span>
-                                        <span class="small text-dark" x-text="cert.expires_at || 'No expiry set'"></span>
+                                        <span class="small text-muted">{% trans "Expires" %}</span>
+                                        <span class="small text-dark" x-text="cert.expires_at || '{% trans "No expiry set" %}'"></span>
                                     </div>
                                     <div class="mt-2" x-show="cert.is_valid">
                                         <a :href="'/verification/certificate/' + cert.certificate_id + '/verify/'"
                                            class="btn btn-outline-success btn-sm w-100">
-                                            View Verification Badge &rarr;
+                                            {% trans "View Verification Badge &rarr;" %}
                                         </a>
                                     </div>
                                 </div>
                             </template>
                             <p class="small text-muted mb-0 mt-1">
-                                Certificates are issued by {{ site_config.site_name|default:"VerifyNG" }} and are not government documents. 
-                                Validity is checked in real time.
+                                {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}Certificates are issued by {{ site_name }} and are not government documents. Validity is checked in real time.{% endblocktrans %}
                             </p>
                         </div>
                     </div>
@@ -556,17 +554,16 @@
                         <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center p-3 mb-3 text-primary" style="width:56px;height:56px;">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </div>
-                        <h5 class="fw-bold mb-2" style="color:var(--vng-ink);">Sign In Required to Search</h5>
+                        <h5 class="fw-bold mb-2" style="color:var(--vng-ink);">{% trans "Sign In Required to Search" %}</h5>
                         <p class="mb-3" style="max-width:520px;margin:0 auto;font-size:14px;line-height:1.6;color:#475569;">
-                            To ensure platform trust and comply with NDPR identity safety standards, search lookups require an authenticated user account.
-                            Log in or create a free account to continue.
+                            {% trans "To ensure platform trust and comply with NDPR identity safety standards, search lookups require an authenticated user account. Log in or create a free account to continue." %}
                         </p>
                         <div class="d-flex justify-content-center gap-2 flex-wrap">
                             <a :href="'{% url 'users:login' %}?next=' + encodeURIComponent(window.location.pathname + window.location.search)" class="btn btn-vng-primary px-4 py-2">
-                                Sign In to Search &rarr;
+                                {% trans "Sign In to Search &rarr;" %}
                             </a>
                             <a :href="'{% url 'users:register' %}?next=' + encodeURIComponent(window.location.pathname + window.location.search)" class="btn btn-vng-outline px-4 py-2">
-                                Create Free Account
+                                {% trans "Create Free Account" %}
                             </a>
                         </div>
                     </div>
@@ -578,18 +575,18 @@
                         <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center p-3 mb-3 text-danger border border-danger-subtle" style="width:56px;height:56px;">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                         </div>
-                        <h5 class="fw-bold mb-2 text-danger">Search Access Restricted by Administrator</h5>
+                        <h5 class="fw-bold mb-2 text-danger">{% trans "Search Access Restricted by Administrator" %}</h5>
                         <p class="mb-3" style="max-width:520px;margin:0 auto;font-size:14px;line-height:1.6;color:#475569;">
-                            Verification Search / Check access has been disabled for this account by platform compliance administration. You cannot execute search queries at this time.
+                            {% trans "Verification Search / Check access has been disabled for this account by platform compliance administration. You cannot execute search queries at this time." %}
                         </p>
                         <div class="d-flex justify-content-center gap-2 flex-wrap">
                             {% if request.user.role in 'employer agency business' or request.user.employer_memberships.exists %}
                             <a href="{% url 'employer:dashboard' %}" class="btn btn-outline-danger px-4 py-2">
-                                Return to Employer Portal &rarr;
+                                {% trans "Return to Employer Portal &rarr;" %}
                             </a>
                             {% else %}
                             <a href="{% url 'dashboard:index' %}" class="btn btn-outline-danger px-4 py-2">
-                                Return to Account Dashboard &rarr;
+                                {% trans "Return to Account Dashboard &rarr;" %}
                             </a>
                             {% endif %}
                         </div>
@@ -602,9 +599,9 @@
                         <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center p-3 mb-3 text-warning border border-warning-subtle" style="width:56px;height:56px;">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                         </div>
-                        <h5 class="fw-bold mb-2" style="color:var(--vng-ink);">Check Limit Reached — Single Query or Plan Access Required</h5>
+                        <h5 class="fw-bold mb-2" style="color:var(--vng-ink);">{% trans "Check Limit Reached — Single Query or Plan Access Required" %}</h5>
                         <p class="mb-3" style="max-width:540px;margin:0 auto;font-size:14px;line-height:1.6;color:#475569;">
-                            You have used all complimentary starter checks on this account. You can unlock this single query result immediately with Pay-As-You-Go via Paystack, or upgrade to a monthly package for unlimited lookups.
+                            {% trans "You have used all complimentary starter checks on this account. You can unlock this single query result immediately with Pay-As-You-Go via Paystack, or upgrade to a monthly package for unlimited lookups." %}
                         </p>
                         
                         {% if user_balance and user_balance > 0 and user_balance < payg_price %}
@@ -612,7 +609,7 @@
                             <div class="d-flex align-items-center gap-2">
                                 <i class="bi bi-wallet2 fs-5 flex-shrink-0"></i>
                                 <div>
-                                    <strong>Account Balance Applied:</strong> &#8358;{{ user_balance|floatformat:0|intcomma }} will be deducted from your account. You only need to pay the remaining <strong>&#8358;{{ topup_needed|floatformat:0|intcomma }}</strong> via Paystack.
+                                    {% blocktrans with balance=user_balance|floatformat:0|intcomma needed=topup_needed|floatformat:0|intcomma %}<strong>Account Balance Applied:</strong> ₦{{ balance }} will be deducted from your account. You only need to pay the remaining <strong>₦{{ needed }}</strong> via Paystack.{% endblocktrans %}
                                 </div>
                             </div>
                         </div>
@@ -627,16 +624,18 @@
                                 <input type="hidden" name="identifier_value" :value="identifier">
                                 <button type="submit" class="btn btn-vng-primary w-100 py-2.5 px-3 fw-bold text-nowrap">
                                     {% if user_balance and user_balance >= payg_price %}
-                                        Unlock Result using &#8358;{{ payg_price|floatformat:0|intcomma }} Account Balance &rarr;
+                                        {% blocktrans with price=payg_price|floatformat:0|intcomma %}Unlock Result using ₦{{ price }} Account Balance &rarr;{% endblocktrans %}
                                     {% elif user_balance and user_balance > 0 %}
-                                        Pay &#8358;{{ topup_needed|floatformat:0|intcomma }} via Paystack &amp; View Result &rarr;
+                                        {% blocktrans with needed=topup_needed|floatformat:0|intcomma %}Pay ₦{{ needed }} via Paystack &amp; View Result &rarr;{% endblocktrans %}
                                     {% else %}
-                                        Pay &#8358;{{ payg_price|default:site_settings.price_public_check|default:250 }} via Paystack &amp; View Result &rarr;
+                                        {% with price=payg_price|default:site_settings.price_public_check|default:250 %}
+                                            {% blocktrans with price_val=price %}Pay ₦{{ price_val }} via Paystack &amp; View Result &rarr;{% endblocktrans %}
+                                        {% endwith %}
                                     {% endif %}
                                 </button>
                             </form>
                             <a href="{% url 'payments:plans' %}" class="btn btn-vng-outline w-100 flex-fill py-2.5 px-3 text-nowrap">
-                                View Monthly Packages &rarr;
+                                {% trans "View Monthly Packages &rarr;" %}
                             </a>
                         </div>
                     </div>
@@ -651,17 +650,17 @@
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                             </svg>
                         </div>
-                        <h5 class="fw-bold mb-2" style="color:var(--vng-ink);">No Scam Reports Found</h5>
+                        <h5 class="fw-bold mb-2" style="color:var(--vng-ink);">{% trans "No Scam Reports Found" %}</h5>
                         <p class="mb-3" style="max-width:540px;margin:0 auto;font-size:14px;line-height:1.55;color:#334155;">
-                            No scam complaints or fraud reports have been published for this phone number or bank account on <strong>{{ site_config.site_name|default:"VerifyNG" }}</strong>.
+                            {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}No scam complaints or fraud reports have been published for this phone number or bank account on <strong>{{ site_name }}</strong>.{% endblocktrans %}
                         </p>
                         <div class="p-3 rounded-3 bg-white border text-start mb-3" style="max-width:560px;margin:0 auto;font-size:13.5px;line-height:1.6;color:#334155;">
-                            <div class="fw-bold text-dark mb-1" style="font-size:14px;">⚠️ Safety Precaution:</div>
-                            Having no reports on file is a great sign, but always stay cautious. Online scammers frequently buy fresh SIM cards or open new bank accounts. Never pay 100% upfront for items you haven't seen, inspect goods before payment, and ask sellers for their official TrustPass™ certificate.
+                            <div class="fw-bold text-dark mb-1" style="font-size:14px;">⚠️ {% trans "Safety Precaution:" %}</div>
+                            {% trans "Having no reports on file is a great sign, but always stay cautious. Online scammers frequently buy fresh SIM cards or open new bank accounts. Never pay 100% upfront for items you haven't seen, inspect goods before payment, and ask sellers for their official TrustPass™ certificate." %}
                         </div>
                         <div class="d-flex justify-content-center gap-2 flex-wrap">
                             <a href="{% url 'reports:create' %}" class="btn btn-sm btn-outline-danger">
-                                Report a Scammer or Fake Seller
+                                {% trans "Report a Scammer or Fake Seller" %}
                             </a>
                         </div>
                     </div>
