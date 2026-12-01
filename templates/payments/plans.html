@@ -48,7 +48,7 @@
          style="background:var(--vng-success-light);border-left:4px solid var(--vng-success) !important;">
       <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path fill="var(--vng-success)" d="M9 12l2 2 4-4m5-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       <div>
-        <span class="fw-700" style="color:var(--vng-success);">Active: {{ active_subscription.plan.name }}</span>
+        <span class="fw-700" style="color:var(--vng-success);">Active: {{ active_subscription.plan.localized_name }}</span>
         <span class="text-muted ms-2" style="font-size:.85rem;">
           {% if active_subscription.current_period_end %}
             · renews {{ active_subscription.current_period_end|date:"j M Y" }}
@@ -78,8 +78,8 @@
 
           <!-- Plan name + price -->
           <div class="mb-4 {% if plan.is_featured %}pt-2{% endif %}">
-            <h3 class="fw-700 mb-1" style="font-size:1.25rem;">{{ plan.name }}</h3>
-            <p class="text-muted mb-3" style="font-size:.875rem;line-height:1.6;">{{ plan.description }}</p>
+            <h3 class="fw-700 mb-1" style="font-size:1.25rem;">{{ plan.localized_name }}</h3>
+            <p class="text-muted mb-3" style="font-size:.875rem;line-height:1.6;">{{ plan.localized_description }}</p>
 
             <div class="d-flex align-items-end gap-1">
               {% if plan.is_free %}
@@ -120,10 +120,10 @@
             <li class="d-flex align-items-start gap-2 mb-2" style="font-size:.875rem;">
               {% if feature.is_included %}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:2px;"><path fill="var(--vng-success)" d="M9 12l2 2 4-4m5-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>{{ feature.feature_text }}</span>
+                <span>{{ feature.localized_feature_text }}</span>
               {% else %}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:2px;"><path fill="#CBD5E1" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span style="color:var(--vng-muted);text-decoration:line-through;">{{ feature.feature_text }}</span>
+                <span style="color:var(--vng-muted);text-decoration:line-through;">{{ feature.localized_feature_text }}</span>
               {% endif %}
             </li>
             {% endfor %}
@@ -144,7 +144,7 @@
                 <a href="{% url 'payments:checkout_review' plan.slug %}"
                    class="btn btn-vng-primary w-100 py-2.5 fw-bold fs-6 shadow-sm"
                    style="border-radius:12px;">
-                  {% if plan.is_free %}Get Started Free{% else %}Get {{ plan.name }}{% endif %} &rarr;
+                  {% if plan.is_free %}{% trans "Get Started Free" %}{% else %}{% blocktrans with plan_name=plan.localized_name %}Get {{ plan_name }}{% endblocktrans %}{% endif %} &rarr;
                 </a>
               {% endif %}
             {% else %}

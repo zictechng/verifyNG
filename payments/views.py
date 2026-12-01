@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from core.rate_limiting import get_client_ip
@@ -324,7 +325,7 @@ def checkout_review(request, plan_slug):
 
             messages.success(
                 request,
-                f"Your payment proof for the {plan.name} plan has been submitted! Our administration is verifying credit and will activate your subscription shortly."
+                _("Your payment proof for the %(plan_name)s plan has been submitted! Our administration is verifying credit and will activate your subscription shortly.") % {"plan_name": plan.name},
             )
             return redirect('payments:my_subscription')
 
@@ -932,7 +933,7 @@ def flutterwave_callback(request):
     status_param = request.GET.get('status', '').strip().lower()
 
     if not tx_ref or status_param == 'cancelled':
-        messages.warning(request, "Flutterwave payment was cancelled.")
+        messages.warning(request, _("Flutterwave payment was cancelled."))
         return redirect('payments:plans')
 
     from payments.flutterwave_services import verify_flutterwave_transaction

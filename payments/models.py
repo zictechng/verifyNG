@@ -313,6 +313,32 @@ class PlatformConfiguration(models.Model):
         return obj
 
 
+def _auto_translate_text(text, target_lang):
+    """Translate dynamic database text via gettext first, then cached GoogleTranslator."""
+    if not text or not target_lang or target_lang.startswith('en'):
+        return text
+    from django.utils.translation import gettext as _
+    po_translated = _(text)
+    if po_translated and po_translated != text:
+        return po_translated
+    import hashlib
+    from django.core.cache import cache
+    lang_code = target_lang.split('-')[0].lower()
+    cache_key = f"auto_tr:{lang_code}:{hashlib.md5(text.encode('utf-8')).hexdigest()}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+    try:
+        from deep_translator import GoogleTranslator
+        translated = GoogleTranslator(source='auto', target=lang_code).translate(text)
+        if translated:
+            cache.set(cache_key, translated, 60 * 60 * 24 * 7)
+            return translated
+    except Exception:
+        pass
+    return text
+
+
 class Plan(models.Model):
     INTERVAL_CHOICES = (
         ('one_time', 'One-Time'),
@@ -321,8 +347,30 @@ class Plan(models.Model):
     )
 
     name = models.CharField(max_length=100, unique=True)
+    name_fr = models.CharField(max_length=100, blank=True, default='', help_text="French plan name (optional)")
     slug = models.SlugField(max_length=100, unique=True)
     description = models.TextField(blank=True)
+    description_fr = models.TextField(blank=True, default='', help_text="French plan description (optional)")
+
+    @property
+    def localized_name(self):
+        from django.utils.translation import get_language
+        lang = get_language() or ''
+        if lang.startswith('fr') and self.name_fr:
+            return self.name_fr
+        if lang and not lang.startswith('en'):
+            return _auto_translate_text(self.name, lang)
+        return self.name
+
+    @property
+    def localized_description(self):
+        from django.utils.translation import get_language
+        lang = get_language() or ''
+        if lang.startswith('fr') and self.description_fr:
+            return self.description_fr
+        if lang and not lang.startswith('en'):
+            return _auto_translate_text(self.description, lang)
+        return self.description
     price_kobo = models.PositiveIntegerField(
         default=0,
         help_text="Price in kobo (100 kobo = ₦1). Set 0 for a free plan."
@@ -451,6 +499,17 @@ class PlanFeature(models.Model):
         related_name='features'
     )
     feature_text = models.CharField(max_length=200)
+    feature_text_fr = models.CharField(max_length=200, blank=True, default='', help_text="French feature text (optional)")
+
+    @property
+    def localized_feature_text(self):
+        from django.utils.translation import get_language
+        lang = get_language() or ''
+        if lang.startswith('fr') and self.feature_text_fr:
+            return self.feature_text_fr
+        if lang and not lang.startswith('en'):
+            return _auto_translate_text(self.feature_text, lang)
+        return self.feature_text
     is_included = models.BooleanField(
         default=True,
         help_text="False = feature is crossed out (not included in this plan)."
