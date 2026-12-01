@@ -1,40 +1,39 @@
 
 {% extends 'emails/base_email.html' %}
+{% load i18n %}
 
-{% block subject %}Important Notice Regarding Your Workforce Clearance Certificate [{{ certificate_id }}]{% endblock %}
+{% block subject %}{% blocktrans with certificate_id=certificate_id %}Important Notice Regarding Your Workforce Clearance Certificate [{{ certificate_id }}]{% endblocktrans %}{% endblock %}
 
 {% block body %}
-<h1>Notice of Incident Filing</h1>
+<h1>{% trans "Notice of Incident Filing" %}</h1>
 
-<p>Dear {{ staff_name }},</p>
+<p>{% blocktrans with staff_name=staff_name %}Dear {{ staff_name }},{% endblocktrans %}</p>
 
 <p>
-    A formal workplace misconduct report has been submitted by <strong>{{ employer_name }}</strong> 
-    referencing your {{ site_name }} Workforce Clearance Certificate (<strong>{{ certificate_id }}</strong>).
+    {% blocktrans with employer_name=employer_name site_name=site_name certificate_id=certificate_id %}A formal workplace misconduct report has been submitted by <strong>{{ employer_name }}</strong> referencing your {{ site_name }} Workforce Clearance Certificate (<strong>{{ certificate_id }}</strong>).{% endblocktrans %}
 </p>
 
 <div class="notice" style="background:#FFFBEB;border:1px solid #FDE68A;">
-    <p style="margin:0 0 8px;color:#92400E;"><strong>Category:</strong> {{ category_display }}</p>
-    <p style="margin:0 0 8px;color:#92400E;"><strong>Report ID:</strong> <code>{{ report_ref }}</code></p>
-    <p style="margin:0;color:#92400E;"><strong>Dispute Window Closes:</strong> <strong>{{ dispute_deadline }}</strong> (7 Days)</p>
+    <p style="margin:0 0 8px;color:#92400E;"><strong>{% trans "Category:" %}</strong> {{ category_display }}</p>
+    <p style="margin:0 0 8px;color:#92400E;"><strong>{% trans "Report ID:" %}</strong> <code>{{ report_ref }}</code></p>
+    <p style="margin:0;color:#92400E;"><strong>{% trans "Dispute Window Closes:" %}</strong> <strong>{{ dispute_deadline }}</strong> ({% trans "7 Days" %})</p>
 </div>
 
 <p>
-    In accordance with {{ site_name }} platform standards and natural justice principles, <strong>no adverse public flag has been placed on your certificate at this time</strong>. 
-    You have a statutory 7-day window to review the factual summary and submit a formal dispute with any counter-evidence before compliance moderation adjudicates the report.
+    {% blocktrans with site_name=site_name %}In accordance with {{ site_name }} platform standards and natural justice principles, <strong>no adverse public flag has been placed on your certificate at this time</strong>. You have a statutory 7-day window to review the factual summary and submit a formal dispute with any counter-evidence before compliance moderation adjudicates the report.{% endblocktrans %}
 </p>
 
 <div class="btn-wrap">
-    <a href="{{ dispute_url }}" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">Review Allegation &amp; Submit Defense</a>
+    <a href="{{ dispute_url }}" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">{% trans "Review Allegation &amp; Submit Defense" %}</a>
 </div>
 
 <p style="font-size:15px;color:#6e6e73;">
-    If you do not submit a dispute before <strong>{{ dispute_deadline }}</strong>, the compliance desk will make an administrative decision based solely on the employer's filed documentation.
+    {% blocktrans with dispute_deadline=dispute_deadline %}If you do not submit a dispute before <strong>{{ dispute_deadline }}</strong>, the compliance desk will make an administrative decision based solely on the employer's filed documentation.{% endblocktrans %}
 </p>
 
 <hr class="divider">
 
 <p style="font-size:14px;color:#6e6e73;">
-    {{ site_name }} Dispute Resolution Desk &bull; Reference: {{ report_ref }} &bull; Need help? Contact <a href="mailto:{{ support_email }}" style="color:{{ primary_color|default:'#2457D6' }};">{{ support_email }}</a>.
+    {% blocktrans with site_name=site_name report_ref=report_ref support_email=support_email primary_color=primary_color|default:'#2457D6' %}{{ site_name }} Dispute Resolution Desk &bull; Reference: {{ report_ref }} &bull; Need help? Contact <a href="mailto:{{ support_email }}" style="color:{{ primary_color }};">{{ support_email }}</a>.{% endblocktrans %}
 </p>
 {% endblock %}

@@ -612,19 +612,27 @@ def send_corporate_email_otp(request):
     role_label = 'Company Official Email' if otp_type == 'business' else 'Authorized Representative Email'
 
     try:
-        html_body, text_body = render_email('generic_notification', {
-            'user_name': request.user.get_full_name() or request.user.username,
-            'heading': f'Verify Your {role_label}',
-            'body_html': (
-                f'<p>You are verifying this email address for corporate verification on <strong>VerifyNG</strong>.</p>'
-                f'<p>Your 6-digit confirmation code is: <strong style="font-size:22px;letter-spacing:4px;color:#1E293B;">{otp_code}</strong></p>'
-                f'<p>This code is valid for 10 minutes. If you did not request this, please disregard this email.</p>'
-            ),
-            'subject': f'VerifyNG — Your {role_label} Verification Code',
-        }, request=request)
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from core.email_utils import resolve_email_language
+
+        lang = resolve_email_language(recipient=request.user, explicit_language=translation.get_language())
+        with translation.override(lang):
+            translated_role = _(role_label)
+            otp_subject = _('VerifyNG — Your %(role)s Verification Code') % {'role': translated_role}
+            html_body, text_body = render_email('generic_notification', {
+                'user_name': request.user.get_full_name() or request.user.username,
+                'heading': _('Verify Your %(role)s') % {'role': translated_role},
+                'body_html': (
+                    f"<p>{_('You are verifying this email address for corporate verification on <strong>VerifyNG</strong>.')}</p>"
+                    f"<p>{_('Your 6-digit confirmation code is:')} <strong style=\"font-size:22px;letter-spacing:4px;color:#1E293B;\">{otp_code}</strong></p>"
+                    f"<p>{_('This code is valid for 10 minutes. If you did not request this, please disregard this email.')}</p>"
+                ),
+                'subject': otp_subject,
+            }, request=request, language=lang)
         send_email(
             to_email=email,
-            subject=f'VerifyNG — Your {role_label} Verification Code',
+            subject=otp_subject,
             html_body=html_body,
             text_body=text_body,
         )
@@ -1578,16 +1586,29 @@ def team_invite_send(request):
             'logo_url':     '',
         }
 
-        html_body  = render_to_string('emails/team_invite.html', ctx)
-        plain_body = (
-            f"Hi,\n\n"
-            f"{invited_by_name} has invited you to join {profile.company_name} on VerifyNG "
-            f"as a {invite.get_team_role_display()}.\n\n"
-            f"Accept the invitation here:\n{accept_url}\n\n"
-            f"This invitation expires on {ctx['expires_at']}.\n\n"
-            f"If you did not expect this, you can safely ignore this email.\n\n"
-            f"— The VerifyNG Team"
-        )
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from core.email_utils import resolve_email_language
+
+        lang = resolve_email_language(recipient_email=email, explicit_language=translation.get_language())
+        with translation.override(lang):
+            email_subject = _("You've been invited to join %(company)s on VerifyNG") % {'company': profile.company_name}
+            html_body = render_to_string('emails/team_invite.html', ctx)
+            plain_body = (
+                _("Hi,\n\n"
+                  "%(invited_by)s has invited you to join %(company)s on VerifyNG "
+                  "as a %(role)s.\n\n"
+                  "Accept the invitation here:\n%(url)s\n\n"
+                  "This invitation expires on %(expires)s.\n\n"
+                  "If you did not expect this, you can safely ignore this email.\n\n"
+                  "— The VerifyNG Team") % {
+                    'invited_by': invited_by_name,
+                    'company': profile.company_name,
+                    'role': invite.get_team_role_display(),
+                    'url': accept_url,
+                    'expires': ctx['expires_at'],
+                }
+            )
 
         msg = EmailMultiAlternatives(
             subject=email_subject,
@@ -2075,16 +2096,23 @@ def staff_misconduct_report(request):
             )
         # 1. Dispatch Employer Confirmation Receipt via built-in email template
         try:
-            emp_html, emp_text = render_email('misconduct_receipt', {
-                'employer_name': profile.company_name,
-                'staff_name': staff_name,
-                'certificate_id': cert_id,
-                'report_ref': report_ref,
-                'category_display': category_labels.get(misconduct_category, misconduct_category),
-                'submitted_at': timezone.now().strftime('%d %B %Y, %H:%M UTC'),
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            emp_lang = resolve_email_language(recipient=request.user)
+            with translation.override(emp_lang):
+                emp_subject = _("Misconduct Report Received [%(ref)s] — VerifyNG Compliance Desk") % {'ref': report_ref}
+                emp_html, emp_text = render_email('misconduct_receipt', {
+                    'employer_name': profile.company_name,
+                    'staff_name': staff_name,
+                    'certificate_id': cert_id,
+                    'report_ref': report_ref,
+                    'category_display': category_labels.get(misconduct_category, misconduct_category),
+                    'submitted_at': timezone.now().strftime('%d %B %Y, %H:%M UTC'),
+                }, language=emp_lang)
             emp_msg = EmailMultiAlternatives(
-                subject=f"Misconduct Report Received [{report_ref}] — VerifyNG Compliance Desk",
+                subject=emp_subject,
                 body=emp_text,
                 from_email=None,
                 to=[request.user.email],
@@ -2096,21 +2124,28 @@ def staff_misconduct_report(request):
         # 2. Dispatch 7-Day Due Process Notice to Certificate Holder (if registered)
         if certificate and certificate.holder and certificate.holder.email:
             try:
+                from django.utils import translation
+                from django.utils.translation import gettext as _
+                from core.email_utils import resolve_email_language
+
+                staff_lang = resolve_email_language(recipient=certificate.holder)
                 deadline_str = (timezone.now() + timedelta(days=7)).strftime('%d %B %Y')
                 dispute_url = request.build_absolute_uri(
                     reverse('reports:create_dispute', kwargs={'reference_number': report_ref})
                 )
-                staff_html, staff_text = render_email('misconduct_notice', {
-                    'staff_name': certificate.holder.get_full_name() or certificate.holder.username,
-                    'certificate_id': cert_id,
-                    'employer_name': profile.company_name,
-                    'category_display': category_labels.get(misconduct_category, misconduct_category),
-                    'report_ref': report_ref,
-                    'dispute_deadline': deadline_str,
-                    'dispute_url': dispute_url,
-                })
+                with translation.override(staff_lang):
+                    staff_subject = _("Important Notice Regarding Your Workforce Clearance Certificate [%(cert_id)s]") % {'cert_id': cert_id}
+                    staff_html, staff_text = render_email('misconduct_notice', {
+                        'staff_name': certificate.holder.get_full_name() or certificate.holder.username,
+                        'certificate_id': cert_id,
+                        'employer_name': profile.company_name,
+                        'category_display': category_labels.get(misconduct_category, misconduct_category),
+                        'report_ref': report_ref,
+                        'dispute_deadline': deadline_str,
+                        'dispute_url': dispute_url,
+                    }, language=staff_lang)
                 staff_msg = EmailMultiAlternatives(
-                    subject=f"Important Notice Regarding Your Workforce Clearance Certificate [{cert_id}]",
+                    subject=staff_subject,
                     body=staff_text,
                     from_email=None,
                     to=[certificate.holder.email],

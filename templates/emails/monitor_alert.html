@@ -1,63 +1,58 @@
 
 {% extends 'emails/base_email.html' %}
+{% load i18n %}
 
 {% block subject %}
-  {% if flag_increased %}Fraud flag alert: {{ staff_name }}{% else %}Fraud flag update: {{ staff_name }}{% endif %}
+  {% if flag_increased %}{% blocktrans with staff_name=staff_name %}Fraud flag alert: {{ staff_name }}{% endblocktrans %}{% else %}{% blocktrans with staff_name=staff_name %}Fraud flag update: {{ staff_name }}{% endblocktrans %}{% endif %}
 {% endblock %}
 
 {% block body %}
 
-<p>Hello {{ company_name }} team,</p>
+<p>{% blocktrans with company_name=company_name %}Hello {{ company_name }} team,{% endblocktrans %}</p>
 
 <p>
-  {{ site_name }} has detected a change in the fraud flag count for a monitored staff member.
+  {% blocktrans with site_name=site_name %}{{ site_name }} has detected a change in the fraud flag count for a monitored staff member.{% endblocktrans %}
 </p>
 
 <!-- Alert summary box -->
 <div class="notice {% if flag_increased %}notice-warning{% else %}notice-success{% endif %}" style="margin:24px 0;">
   <p>
-    <strong>Staff Member:</strong> {{ staff_name }}<br>
-    <strong>Previous fraud flags:</strong> {{ previous_flags }}<br>
-    <strong>Current fraud flags:</strong> {{ current_flags }}<br>
-    <strong>Change:</strong>
+    <strong>{% trans "Staff Member:" %}</strong> {{ staff_name }}<br>
+    <strong>{% trans "Previous fraud flags:" %}</strong> {{ previous_flags }}<br>
+    <strong>{% trans "Current fraud flags:" %}</strong> {{ current_flags }}<br>
+    <strong>{% trans "Change:" %}</strong>
     {% if flag_increased %}
-      +{{ flag_change }} new flag{{ flag_change|pluralize }} added
+      {% blocktrans with count=flag_change %}+{{ count }} new flag(s) added{% endblocktrans %}
     {% else %}
-      {{ flag_change }} flag{{ flag_change|pluralize|slice:"1:" }} removed
+      {% blocktrans with count=flag_change %}{{ count }} flag(s) removed{% endblocktrans %}
     {% endif %}
   </p>
 </div>
 
 {% if flag_increased %}
 <p>
-  An increase in fraud flags means new verified fraud reports have been matched
-  to this individual in the {{ site_name }} database. We recommend reviewing this staff
-  member's check record immediately.
+  {% blocktrans with site_name=site_name %}An increase in fraud flags means new verified fraud reports have been matched to this individual in the {{ site_name }} database. We recommend reviewing this staff member's check record immediately.{% endblocktrans %}
 </p>
 {% else %}
 <p>
-  A reduction in fraud flags means previously matched fraud reports have been
-  resolved, disputed, or removed from the {{ site_name }} database.
+  {% blocktrans with site_name=site_name %}A reduction in fraud flags means previously matched fraud reports have been resolved, disputed, or removed from the {{ site_name }} database.{% endblocktrans %}
 </p>
 {% endif %}
 
 <!-- CTA -->
 <div class="btn-wrap">
-  <a href="{{ check_detail_url }}" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">View Staff Check Record</a>
+  <a href="{{ check_detail_url }}" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">{% trans "View Staff Check Record" %}</a>
 </div>
 
 <p>
-  You can pause or cancel monitoring for this staff member at any time by visiting
-  your <a href="{{ monitoring_url }}">monitoring dashboard</a>.
+  {% blocktrans with monitoring_url=monitoring_url %}You can pause or cancel monitoring for this staff member at any time by visiting your <a href="{{ monitoring_url }}">monitoring dashboard</a>.{% endblocktrans %}
 </p>
 
 <hr class="divider">
 
 <div class="notice">
   <p>
-    This alert was sent because you have active monitoring enabled for this staff member.
-    Fraud flag data is sourced from verified {{ site_name }} reports and does not constitute
-    a legal finding. All hiring and employment decisions remain your responsibility.
+    {% blocktrans with site_name=site_name %}This alert was sent because you have active monitoring enabled for this staff member. Fraud flag data is sourced from verified {{ site_name }} reports and does not constitute a legal finding. All hiring and employment decisions remain your responsibility.{% endblocktrans %}
   </p>
 </div>
 

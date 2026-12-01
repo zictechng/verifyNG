@@ -150,16 +150,22 @@ def create_verification_request(
                     user_name = requester.get_full_name() or requester.username
                     ref_id = ref_num
 
+                    from django.utils import translation
+                    from django.utils.translation import gettext as _
+                    from core.email_utils import resolve_email_language
+
+                    lang = resolve_email_language(recipient=requester, recipient_email=requester_email)
                     try:
-                        html_body, text_body = render_email('verification_received', {
-                            'user_name': user_name,
-                            'reference_number': ref_id,
-                            'subject_name': subject_name,
-                            'scope_display': scope_display,
-                            'submitted_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
-                            'detail_url': f"{site_url}/verification/{ref_id}/",
-                        })
-                        subject = f"Verification Request Received [{ref_id}] — {config.site_name}"
+                        with translation.override(lang):
+                            html_body, text_body = render_email('verification_received', {
+                                'user_name': user_name,
+                                'reference_number': ref_id,
+                                'subject_name': subject_name,
+                                'scope_display': scope_display,
+                                'submitted_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
+                                'detail_url': f"{site_url}/verification/{ref_id}/",
+                            }, language=lang)
+                            subject = _("Verification Request Received [%(ref)s] — %(site)s") % {'ref': ref_id, 'site': config.site_name}
                     except Exception as e:
                         logger.error("Failed to render verification_received email template: %s", e)
                         html_body = None
@@ -296,18 +302,24 @@ def complete_verification_request(
             user_name = req.requester.get_full_name() or req.requester.username
             outcome_display = dict(VerificationResult.OUTCOME_CHOICES).get(outcome, outcome.title())
 
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=req.requester, recipient_email=requester_email)
             try:
-                html_body, text_body = render_email('verification_complete', {
-                    'user_name': user_name,
-                    'reference_number': ref,
-                    'subject_name': req.target_subject.name,
-                    'outcome': outcome,
-                    'outcome_display': outcome_display,
-                    'summary': summary,
-                    'completed_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
-                    'detail_url': f"{site_url}/verification/{ref}/",
-                })
-                subject = f"Verification Completed [{ref}] — {config.site_name}"
+                with translation.override(lang):
+                    html_body, text_body = render_email('verification_complete', {
+                        'user_name': user_name,
+                        'reference_number': ref,
+                        'subject_name': req.target_subject.name,
+                        'outcome': outcome,
+                        'outcome_display': outcome_display,
+                        'summary': summary,
+                        'completed_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
+                        'detail_url': f"{site_url}/verification/{ref}/",
+                    }, language=lang)
+                    subject = _("Verification Completed [%(ref)s] — %(site)s") % {'ref': ref, 'site': config.site_name}
             except Exception as e:
                 logger.error("Failed to render verification_complete email template: %s", e)
                 html_body = None
@@ -379,15 +391,21 @@ def reject_verification_request(
             site_url = config.base_url.rstrip('/')
             user_name = req.requester.get_full_name() or req.requester.username
 
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=req.requester, recipient_email=requester_email)
             try:
-                html_body, text_body = render_email('verification_declined', {
-                    'user_name': user_name,
-                    'reference_number': ref,
-                    'subject_name': req.target_subject.name,
-                    'reason': reason,
-                    'detail_url': f"{site_url}/verification/{ref}/",
-                })
-                subject = f"Verification Request Declined [{ref}] — {config.site_name}"
+                with translation.override(lang):
+                    html_body, text_body = render_email('verification_declined', {
+                        'user_name': user_name,
+                        'reference_number': ref,
+                        'subject_name': req.target_subject.name,
+                        'reason': reason,
+                        'detail_url': f"{site_url}/verification/{ref}/",
+                    }, language=lang)
+                    subject = _("Verification Request Declined [%(ref)s] — %(site)s") % {'ref': ref, 'site': config.site_name}
             except Exception as e:
                 logger.error("Failed to render verification_declined email template: %s", e)
                 html_body = None

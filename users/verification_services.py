@@ -272,19 +272,26 @@ def send_email_verification_otp(session, user) -> Dict[str, Any]:
     otp_code = f"{secrets.randbelow(900000) + 100000:06d}"
 
     try:
-        html_body, text_body = render_email('generic_notification', {
-            'user_name': user.get_full_name() or user.username,
-            'heading': 'Verify Your Email Address',
-            'body_html': (
-                f'<p>You are completing your official identity verification on VerifyNG.</p>'
-                f'<p>Your 6-digit email confirmation code is:</p>'
-                f'<div style="text-align:center;margin:24px 0;">'
-                f'  <span style="font-size:32px;font-weight:700;letter-spacing:6px;color:#2563EB;background:#EFF6FF;padding:12px 24px;border-radius:8px;border:1.5px solid #BFDBFE;">{otp_code}</span>'
-                f'</div>'
-                f'<p>This code is valid for 10 minutes. If you did not request this, please disregard this email.</p>'
-            ),
-            'subject': 'VerifyNG — Your Email Verification Code',
-        })
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from core.email_utils import resolve_email_language
+
+        lang = resolve_email_language(recipient=user)
+        with translation.override(lang):
+            otp_subject = _('VerifyNG — Your Email Verification Code')
+            html_body, text_body = render_email('generic_notification', {
+                'user_name': user.get_full_name() or user.username,
+                'heading': _('Verify Your Email Address'),
+                'body_html': (
+                    f"<p>{_('You are completing your official identity verification on VerifyNG.')}</p>"
+                    f"<p>{_('Your 6-digit email confirmation code is:')}</p>"
+                    f'<div style="text-align:center;margin:24px 0;">'
+                    f'  <span style="font-size:32px;font-weight:700;letter-spacing:6px;color:#2563EB;background:#EFF6FF;padding:12px 24px;border-radius:8px;border:1.5px solid #BFDBFE;">{otp_code}</span>'
+                    f'</div>'
+                    f"<p>{_('This code is valid for 10 minutes. If you did not request this, please disregard this email.')}</p>"
+                ),
+                'subject': otp_subject,
+            }, language=lang)
         # Deliver synchronously so the OTP arrives immediately without requiring a running Celery worker
         from notifications.email_service import send_email
         try:

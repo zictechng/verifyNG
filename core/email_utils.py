@@ -36,11 +36,51 @@ import logging
 
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.utils import translation
 from django.utils.html import strip_tags
 
 from core.models import SiteConfiguration
 
 logger = logging.getLogger(__name__)
+
+SUPPORTED_EMAIL_LANGUAGES = ('en', 'fr')
+
+
+def resolve_email_language(recipient=None, recipient_email: str | None = None, explicit_language: str | None = None) -> str:
+    """
+    Resolve the recipient's email language ('en' or 'fr').
+    Priority:
+      1. explicit_language if supported
+      2. recipient.preferred_language if supported
+      3. User lookup by recipient_email if supported
+      4. Default 'en'
+    """
+    if explicit_language:
+        norm = str(explicit_language).strip().lower().split('-')[0]
+        if norm in SUPPORTED_EMAIL_LANGUAGES:
+            return norm
+
+    if recipient is not None:
+        pref = (getattr(recipient, 'preferred_language', '') or '').strip().lower().split('-')[0]
+        if pref in SUPPORTED_EMAIL_LANGUAGES:
+            return pref
+
+    if recipient_email:
+        try:
+            from users.models import User
+            pref = (
+                User.objects.filter(email__iexact=recipient_email)
+                .values_list('preferred_language', flat=True)
+                .first()
+                or ''
+            )
+            norm = pref.strip().lower().split('-')[0]
+            if norm in SUPPORTED_EMAIL_LANGUAGES:
+                return norm
+        except Exception:
+            pass
+
+    return 'en'
 
 # Maps logical email type → template path under templates/
 EMAIL_TEMPLATES: dict[str, str] = {
@@ -67,7 +107,7 @@ EMAIL_TEMPLATES: dict[str, str] = {
 from core.site_utils import get_dynamic_base_url
 
 
-def render_email(email_type: str, context: dict, request=None) -> tuple[str, str]:
+def render_email(email_type: str, context: dict, request=None, language: str | None = None) -> tuple[str, str]:
     """
     Render an email template and return (html_body, text_body).
 
@@ -136,9 +176,15 @@ def render_email(email_type: str, context: dict, request=None) -> tuple[str, str
 
     full_context = {**site_context, **context}
 
+    resolved_lang = resolve_email_language(
+        recipient=context.get('recipient') or context.get('user'),
+        explicit_language=language or (translation.get_language() if not language else None),
+    )
+
     template_path = EMAIL_TEMPLATES[email_type]
-    html_body = render_to_string(template_path, full_context)
-    text_body = strip_tags(html_body).strip()
+    with translation.override(resolved_lang):
+        html_body = render_to_string(template_path, full_context)
+        text_body = strip_tags(html_body).strip()
 
     logger.debug(
         "render_email: type=%s template=%s context_keys=%s",

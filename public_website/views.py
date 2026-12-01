@@ -45,10 +45,15 @@ def set_language_get(request, lang_code):
         next_url = '/'
 
     response = HttpResponseRedirect(next_url)
-    if lang_code and check_for_language(lang_code):
+    supported_codes = {code for code, _ in getattr(settings, 'LANGUAGES', (('en', 'English'), ('fr', 'Français')))}
+    if lang_code and lang_code in supported_codes and check_for_language(lang_code):
         if hasattr(request, 'session'):
             request.session['_language'] = lang_code
             request.session['django_language'] = lang_code
+        if getattr(request, 'user', None) and request.user.is_authenticated:
+            if request.user.preferred_language != lang_code:
+                request.user.preferred_language = lang_code
+                request.user.save(update_fields=['preferred_language'])
         response.set_cookie(
             settings.LANGUAGE_COOKIE_NAME,
             lang_code,
@@ -409,26 +414,28 @@ def help_support(request):
         subject = request.POST.get('subject', '').strip()
         message = request.POST.get('message', '').strip()
 
+        from django.utils.translation import gettext as _
+
         # Validation
         if not name or len(name) < 2:
-            errors['name'] = "Please provide your full name (at least 2 characters)."
+            errors['name'] = _("Please provide your full name (at least 2 characters).")
 
         if not email:
-            errors['email'] = "Please provide a valid email address."
+            errors['email'] = _("Please provide a valid email address.")
         else:
             try:
                 django_validate_email(email)
             except ValidationError:
-                errors['email'] = "Please provide a valid email address (e.g. name@example.com)."
+                errors['email'] = _("Please provide a valid email address (e.g. name@example.com).")
 
         if not category:
-            errors['category'] = "Please select an inquiry type."
+            errors['category'] = _("Please select an inquiry type.")
 
         if not message or len(message) < 10:
-            errors['message'] = "Please describe your question or issue in detail (at least 10 characters)."
+            errors['message'] = _("Please describe your question or issue in detail (at least 10 characters).")
 
         if errors:
-            messages.error(request, "Please correct the highlighted errors below before submitting.")
+            messages.error(request, _("Please correct the highlighted errors below before submitting."))
             return render(request, 'public/help.html', {
                 'name': name,
                 'email': email,
@@ -484,32 +491,48 @@ def help_support(request):
 
         # 2. Send automated branded acknowledgment receipt to user
         try:
-            ack_html, ack_text = render_email('generic_notification', {
-                'user_name': name,
-                'heading': 'We Received Your Support Request',
-                'body_html': f"""
-                    <p>Thank you for contacting {config.site_name} Support.</p>
-                    <p>We have received your inquiry regarding <strong>{category}</strong>. Our support team will review your message and reply directly to this email address ({email}) shortly.</p>
-                    <div style="background:#f5f5f7;border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px;color:#444;">
-                        <strong style="color:#1d1d1f;">Subject:</strong> {subject or 'N/A'}<br>
-                        <strong style="color:#1d1d1f;">Reference Time:</strong> {submitted_at}
-                    </div>
-                """,
-                'cta_url': config.base_url,
-                'cta_label': f'Visit {config.site_name}',
-                'subject': f'[{config.site_name}] Support Request Received',
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            ack_lang = resolve_email_language(
+                recipient=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
+                recipient_email=email,
+                explicit_language=translation.get_language(),
+            )
+            with translation.override(ack_lang):
+                translated_category = _(category)
+                ack_subject = _("[%(site)s] Support Request Received: %(category)s") % {
+                    'site': config.site_name,
+                    'category': translated_category,
+                }
+                ack_html, ack_text = render_email('generic_notification', {
+                    'user_name': name,
+                    'heading': _('We Received Your Support Request'),
+                    'body_html': (
+                        f"<p>{_('Thank you for contacting %(site)s Support.') % {'site': config.site_name}}</p>"
+                        f"<p>{_('We have received your inquiry regarding <strong>%(category)s</strong>. Our support team will review your message and reply directly to this email address (%(email)s) shortly.') % {'category': translated_category, 'email': email}}</p>"
+                        f'<div style="background:#f5f5f7;border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px;color:#444;">'
+                        f'<strong style="color:#1d1d1f;">{_("Subject:")}</strong> {subject or _("N/A")}<br>'
+                        f'<strong style="color:#1d1d1f;">{_("Reference Time:")}</strong> {submitted_at}'
+                        f'</div>'
+                    ),
+                    'cta_url': config.base_url,
+                    'cta_label': _('Visit %(site)s') % {'site': config.site_name},
+                    'subject': _('[%(site)s] Support Request Received') % {'site': config.site_name},
+                }, language=ack_lang)
             send_broadcast_email_task.delay(
                 to_email=email,
-                subject=f'[{config.site_name}] Support Request Received: {category}',
+                subject=ack_subject,
                 html_body=ack_html,
                 text_body=ack_text,
+                language=ack_lang,
             )
         except Exception:
             try:
                 send_email(
                     to_email=email,
-                    subject=f'[{config.site_name}] Support Request Received: {category}',
+                    subject=ack_subject,
                     html_body=ack_html,
                     text_body=ack_text,
                 )
@@ -519,12 +542,12 @@ def help_support(request):
         if not admin_sent:
             messages.warning(
                 request,
-                f"Your request was received by our portal, but automated email relay was slow. You may also reach us directly at {admin_support_email}."
+                _("Your request was received by our portal, but automated email relay was slow. You may also reach us directly at %(email)s.") % {'email': admin_support_email}
             )
         else:
             messages.success(
                 request,
-                "Your support request has been submitted successfully! Our support team will review it and get back to you shortly."
+                _("Your support request has been submitted successfully! Our support team will review it and get back to you shortly.")
             )
         return redirect('help')
 

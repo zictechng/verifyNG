@@ -937,3 +937,121 @@ class CountryLanguageMiddlewareTestCase(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertNotIn('django_language', res.cookies)
         self.assertContains(res, 'Contact Us')
+
+
+class EmailLanguagePreferenceTestCase(TestCase):
+    def setUp(self):
+        self.fr_user = User.objects.create_user(
+            username='fruser',
+            email='fruser@test.com',
+            password='password123',
+            preferred_language='fr',
+        )
+        self.en_user = User.objects.create_user(
+            username='enuser',
+            email='enuser@test.com',
+            password='password123',
+            preferred_language='en',
+        )
+        self.empty_user = User.objects.create_user(
+            username='emptyuser',
+            email='emptyuser@test.com',
+            password='password123',
+            preferred_language='',
+        )
+        self.unsupported_user = User.objects.create_user(
+            username='esuser',
+            email='esuser@test.com',
+            password='password123',
+            preferred_language='es',
+        )
+
+    def test_authenticated_language_switch_persists_db_and_cookie(self):
+        self.client.force_login(self.en_user)
+        res = self.client.get('/set-language/fr/?next=/contact/')
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.cookies['django_language'].value, 'fr')
+        self.en_user.refresh_from_db()
+        self.assertEqual(self.en_user.preferred_language, 'fr')
+
+        # Unsupported language is ignored and does not overwrite DB
+        res_bad = self.client.get('/set-language/de/?next=/contact/')
+        self.assertEqual(res_bad.status_code, 302)
+        self.en_user.refresh_from_db()
+        self.assertEqual(self.en_user.preferred_language, 'fr')
+
+    def test_unauthenticated_visitor_retains_cookie_only(self):
+        res = self.client.get('/set-language/fr/?next=/contact/')
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.cookies['django_language'].value, 'fr')
+
+    def test_empty_preference_initialized_from_detected_website_language_without_overwriting_existing(self):
+        # Existing empty preference gets initialized to detected French
+        self.client.force_login(self.empty_user)
+        res = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='fr-FR,fr;q=0.9')
+        self.assertEqual(res.status_code, 200)
+        self.empty_user.refresh_from_db()
+        self.assertEqual(self.empty_user.preferred_language, 'fr')
+
+        # Existing saved preference ('en') is never overwritten even if browser is French
+        self.client.logout()
+        self.client.force_login(self.en_user)
+        res2 = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='fr-FR,fr;q=0.9')
+        self.assertEqual(res2.status_code, 200)
+        self.en_user.refresh_from_db()
+        self.assertEqual(self.en_user.preferred_language, 'en')
+
+    def test_french_user_receives_french_subject_html_and_text(self):
+        from django.utils import translation
+        from core.email_utils import resolve_email_language
+        from notifications import email_templates
+
+        lang = resolve_email_language(recipient=self.fr_user)
+        self.assertEqual(lang, 'fr')
+        with translation.override(lang):
+            subject, html_body, text_body = email_templates.build_report_submitted(
+                'VNG-TEST-001', self.fr_user.username
+            )
+        self.assertIn('Signalement de fraude reçu', subject)
+        self.assertIn('Signalement de fraude reçu', html_body)
+        self.assertIn('Signalement de fraude reçu', text_body)
+
+    def test_english_missing_and_unsupported_preferences_default_to_english(self):
+        from django.utils import translation
+        from core.email_utils import resolve_email_language
+        from notifications import email_templates
+
+        for u in (self.en_user, self.empty_user, self.unsupported_user):
+            lang = resolve_email_language(recipient=u)
+            self.assertEqual(lang, 'en')
+            with translation.override(lang):
+                subject, html_body, text_body = email_templates.build_report_submitted(
+                    'VNG-TEST-002', u.username
+                )
+            self.assertIn('Fraud Report Received', subject)
+            self.assertIn('Fraud Report Received', html_body)
+            self.assertIn('Fraud Report Received', text_body)
+
+    def test_consecutive_celery_tasks_do_not_leak_language(self):
+        from django.core import mail
+        from django.utils import translation
+        from core.tasks import send_email_notification_task
+
+        translation.activate('en')
+        send_email_notification_task(
+            recipient_email=self.fr_user.email,
+            subject='Test FR',
+            message_body='Bonjour',
+            language='fr',
+        )
+        # Active language after French task must be restored to 'en'
+        self.assertEqual(translation.get_language(), 'en')
+
+        send_email_notification_task(
+            recipient_email=self.en_user.email,
+            subject='Test EN',
+            message_body='Hello',
+            language='en',
+        )
+        self.assertEqual(translation.get_language(), 'en')
+        self.assertEqual(len(mail.outbox), 2)

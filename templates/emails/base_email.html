@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -199,15 +199,15 @@
 
   <!-- Footer band: full width grey -->
   <div class="footer-band">
-    <p>This is a service notification related to your {{ site_name }} account.</p>
+    <p>{% blocktrans with site_name=site_name %}This is a service notification related to your {{ site_name }} account.{% endblocktrans %}</p>
     <p>
-      &copy; {% now "Y" %} {{ site_name }}{% if company_reg %}, Reg. No. {{ company_reg }}{% endif %}. All Rights Reserved
+      &copy; {% now "Y" %} {{ site_name }}{% if company_reg %}, {% trans "Reg. No." %} {{ company_reg }}{% endif %}. {% trans "All Rights Reserved" %}
       <span class="footer-sep">|</span>
-      <a href="{{ site_url }}/privacy/">Privacy Policy</a>
+      <a href="{{ site_url }}/privacy/">{% trans "Privacy Policy" %}</a>
       <span class="footer-sep">|</span>
-      <a href="{{ site_url }}/terms/">Terms of Use</a>
+      <a href="{{ site_url }}/terms/">{% trans "Terms of Use" %}</a>
       <span class="footer-sep">|</span>
-      <a href="mailto:{{ support_email }}">Contact Us</a>
+      <a href="mailto:{{ support_email }}">{% trans "Contact Us" %}</a>
     </p>
   </div>
 

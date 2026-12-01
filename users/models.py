@@ -172,6 +172,13 @@ class User(AbstractUser):
         db_index=True,
         help_text="Designates whether compliance has approved this user to publish community reports."
     )
+    preferred_language = models.CharField(
+        max_length=10,
+        choices=[('en', 'English'), ('fr', 'Français')],
+        blank=True,
+        default='',
+        help_text="User's saved interface and email notification language preference."
+    )
     @property
     def country_name(self) -> str:
         """Returns the full human-readable country name for the user's ISO-2 country code."""

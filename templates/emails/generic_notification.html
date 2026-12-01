@@ -1,10 +1,11 @@
 {% extends "emails/base_email.html" %}
-{% block subject %}{{ subject|default:"A message from "|add:site_name }}{% endblock %}
+{% load i18n %}
+{% block subject %}{{ subject|default:site_name }}{% endblock %}
 
 {% block body %}
 {% if heading %}<h1>{{ heading }}</h1>{% endif %}
 
-<p>Hi {{ user_name|default:"there" }},</p>
+<p>{% blocktrans with user_name=user_name|default:_("there") %}Hi {{ user_name }},{% endblocktrans %}</p>
 
 {{ body_html|safe }}
 
@@ -16,5 +17,5 @@
 
 <hr class="divider">
 
-<p style="font-size:14px;color:#6e6e73;">Questions? Contact us at <a href="mailto:{{ support_email }}" style="color:{{ primary_color|default:'#2457D6' }};">{{ support_email }}</a>.</p>
+<p style="font-size:14px;color:#6e6e73;">{% blocktrans with support_email=support_email primary_color=primary_color|default:'#2457D6' %}Questions? Contact us at <a href="mailto:{{ support_email }}" style="color:{{ primary_color }};">{{ support_email }}</a>.{% endblocktrans %}</p>
 {% endblock %}

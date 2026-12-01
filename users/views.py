@@ -68,22 +68,29 @@ class RegisterView(CreateView):
         response = super().form_valid(form)
         user = self.object
         try:
-            html_body, text_body = render_email('generic_notification', {
-                'user_name': user.get_full_name() or user.username,
-                'heading': 'Welcome to VerifyNG!',
-                'body_html': (
-                    f'<p>Your VerifyNG account has been created successfully. '
-                    f'You can now sign in and start using the platform.</p>'
-                    f'<p>Your username is: <strong>{user.username}</strong></p>'
-                    f'<p>If you did not create this account, please contact us immediately.</p>'
-                ),
-                'subject': 'Welcome to VerifyNG — Your account is ready',
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=user, explicit_language=translation.get_language())
+            with translation.override(lang):
+                welcome_subject = _('Welcome to VerifyNG — Your account is ready')
+                html_body, text_body = render_email('generic_notification', {
+                    'user_name': user.get_full_name() or user.username,
+                    'heading': _('Welcome to VerifyNG!'),
+                    'body_html': (
+                        f"<p>{_('Your VerifyNG account has been created successfully. You can now sign in and start using the platform.')}</p>"
+                        f"<p>{_('Your username is: <strong>%(username)s</strong>') % {'username': user.username}}</p>"
+                        f"<p>{_('If you did not create this account, please contact us immediately.')}</p>"
+                    ),
+                    'subject': welcome_subject,
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=user.email,
-                subject='Welcome to VerifyNG — Your account is ready',
+                subject=welcome_subject,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception:
             logger.warning("Failed to send welcome email to new user %s", user.pk)
@@ -215,16 +222,24 @@ class CustomPasswordResetView(PasswordResetView):
         if user_obj:
             user_name = user_obj.first_name or user_obj.username
 
-        html_body, text_body = render_email('password_reset', {
-            'user_name': user_name,
-            'reset_url': reset_url,
-        })
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from core.email_utils import resolve_email_language
+
+        lang = resolve_email_language(recipient=user_obj, recipient_email=to_email)
+        with translation.override(lang):
+            reset_subject = _('Reset your %(site)s password') % {'site': config.site_name}
+            html_body, text_body = render_email('password_reset', {
+                'user_name': user_name,
+                'reset_url': reset_url,
+            }, language=lang)
 
         send_broadcast_email_task.delay(
             to_email=to_email,
-            subject=f'Reset your {config.site_name} password',
+            subject=reset_subject,
             html_body=html_body,
             text_body=text_body,
+            language=lang,
         )
 
 
@@ -242,15 +257,23 @@ class CustomPasswordResetConfirmView(PasswordResetConfirmView):
         user = form.user
         config = SiteConfiguration.get_solo()
         try:
-            html_body, text_body = render_email('password_changed', {
-                'user_name': user.first_name or user.username,
-                'changed_at': localtime(now()).strftime('%d %b %Y, %I:%M %p'),
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=user)
+            with translation.override(lang):
+                changed_subject = _('Your %(site)s password has been changed') % {'site': config.site_name}
+                html_body, text_body = render_email('password_changed', {
+                    'user_name': user.first_name or user.username,
+                    'changed_at': localtime(now()).strftime('%d %b %Y, %I:%M %p'),
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=user.email,
-                subject=f'Your {config.site_name} password has been changed',
+                subject=changed_subject,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception:
             logger.exception(
@@ -303,15 +326,23 @@ class CustomPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
         user = self.request.user
         config = SiteConfiguration.get_solo()
         try:
-            html_body, text_body = render_email('password_changed', {
-                'user_name': user.first_name or user.username,
-                'changed_at': localtime(now()).strftime('%d %b %Y, %I:%M %p'),
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=user)
+            with translation.override(lang):
+                changed_subject = _('Your %(site)s password has been changed') % {'site': config.site_name}
+                html_body, text_body = render_email('password_changed', {
+                    'user_name': user.first_name or user.username,
+                    'changed_at': localtime(now()).strftime('%d %b %Y, %I:%M %p'),
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=user.email,
-                subject=f'Your {config.site_name} password has been changed',
+                subject=changed_subject,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception:
             logger.exception(
@@ -1253,22 +1284,29 @@ class EmployerRegisterView(CreateView):
         response = super().form_valid(form)
         user = self.object
         try:
-            html_body, text_body = render_email('generic_notification', {
-                'user_name': user.get_full_name() or user.username,
-                'heading': 'Welcome to VerifyNG — Employer Account',
-                'body_html': (
-                    f'<p>Your VerifyNG employer account has been created successfully.</p>'
-                    f'<p>You can now sign in and access the Employer Portal to run background checks, '
-                    f'manage your team, and upload bulk verification requests.</p>'
-                    f'<p>Your username is: <strong>{user.username}</strong></p>'
-                ),
-                'subject': 'Welcome to VerifyNG — Employer Account Ready',
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=user, explicit_language=translation.get_language())
+            with translation.override(lang):
+                emp_subject = _('Welcome to VerifyNG — Employer Account Ready')
+                html_body, text_body = render_email('generic_notification', {
+                    'user_name': user.get_full_name() or user.username,
+                    'heading': _('Welcome to VerifyNG — Employer Account'),
+                    'body_html': (
+                        f"<p>{_('Your VerifyNG employer account has been created successfully.')}</p>"
+                        f"<p>{_('You can now sign in and access the Employer Portal to run background checks, manage your team, and upload bulk verification requests.')}</p>"
+                        f"<p>{_('Your username is: <strong>%(username)s</strong>') % {'username': user.username}}</p>"
+                    ),
+                    'subject': emp_subject,
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=user.email,
-                subject='Welcome to VerifyNG — Employer Account Ready',
+                subject=emp_subject,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception:
             logger.warning("Failed to send employer welcome email to user %s", user.pk)
@@ -1302,23 +1340,29 @@ class AgencyRegisterView(CreateView):
         response = super().form_valid(form)
         user = self.object
         try:
-            html_body, text_body = render_email('generic_notification', {
-                'user_name': user.get_full_name() or user.username,
-                'heading': 'Welcome to VerifyNG — Agency Account',
-                'body_html': (
-                    f'<p>Your VerifyNG agency account has been created successfully.</p>'
-                    f'<p>Agency accounts are subject to manual verification by our team before '
-                    f'full access is granted. You will be notified by email once your account '
-                    f'is approved.</p>'
-                    f'<p>Your username is: <strong>{user.username}</strong></p>'
-                ),
-                'subject': 'Welcome to VerifyNG — Agency Account Pending Verification',
-            })
+            from django.utils import translation
+            from django.utils.translation import gettext as _
+            from core.email_utils import resolve_email_language
+
+            lang = resolve_email_language(recipient=user, explicit_language=translation.get_language())
+            with translation.override(lang):
+                agency_subject = _('Welcome to VerifyNG — Agency Account Pending Verification')
+                html_body, text_body = render_email('generic_notification', {
+                    'user_name': user.get_full_name() or user.username,
+                    'heading': _('Welcome to VerifyNG — Agency Account'),
+                    'body_html': (
+                        f"<p>{_('Your VerifyNG agency account has been created successfully.')}</p>"
+                        f"<p>{_('Agency accounts are subject to manual verification by our team before full access is granted. You will be notified by email once your account is approved.')}</p>"
+                        f"<p>{_('Your username is: <strong>%(username)s</strong>') % {'username': user.username}}</p>"
+                    ),
+                    'subject': agency_subject,
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=user.email,
-                subject='Welcome to VerifyNG — Agency Account Pending Verification',
+                subject=agency_subject,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception:
             logger.warning("Failed to send agency welcome email to user %s", user.pk)

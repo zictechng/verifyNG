@@ -1,15 +1,16 @@
 {% extends "emails/base_email.html" %}
-{% block subject %}Your {{ site_name }} verification code{% endblock %}
+{% load i18n %}
+{% block subject %}{% blocktrans with site_name=site_name %}Your {{ site_name }} verification code{% endblocktrans %}{% endblock %}
 
 {% block body %}
-<h1>Verify your identity</h1>
+<h1>{% trans "Verify your identity" %}</h1>
 
-<p>Hi {{ user_name }},</p>
+<p>{% blocktrans with user_name=user_name %}Hi {{ user_name }},{% endblocktrans %}</p>
 
-<p>Use the code below to complete your {{ action|default:"verification" }}. It expires in <strong>{{ expiry_minutes|default:"10" }} minutes</strong>.</p>
+<p>{% blocktrans with action=action|default:_("verification") expiry=expiry_minutes|default:"10" %}Use the code below to complete your {{ action }}. It expires in <strong>{{ expiry }} minutes</strong>.{% endblocktrans %}</p>
 
 <div class="otp-block">
-  <div class="otp-label">One-time code</div>
+  <div class="otp-label">{% trans "One-time code" %}</div>
   <div class="otp-digits">
     {% for digit in otp_digits %}
       <span class="otp-digit">{{ digit }}</span>
@@ -22,12 +23,12 @@
       {% endif %}
     {% endfor %}
   </div>
-  <div class="otp-expires">Expires in {{ expiry_minutes|default:"10" }} minutes &nbsp;&bull;&nbsp; Never share this code</div>
+  <div class="otp-expires">{% blocktrans with expiry=expiry_minutes|default:"10" %}Expires in {{ expiry }} minutes &nbsp;&bull;&nbsp; Never share this code{% endblocktrans %}</div>
 </div>
 
-<p>If you didn't request this code, you can ignore this email. Someone may have entered your email address by mistake.</p>
+<p>{% trans "If you didn't request this code, you can ignore this email. Someone may have entered your email address by mistake." %}</p>
 
 <div class="notice">
-  <p>{{ site_name }} will never call or message you to ask for this code. If someone is asking for it, it's a scam.</p>
+  <p>{% blocktrans with site_name=site_name %}{{ site_name }} will never call or message you to ask for this code. If someone is asking for it, it's a scam.{% endblocktrans %}</p>
 </div>
 {% endblock %}

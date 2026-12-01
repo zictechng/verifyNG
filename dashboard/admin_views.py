@@ -569,17 +569,22 @@ class AdminUserToggleStatusView(SuperAdminRequiredMixin, View):
 
         # Send email notification to user
         try:
-            html_body, text_body = render_email('generic_notification', {
-                'user_name': target_user.get_full_name() or target_user.username,
-                'heading': email_heading,
-                'body_html': email_body,
-                'subject': email_heading,
-            })
+            from django.utils import translation
+            from core.email_utils import resolve_email_language
+            lang = resolve_email_language(recipient=target_user)
+            with translation.override(lang):
+                html_body, text_body = render_email('generic_notification', {
+                    'user_name': target_user.get_full_name() or target_user.username,
+                    'heading': email_heading,
+                    'body_html': email_body,
+                    'subject': email_heading,
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=target_user.email,
                 subject=email_heading,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception as exc:
             logger.warning("Failed to send suspension email to %s: %s", target_user.email, exc)
@@ -1426,17 +1431,22 @@ class AdminUserBlockView(SuperAdminRequiredMixin, View):
 
         # Send email notification to user
         try:
-            html_body, text_body = render_email('generic_notification', {
-                'user_name': target_user.get_full_name() or target_user.username,
-                'heading': email_heading,
-                'body_html': email_body,
-                'subject': email_heading,
-            })
+            from django.utils import translation
+            from core.email_utils import resolve_email_language
+            lang = resolve_email_language(recipient=target_user)
+            with translation.override(lang):
+                html_body, text_body = render_email('generic_notification', {
+                    'user_name': target_user.get_full_name() or target_user.username,
+                    'heading': email_heading,
+                    'body_html': email_body,
+                    'subject': email_heading,
+                }, language=lang)
             send_broadcast_email_task.delay(
                 to_email=target_user.email,
                 subject=email_heading,
                 html_body=html_body,
                 text_body=text_body,
+                language=lang,
             )
         except Exception as exc:
             logger.warning("Failed to send block email to %s: %s", target_user.email, exc)
@@ -1761,11 +1771,14 @@ class AdminDossierPaymentActionView(AdminPermissionRequiredMixin, View):
             target_user = dossier.user or dossier.report.reporter
             if target_user:
                 try:
+                    from django.utils import translation
+                    from core.email_utils import resolve_email_language
                     from notifications import email_templates
                     recipient_name = target_user.get_full_name() or target_user.username
-                    subject, html_body, text_body = email_templates.build_dossier_payment_approved(
-                        dossier, recipient_name, admin_notes
-                    )
+                    with translation.override(resolve_email_language(recipient=target_user)):
+                        subject, html_body, text_body = email_templates.build_dossier_payment_approved(
+                            dossier, recipient_name, admin_notes
+                        )
                     dispatch_notification(
                         recipient=target_user,
                         event_type='REPORT_SUBMITTED',
@@ -1801,12 +1814,15 @@ class AdminDossierPaymentActionView(AdminPermissionRequiredMixin, View):
             target_user = dossier.user or dossier.report.reporter
             if target_user:
                 try:
+                    from django.utils import translation
+                    from core.email_utils import resolve_email_language
                     from notifications import email_templates
                     recipient_name = target_user.get_full_name() or target_user.username
                     reason_clean = admin_notes or "Bank payment could not be verified on corporate statement."
-                    subject, html_body, text_body = email_templates.build_dossier_payment_rejected(
-                        dossier, recipient_name, reason_clean
-                    )
+                    with translation.override(resolve_email_language(recipient=target_user)):
+                        subject, html_body, text_body = email_templates.build_dossier_payment_rejected(
+                            dossier, recipient_name, reason_clean
+                        )
                     dispatch_notification(
                         recipient=target_user,
                         event_type='REPORT_SUBMITTED',
@@ -2011,21 +2027,28 @@ def _dispatch_admin_verification_email(req, action, notes=None):
     ref_id = req.reference_number
     scope_display = dict(VerificationRequest.VERIFICATION_TYPES).get(req.verification_type, req.verification_type)
 
+    from django.utils import translation
+    from django.utils.translation import gettext as _
+    from core.email_utils import resolve_email_language
+
+    lang = resolve_email_language(recipient=req.requester, recipient_email=requester_email)
+
     if action == 'complete':
         try:
-            html_body, text_body = render_email('verification_complete', {
-                'user_name': user_name,
-                'reference_number': ref_id,
-                'subject_name': subject_name,
-                'scope_display': scope_display,
-                'outcome_display': 'Verified Genuine',
-                'outcome': 'verified',
-                'summary': notes or 'Official verification confirmed and approved by administrator.',
-                'completed_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
-                'report_url': f"{site_url}/verification/{ref_id}/report/",
-                'detail_url': f"{site_url}/verification/{ref_id}/",
-            })
-            email_subject = f"Verification Completed [{ref_id}]: Verified Genuine — {site_name}"
+            with translation.override(lang):
+                html_body, text_body = render_email('verification_complete', {
+                    'user_name': user_name,
+                    'reference_number': ref_id,
+                    'subject_name': subject_name,
+                    'scope_display': scope_display,
+                    'outcome_display': _('Verified Genuine'),
+                    'outcome': 'verified',
+                    'summary': notes or _('Official verification confirmed and approved by administrator.'),
+                    'completed_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
+                    'report_url': f"{site_url}/verification/{ref_id}/report/",
+                    'detail_url': f"{site_url}/verification/{ref_id}/",
+                }, language=lang)
+                email_subject = _("Verification Completed [%(ref)s]: Verified Genuine — %(site)s") % {'ref': ref_id, 'site': site_name}
         except Exception:
             html_body = None
             email_subject = f"Verification Completed [{ref_id}]: Verified Genuine"
@@ -2036,21 +2059,22 @@ def _dispatch_admin_verification_email(req, action, notes=None):
                 f"View report: {site_url}/verification/{ref_id}/report/\n\n"
                 f"{site_name} Trust & Safety Team"
             )
-        send_email_notification_task.delay(requester_email, email_subject, text_body, html_message=html_body)
+        send_email_notification_task.delay(requester_email, email_subject, text_body, html_message=html_body, language=lang)
 
     elif action == 'reject':
-        reason_text = notes or "Supporting documentation could not be substantiated against primary records."
         try:
-            html_body, text_body = render_email('verification_declined', {
-                'user_name': user_name,
-                'reference_number': ref_id,
-                'subject_name': subject_name,
-                'scope_display': scope_display,
-                'reason': reason_text,
-                'declined_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
-                'detail_url': f"{site_url}/verification/{ref_id}/",
-            })
-            email_subject = f"Update on Verification Request [{ref_id}] — {site_name}"
+            with translation.override(lang):
+                reason_text = notes or _("Supporting documentation could not be substantiated against primary records.")
+                html_body, text_body = render_email('verification_declined', {
+                    'user_name': user_name,
+                    'reference_number': ref_id,
+                    'subject_name': subject_name,
+                    'scope_display': scope_display,
+                    'reason': reason_text,
+                    'declined_at': timezone.now().strftime('%d %B %Y, %I:%M %p'),
+                    'detail_url': f"{site_url}/verification/{ref_id}/",
+                }, language=lang)
+                email_subject = _("Update on Verification Request [%(ref)s] — %(site)s") % {'ref': ref_id, 'site': site_name}
         except Exception:
             html_body = None
             email_subject = f"Update on Verification Request [{ref_id}]"
@@ -2060,7 +2084,7 @@ def _dispatch_admin_verification_email(req, action, notes=None):
                 f"Reason: {reason_text}\n\n"
                 f"{site_name} Trust & Safety Team"
             )
-        send_email_notification_task.delay(requester_email, email_subject, text_body, html_message=html_body)
+        send_email_notification_task.delay(requester_email, email_subject, text_body, html_message=html_body, language=lang)
 
 
 class AdminVerificationLegacyRedirectView(SuperAdminRequiredMixin, View):
@@ -2691,11 +2715,14 @@ class AdminSubscriptionActionView(SuperAdminRequiredMixin, View):
 
             # Dispatch Approval Email Notification
             try:
+                from django.utils import translation
+                from core.email_utils import resolve_email_language
                 from notifications import email_templates
                 recipient_name = sub.user.get_full_name() or sub.user.username
-                subject, html_body, text_body = email_templates.build_subscription_payment_approved(
-                    sub, recipient_name, admin_notes
-                )
+                with translation.override(resolve_email_language(recipient=sub.user)):
+                    subject, html_body, text_body = email_templates.build_subscription_payment_approved(
+                        sub, recipient_name, admin_notes
+                    )
                 dispatch_notification(
                     recipient=sub.user,
                     event_type='GENERAL',
@@ -2731,11 +2758,14 @@ class AdminSubscriptionActionView(SuperAdminRequiredMixin, View):
 
             # Dispatch Rejection Email Notification
             try:
+                from django.utils import translation
+                from core.email_utils import resolve_email_language
                 from notifications import email_templates
                 recipient_name = sub.user.get_full_name() or sub.user.username
-                subject, html_body, text_body = email_templates.build_subscription_payment_rejected(
-                    sub, recipient_name, sub.admin_notes
-                )
+                with translation.override(resolve_email_language(recipient=sub.user)):
+                    subject, html_body, text_body = email_templates.build_subscription_payment_rejected(
+                        sub, recipient_name, sub.admin_notes
+                    )
                 dispatch_notification(
                     recipient=sub.user,
                     event_type='GENERAL',

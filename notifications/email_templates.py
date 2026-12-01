@@ -7,6 +7,7 @@ extending templates/emails/base_email.html for professional, mobile-friendly des
 """
 
 from typing import Tuple, Optional
+from django.utils.translation import gettext as _
 from django.utils import timezone
 from core.models import SiteConfiguration
 from core.email_utils import render_email, get_dynamic_base_url
@@ -79,7 +80,7 @@ def build_report_submitted(
         except Exception:
             pass
 
-    subject = f"Fraud Report Received [{reference_number}] — {site_name}"
+    subject = _("Fraud Report Received [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name}
     try:
         html_body, text_body = render_email('report_submitted', {
             'user_name': username,
@@ -123,7 +124,7 @@ def build_report_published(
         except Exception:
             pass
 
-    subject = f"Report Approved & Published [{reference_number}] — {site_name}"
+    subject = _("Report Approved & Published [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name}
     try:
         html_body, text_body = render_email('report_status_update', {
             'user_name': username,
@@ -175,7 +176,7 @@ def build_report_rejected(
         except Exception:
             pass
 
-    subject = f"Report Decision Update [{reference_number}] — {site_name}"
+    subject = _("Report Decision Update [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name}
     try:
         html_body, text_body = render_email('report_status_update', {
             'user_name': username,
@@ -235,36 +236,36 @@ def build_report_status_update(
 
     state_configs = {
         'under_review': {
-            'subject': f"Report Under Active Review [{reference_number}] — {site_name}",
-            'heading': "Your Fraud Report is Under Active Review",
-            'display': "Under Formal Review",
-            'message': "Your report has been assigned to a compliance officer. We are currently verifying all submitted records and cross-referencing suspect identifiers.",
+            'subject': _("Report Under Active Review [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name},
+            'heading': _("Your Fraud Report is Under Active Review"),
+            'display': _("Under Formal Review"),
+            'message': _("Your report has been assigned to a compliance officer. We are currently verifying all submitted records and cross-referencing suspect identifiers."),
         },
         'archived': {
-            'subject': f"Report Closed & Archived [{reference_number}] — {site_name}",
-            'heading': "Fraud Report Closed & Archived",
-            'display': "Archived / Cancelled",
-            'message': "This report case has been formally closed and archived by compliance administration.",
+            'subject': _("Report Closed & Archived [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name},
+            'heading': _("Fraud Report Closed & Archived"),
+            'display': _("Archived / Cancelled"),
+            'message': _("This report case has been formally closed and archived by compliance administration."),
         },
         'resolved': {
-            'subject': f"Report Marked Resolved [{reference_number}] — {site_name}",
-            'heading': "Fraud Report Case Resolved",
-            'display': "Resolved",
-            'message': "The allegations and matters concerning this report have been marked as resolved following compliance mediation.",
+            'subject': _("Report Marked Resolved [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name},
+            'heading': _("Fraud Report Case Resolved"),
+            'display': _("Resolved"),
+            'message': _("The allegations and matters concerning this report have been marked as resolved following compliance mediation."),
         },
         'restricted': {
-            'subject': f"Report Access Restricted [{reference_number}] — {site_name}",
-            'heading': "Report Access Restricted",
-            'display': "Restricted",
-            'message': "Public access to this report has been restricted pending further review.",
+            'subject': _("Report Access Restricted [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name},
+            'heading': _("Report Access Restricted"),
+            'display': _("Restricted"),
+            'message': _("Public access to this report has been restricted pending further review."),
         },
     }
 
     cfg = state_configs.get(new_state, {
-        'subject': f"Report Status Update [{reference_number}] — {site_name}",
-        'heading': "Status Update on Your Report",
-        'display': new_state.replace('_', ' ').title(),
-        'message': f"Your fraud report status has been updated to {new_state.replace('_', ' ')}.",
+        'subject': _("Report Status Update [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name},
+        'heading': _("Status Update on Your Report"),
+        'display': _(new_state.replace('_', ' ').title()),
+        'message': _("Your fraud report status has been updated to %(state)s.") % {'state': new_state.replace('_', ' ')},
     })
 
     try:
@@ -315,7 +316,7 @@ def build_dispute_opened(
         except Exception:
             pass
 
-    subject = f"Notice: Dispute Filed on Report [{reference_number}] — {site_name}"
+    subject = _("Notice: Dispute Filed on Report [%(ref)s] — %(site)s") % {'ref': reference_number, 'site': site_name}
     try:
         html_body, text_body = render_email('dispute_opened', {
             'user_name': username,
@@ -736,32 +737,29 @@ def build_dossier_payment_approved(dossier, username: str, admin_notes: str = ""
     amount_str = f"₦{dossier.amount_paid:,.2f}" if getattr(dossier, 'amount_paid', None) else "₦1,000.00"
     tracking_id = getattr(dossier, 'tracking_id', '')
 
-    subject = f"Payment Confirmed: Legal Petition & Evidence Dossier Unlocked [{tracking_id}] — {site_name}"
+    subject = _("Payment Confirmed: Legal Petition & Evidence Dossier Unlocked [%(tid)s] — %(site)s") % {'tid': tracking_id, 'site': site_name}
     
     download_url = f"{site_url}/reports/{report_ref}/dossier/download/" if report_ref else f"{site_url}/reports/"
 
-    body_html = f"""
-    <p>Good news! Your direct bank transfer payment for the <strong>Official Police Petition &amp; Section 84 Evidence Dossier</strong> has been verified and confirmed by our administration.</p>
-    
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;padding:14px 18px;border-radius:8px;margin:18px 0;font-size:14px;color:#166534;">
-        <div style="margin-bottom:6px;"><strong>Tracking ID:</strong> <span style="font-family:monospace;font-weight:700;">{tracking_id}</span></div>
-        <div style="margin-bottom:6px;"><strong>Case Report:</strong> {report_ref}</div>
-        <div style="margin-bottom:6px;"><strong>Amount Verified:</strong> {amount_str}</div>
-        <div><strong>Status:</strong> <span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:4px;font-weight:700;">Verified &amp; Active</span></div>
-    </div>
-
-    <p>Your court-ready petition package and certified Section 84 Evidence Act certificate are now completely unlocked and ready for printing or instant PDF download.</p>
-    
-    <p style="font-size:13px;color:#64748b;">You can present this official certified document directly to the Nigeria Police Force (NPF), EFCC, court, or your legal counsel. Each copy includes a tamper-evident cryptographic QR verification seal.</p>
-    """
+    body_html = (
+        f"<p>{_('Good news! Your direct bank transfer payment for the <strong>Official Police Petition &amp; Section 84 Evidence Dossier</strong> has been verified and confirmed by our administration.')}</p>"
+        f'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;padding:14px 18px;border-radius:8px;margin:18px 0;font-size:14px;color:#166534;">'
+        f'<div style="margin-bottom:6px;"><strong>{_("Tracking ID:")}</strong> <span style="font-family:monospace;font-weight:700;">{tracking_id}</span></div>'
+        f'<div style="margin-bottom:6px;"><strong>{_("Case Report:")}</strong> {report_ref}</div>'
+        f'<div style="margin-bottom:6px;"><strong>{_("Amount Verified:")}</strong> {amount_str}</div>'
+        f'<div><strong>{_("Status:")}</strong> <span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:4px;font-weight:700;">{_("Verified &amp; Active")}</span></div>'
+        f'</div>'
+        f"<p>{_('Your court-ready petition package and certified Section 84 Evidence Act certificate are now completely unlocked and ready for printing or instant PDF download.')}</p>"
+        f'<p style="font-size:13px;color:#64748b;">{_("You can present this official certified document directly to the Nigeria Police Force (NPF), EFCC, court, or your legal counsel. Each copy includes a tamper-evident cryptographic QR verification seal.")}</p>'
+    )
 
     try:
         html_body, text_body = render_email('generic_notification', {
             'user_name': username,
-            'heading': "Petition & Evidence Dossier Unlocked",
+            'heading': _("Petition & Evidence Dossier Unlocked"),
             'body_html': body_html,
             'cta_url': download_url,
-            'cta_label': "Download & Print Legal Petition (PDF) →",
+            'cta_label': _("Download & Print Legal Petition (PDF) →"),
         })
         return subject, html_body, text_body
     except Exception:
@@ -958,29 +956,29 @@ def build_subscription_expired(
 
 def build_merchant_badge_approved(store_name: str, username: str, store_slug: str) -> Tuple[str, str, str]:
     site_name, site_url = _get_site_meta()
-    subject = f"Verified Merchant Seal Approved: {store_name} — {site_name}"
+    subject = _("Verified Merchant Seal Approved: %(store)s — %(site)s") % {'store': store_name, 'site': site_name}
     store_url = f"{site_url}/trust-seal/v/{store_slug}/"
-    body_html = f"""
-    <p>Congratulations <strong>{username}</strong>! Your application for the <strong>Verified Merchant Trust Seal</strong> for <strong>{store_name}</strong> has been officially approved by platform compliance.</p>
-    <div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:14px 18px;border-radius:6px;margin:18px 0;">
-        <h4 style="margin:0 0 6px;color:#15803d;font-size:15px;">Official Verification Link Active</h4>
-        <p style="margin:0 0 8px;font-size:13px;color:#166534;">Your customers can now verify your genuine business, safe track record, and settlement bank account.</p>
-        <a href="{store_url}" style="font-weight:bold;color:#15803d;word-break:break-all;">{store_url}</a>
-    </div>
-    <h4 style="color:#0f172a;margin:18px 0 8px;font-size:14px;">Next Steps to Maximize Your Buyer Trust:</h4>
-    <ul style="color:#334155;line-height:1.6;font-size:13px;padding-left:20px;">
-        <li><strong>Add to your Instagram, TikTok, and WhatsApp bio:</strong> Place your verified link in your bio so potential buyers know you are authenticated.</li>
-        <li><strong>Embed the Trust Seal on your store / website:</strong> Log in to your dashboard to copy the one-line embed badge code.</li>
-        <li><strong>Share on invoices and payment receipts:</strong> Protect your customers from clone accounts and impersonators.</li>
-    </ul>
-    """
+    body_html = (
+        f"<p>{_('Congratulations <strong>%(user)s</strong>! Your application for the <strong>Verified Merchant Trust Seal</strong> for <strong>%(store)s</strong> has been officially approved by platform compliance.') % {'user': username, 'store': store_name}}</p>"
+        f'<div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:14px 18px;border-radius:6px;margin:18px 0;">'
+        f'<h4 style="margin:0 0 6px;color:#15803d;font-size:15px;">{_("Official Verification Link Active")}</h4>'
+        f'<p style="margin:0 0 8px;font-size:13px;color:#166534;">{_("Your customers can now verify your genuine business, safe track record, and settlement bank account.")}</p>'
+        f'<a href="{store_url}" style="font-weight:bold;color:#15803d;word-break:break-all;">{store_url}</a>'
+        f'</div>'
+        f'<h4 style="color:#0f172a;margin:18px 0 8px;font-size:14px;">{_("Next Steps to Maximize Your Buyer Trust:")}</h4>'
+        f'<ul style="color:#334155;line-height:1.6;font-size:13px;padding-left:20px;">'
+        f'<li>{_("<strong>Add to your Instagram, TikTok, and WhatsApp bio:</strong> Place your verified link in your bio so potential buyers know you are authenticated.")}</li>'
+        f'<li>{_("<strong>Embed the Trust Seal on your store / website:</strong> Log in to your dashboard to copy the one-line embed badge code.")}</li>'
+        f'<li>{_("<strong>Share on invoices and payment receipts:</strong> Protect your customers from clone accounts and impersonators.")}</li>'
+        f'</ul>'
+    )
     try:
         html_body, text_body = render_email('generic_notification', {
             'user_name': username,
-            'heading': "Merchant Trust Badge Approved",
+            'heading': _("Merchant Trust Badge Approved"),
             'body_html': body_html,
             'cta_url': store_url,
-            'cta_label': "View Your Public Trust Page →",
+            'cta_label': _("View Your Public Trust Page →"),
         })
         return subject, html_body, text_body
     except Exception:

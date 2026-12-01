@@ -18,6 +18,18 @@ def site_configuration(request):
         ctx['site_settings'] = None
 
     if hasattr(request, 'user') and request.user.is_authenticated:
+        if not getattr(request.user, 'preferred_language', ''):
+            try:
+                from django.utils import translation
+                from users.models import User
+                active_lang = (translation.get_language() or 'en').split('-')[0].lower()
+                initial_lang = 'fr' if active_lang == 'fr' else 'en'
+                User.objects.filter(pk=request.user.pk, preferred_language='').update(
+                    preferred_language=initial_lang
+                )
+                request.user.preferred_language = initial_lang
+            except Exception:
+                pass
         if request.user.is_staff or getattr(request.user, 'role', None) in ('moderator', 'officer'):
             try:
                 from reports.models import EvidenceDossier

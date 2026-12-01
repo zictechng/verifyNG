@@ -123,16 +123,24 @@ class CustomPasswordResetForm(PasswordResetForm):
         if user_obj:
             user_name = user_obj.first_name or user_obj.username
 
-        html_body, text_body = render_email('password_reset', {
-            'user_name': user_name,
-            'reset_url': reset_url,
-        })
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from core.email_utils import resolve_email_language
+
+        lang = resolve_email_language(recipient=user_obj, recipient_email=to_email)
+        with translation.override(lang):
+            reset_subject = _('Reset your %(site)s password') % {'site': config.site_name}
+            html_body, text_body = render_email('password_reset', {
+                'user_name': user_name,
+                'reset_url': reset_url,
+            }, language=lang)
 
         send_broadcast_email_task.delay(
             to_email=to_email,
-            subject=f'Reset your {config.site_name} password',
+            subject=reset_subject,
             html_body=html_body,
             text_body=text_body,
+            language=lang,
         )
 
 

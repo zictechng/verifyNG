@@ -67,6 +67,8 @@ def dispatch_notification(
     # 2. email content was provided
     # 3. user's NotificationPreference allows this event type
     if recipient.email and subject and html_body:
+        from core.email_utils import resolve_email_language
+        lang = resolve_email_language(recipient=recipient)
         prefs = NotificationPreference.for_user(recipient)
         if force_email or prefs.email_enabled_for(event_type):
             from notifications.tasks import send_notification_email_task
@@ -76,6 +78,7 @@ def dispatch_notification(
                 subject=subject,
                 html_body=html_body,
                 text_body=text_body or "",
+                language=lang,
             )
         else:
             logger.debug(

@@ -309,11 +309,15 @@ def transition_report_state(report, new_state, actor=None, ip_address=None, mode
             report.reporter.username
         )
         if new_state in ('published', 'rejected', 'archived', 'under_review', 'resolved', 'restricted'):
-            subject, html_body, text_body = email_templates.build_report_status_update(
-                ref, username, new_state, report=report, moderation_notes=moderation_notes
-            )
+            from django.utils import translation
+            from core.email_utils import resolve_email_language
+            lang = resolve_email_language(recipient=report.reporter, recipient_email=reporter_email)
+            with translation.override(lang):
+                subject, html_body, text_body = email_templates.build_report_status_update(
+                    ref, username, new_state, report=report, moderation_notes=moderation_notes
+                )
             transaction.on_commit(
-                lambda: send_email_notification_task.delay(reporter_email, subject, text_body, html_body)
+                lambda: send_email_notification_task.delay(reporter_email, subject, text_body, html_body, language=lang)
             )
 
     # If dispute or report is resolved or closed, notify merchant store owner and restore seal
@@ -398,9 +402,13 @@ def file_dispute_for_report(report, disputant, reason, counter_evidence=None, ip
             getattr(report.reporter, 'get_full_name', lambda: '')() or
             report.reporter.username
         )
-        subject, html_body, text_body = email_templates.build_dispute_opened(ref, username, report=report)
+        from django.utils import translation
+        from core.email_utils import resolve_email_language
+        lang = resolve_email_language(recipient=report.reporter, recipient_email=reporter_email)
+        with translation.override(lang):
+            subject, html_body, text_body = email_templates.build_dispute_opened(ref, username, report=report)
         transaction.on_commit(
-            lambda: send_email_notification_task.delay(reporter_email, subject, text_body, html_body)
+            lambda: send_email_notification_task.delay(reporter_email, subject, text_body, html_body, language=lang)
         )
 
     # In-app notification for complainant with Rebuttal Window alert
@@ -648,9 +656,13 @@ def resolve_dispute(dispute, outcome, actor, resolution_notes, ip_address=None):
             getattr(dispute.disputant, 'get_full_name', lambda: '')() or
             dispute.disputant.username
         )
-        subject, html_body, text_body = email_templates.build_dispute_resolved(ref, username, outcome, report=report, notes=resolution_notes)
+        from django.utils import translation
+        from core.email_utils import resolve_email_language
+        lang = resolve_email_language(recipient=dispute.disputant, recipient_email=disputant_email)
+        with translation.override(lang):
+            subject, html_body, text_body = email_templates.build_dispute_resolved(ref, username, outcome, report=report, notes=resolution_notes)
         transaction.on_commit(
-            lambda: send_email_notification_task.delay(disputant_email, subject, text_body, html_body)
+            lambda: send_email_notification_task.delay(disputant_email, subject, text_body, html_body, language=lang)
         )
 
     return dispute
@@ -669,21 +681,31 @@ def dispatch_suspect_allegation_notice(report, target_email: str, dispute_deadli
         site_url = get_dynamic_base_url()
         dispute_url = f"{site_url}/reports/{report.reference_number}/dispute/"
 
-        subject = f"Notice of Incident Filing & Right of Response [{report.reference_number}] — {site_name}"
-        html_body, text_body = render_email('fraud_allegation_notice', {
-            'suspect_name': report.target_subject.name,
-            'reference_number': report.reference_number,
-            'report_title': report.title,
-            'submitted_at': report.created_at.strftime('%d %B %Y, %I:%M %p'),
-            'dispute_deadline': dispute_deadline,
-            'dispute_url': dispute_url,
-        })
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from core.email_utils import resolve_email_language
+
+        lang = resolve_email_language(recipient_email=target_email)
+        with translation.override(lang):
+            subject = _("Notice of Incident Filing & Right of Response [%(ref)s] — %(site)s") % {
+                'ref': report.reference_number,
+                'site': site_name,
+            }
+            html_body, text_body = render_email('fraud_allegation_notice', {
+                'suspect_name': report.target_subject.name,
+                'reference_number': report.reference_number,
+                'report_title': report.title,
+                'submitted_at': report.created_at.strftime('%d %B %Y, %I:%M %p'),
+                'dispute_deadline': dispute_deadline,
+                'dispute_url': dispute_url,
+            }, language=lang)
 
         send_email_notification_task.delay(
             recipient_email=target_email,
             subject=subject,
             message_body=text_body,
             html_message=html_body,
+            language=lang,
         )
         logger.info(
             "Suspect 7-day fair hearing notice dispatched for report=%s to email=%s",

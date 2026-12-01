@@ -1,40 +1,39 @@
 
 {% extends 'emails/base_email.html' %}
+{% load i18n %}
 
-{% block subject %}Misconduct Report Received [{{ report_ref }}] — {{ site_name }} Compliance Desk{% endblock %}
+{% block subject %}{% blocktrans with report_ref=report_ref site_name=site_name %}Misconduct Report Received [{{ report_ref }}] — {{ site_name }} Compliance Desk{% endblocktrans %}{% endblock %}
 
 {% block body %}
-<h1>Misconduct Report Received</h1>
+<h1>{% trans "Misconduct Report Received" %}</h1>
 
-<p>Hi {{ employer_name }},</p>
+<p>{% blocktrans with employer_name=employer_name %}Hi {{ employer_name }},{% endblocktrans %}</p>
 
 <p>
-    We have received your workplace misconduct report filed against staff clearance certificate 
-    <strong>{{ certificate_id }}</strong> (Staff: <strong>{{ staff_name }}</strong>).
+    {% blocktrans with certificate_id=certificate_id staff_name=staff_name %}We have received your workplace misconduct report filed against staff clearance certificate <strong>{{ certificate_id }}</strong> (Staff: <strong>{{ staff_name }}</strong>).{% endblocktrans %}
 </p>
 
 <div class="notice">
-    <p style="margin:0 0 8px;"><strong>Reference Number:</strong> <code>{{ report_ref }}</code></p>
-    <p style="margin:0 0 8px;"><strong>Category:</strong> {{ category_display }}</p>
-    <p style="margin:0 0 8px;"><strong>Submitted On:</strong> {{ submitted_at }}</p>
-    <p style="margin:0;"><strong>Current Status:</strong> Under Compliance Moderation</p>
+    <p style="margin:0 0 8px;"><strong>{% trans "Reference Number:" %}</strong> <code>{{ report_ref }}</code></p>
+    <p style="margin:0 0 8px;"><strong>{% trans "Category:" %}</strong> {{ category_display }}</p>
+    <p style="margin:0 0 8px;"><strong>{% trans "Submitted On:" %}</strong> {{ submitted_at }}</p>
+    <p style="margin:0;"><strong>{% trans "Current Status:" %}</strong> {% trans "Under Compliance Moderation" %}</p>
 </div>
 
-<p><strong>What Happens Next:</strong></p>
+<p><strong>{% trans "What Happens Next:" %}</strong></p>
 <ol style="font-size:16px;line-height:1.65;color:#1d1d1f;padding-left:20px;margin-bottom:24px;">
-    <li>Our compliance moderation team will inspect your documentary evidence.</li>
-    <li>A formal 7-day fair-hearing notice has been dispatched to the certificate holder allowing them to review the summary and submit counter-evidence.</li>
-    <li>Once reviewed, you will receive an update in your employer dashboard regarding any public registry determination.</li>
+    <li>{% trans "Our compliance moderation team will inspect your documentary evidence." %}</li>
+    <li>{% trans "A formal 7-day fair-hearing notice has been dispatched to the certificate holder allowing them to review the summary and submit counter-evidence." %}</li>
+    <li>{% trans "Once reviewed, you will receive an update in your employer dashboard regarding any public registry determination." %}</li>
 </ol>
 
 <div class="btn-wrap">
-    <a href="{{ site_url }}/employer/" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">View Employer Dashboard</a>
+    <a href="{{ site_url }}/employer/" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">{% trans "View Employer Dashboard" %}</a>
 </div>
 
 <hr class="divider">
 
 <p style="font-size:14px;color:#6e6e73;">
-    If you have additional supporting documents or law enforcement extracts to add to this case, 
-    please reply directly to this email or reach our compliance desk at <a href="mailto:{{ support_email }}" style="color:{{ primary_color|default:'#2457D6' }};">{{ support_email }}</a>.
+    {% blocktrans with support_email=support_email primary_color=primary_color|default:'#2457D6' %}If you have additional supporting documents or law enforcement extracts to add to this case, please reply directly to this email or reach our compliance desk at <a href="mailto:{{ support_email }}" style="color:{{ primary_color }};">{{ support_email }}</a>.{% endblocktrans %}
 </p>
 {% endblock %}

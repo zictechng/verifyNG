@@ -4,6 +4,8 @@ import smtplib
 from celery import shared_task
 from django.core.mail import send_mail
 from django.conf import settings
+from django.utils import translation
+from core.email_utils import resolve_email_language
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +48,7 @@ def send_email_notification_task(
     subject: str,
     message_body: str,
     html_message: str = None,
+    language: str = None,
 ):
     """
     Asynchronous task for delivering transactional notifications and broadcasts.
@@ -55,16 +58,18 @@ def send_email_notification_task(
     Retries up to 3 times on transient transport/network failures.
     """
     from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'webmaster@localhost')
+    lang = resolve_email_language(recipient_email=recipient_email, explicit_language=language)
 
     try:
-        sent_count = send_mail(
-            subject=subject,
-            message=message_body,
-            from_email=from_email,
-            recipient_list=[recipient_email],
-            html_message=html_message,
-            fail_silently=False,
-        )
+        with translation.override(lang):
+            sent_count = send_mail(
+                subject=subject,
+                message=message_body,
+                from_email=from_email,
+                recipient_list=[recipient_email],
+                html_message=html_message,
+                fail_silently=False,
+            )
         logger.info(
             "Notification email dispatched (recipient=%s, task_id=%s)",
             _mask_email(recipient_email),

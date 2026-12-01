@@ -45,21 +45,27 @@ def send_notification_email_task(
     subject: str,
     html_body: str,
     text_body: str,
+    language: str = None,
 ) -> dict:
     """
     Deliver a notification email through the three-gate failover service.
     Updates the Notification record on success or after permanent failure.
     notification_id is a UUID string (str form of Notification.id).
     """
+    from django.utils import translation
+    from core.email_utils import resolve_email_language
     from notifications.models import Notification
 
+    lang = resolve_email_language(recipient_email=to_email, explicit_language=language)
+
     try:
-        result = send_email(
-            to_email=to_email,
-            subject=subject,
-            html_body=html_body,
-            text_body=text_body,
-        )
+        with translation.override(lang):
+            result = send_email(
+                to_email=to_email,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+            )
         provider = result.get("provider_used", "unknown")
 
         # Update the Notification record
@@ -117,18 +123,25 @@ def send_broadcast_email_task(
     subject: str,
     html_body: str,
     text_body: str,
+    language: str = None,
 ) -> dict:
     """
     Deliver an admin broadcast email without an associated Notification record.
     Used by AdminCommunicationsView bulk dispatch.
     """
+    from django.utils import translation
+    from core.email_utils import resolve_email_language
+
+    lang = resolve_email_language(recipient_email=to_email, explicit_language=language)
+
     try:
-        result = send_email(
-            to_email=to_email,
-            subject=subject,
-            html_body=html_body,
-            text_body=text_body,
-        )
+        with translation.override(lang):
+            result = send_email(
+                to_email=to_email,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+            )
         logger.info("Broadcast email delivered via %s → %s", result.get("provider_used"), to_email[:3] + "***")
         return {"status": "delivered", "provider_used": result.get("provider_used")}
 

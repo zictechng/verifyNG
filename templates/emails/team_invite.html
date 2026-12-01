@@ -1,37 +1,33 @@
 
 {% extends 'emails/base_email.html' %}
+{% load i18n %}
 
-{% block subject %}You've been invited to join {{ company_name }} on {{ site_name }}{% endblock %}
+{% block subject %}{% blocktrans with company_name=company_name site_name=site_name %}You've been invited to join {{ company_name }} on {{ site_name }}{% endblocktrans %}{% endblock %}
 
 {% block body %}
 
-<p>Hi there,</p>
+<p>{% trans "Hi there," %}</p>
 
 <p>
-    <strong>{{ invited_by }}</strong> has invited you to join
-    <strong>{{ company_name }}</strong> on <strong>{{ site_name }}</strong>
-    as a <strong>{{ role_display }}</strong>.
+    {% blocktrans with invited_by=invited_by company_name=company_name site_name=site_name role_display=role_display %}<strong>{{ invited_by }}</strong> has invited you to join <strong>{{ company_name }}</strong> on <strong>{{ site_name }}</strong> as a <strong>{{ role_display }}</strong>.{% endblocktrans %}
 </p>
 
 <p>
-    As a team member, you'll be able to run background and trust checks on
-    behalf of {{ company_name }} through the {{ site_name }} employer portal.
+    {% blocktrans with company_name=company_name site_name=site_name %}As a team member, you'll be able to run background and trust checks on behalf of {{ company_name }} through the {{ site_name }} employer portal.{% endblocktrans %}
 </p>
 
 <div class="btn-wrap">
-    <a href="{{ accept_url }}" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">Accept Invitation</a>
+    <a href="{{ accept_url }}" class="btn" style="display:inline-block;padding:13px 26px;background-color:{{ btn_bg|default:'#EAF6FC' }};border:1px solid {{ btn_border|default:'#BCDFF4' }};color:{{ btn_text|default:'#011B33' }}!important;text-decoration:none!important;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.1px;line-height:1.25;text-align:center;">{% trans "Accept Invitation" %}</a>
 </div>
 
 <div class="notice notice-warning">
     <p>
-        This invitation expires on <strong>{{ expires_at }}</strong>.
-        If you did not expect this, you can safely ignore this email —
-        no account will be created without your action.
+        {% blocktrans with expires_at=expires_at %}This invitation expires on <strong>{{ expires_at }}</strong>. If you did not expect this, you can safely ignore this email — no account will be created without your action.{% endblocktrans %}
     </p>
 </div>
 
 <p>
-    If the button above doesn't work, copy and paste this link into your browser:
+    {% trans "If the button above doesn't work, copy and paste this link into your browser:" %}
     <br>
     <a href="{{ accept_url }}" style="color:{{ primary_color|default:'#2457D6' }};word-break:break-all;">{{ accept_url }}</a>
 </p>
@@ -39,9 +35,7 @@
 <hr class="divider">
 
 <p style="font-size:14px;color:#6e6e73;">
-    You are receiving this because {{ invited_by }} used {{ site_name }} to send you a team invitation.
-    This invitation is intended for <strong>{{ invite_email }}</strong>.
-    If this was sent to you by mistake, please disregard it.
+    {% blocktrans with invited_by=invited_by site_name=site_name invite_email=invite_email %}You are receiving this because {{ invited_by }} used {{ site_name }} to send you a team invitation. This invitation is intended for <strong>{{ invite_email }}</strong>. If this was sent to you by mistake, please disregard it.{% endblocktrans %}
 </p>
 
 {% endblock %}
