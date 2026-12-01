@@ -2,7 +2,7 @@
 {% extends "public/base.html" %}
 {% load i18n %}
 {% load static %}
-{% load humanize %}
+{% load humanize currency_tags %}
 
 {% block title %}{% trans "Plans & Pricing" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 {% block meta_description %}Choose the right {{ site_config.site_name|default:"VerifyNG" }} plan for background checks and fraud reports in Nigeria.{% endblock %}
@@ -90,6 +90,11 @@
                 <span style="font-size:.9rem;color:var(--vng-muted);padding-bottom:.25rem;">/{{ plan.get_interval_display|lower }}</span>
               {% endif %}
             </div>
+            {% if not plan.is_free %}
+              {% with local_eq=plan.price_naira|indicative_local_price:display_country %}
+                {% if local_eq %}<div class="small text-muted mt-1">{{ local_eq }}</div>{% endif %}
+              {% endwith %}
+            {% endif %}
 
             <div class="mt-2">
               {% if plan.credit_value_naira and plan.credit_value_naira > 0 %}
@@ -102,6 +107,11 @@
                 <span class="badge" style="background:var(--vng-primary-light);color:var(--vng-primary);font-size:.75rem;font-weight:600;border-radius:9999px;padding:.3rem .75rem;">{{ plan.check_limit }} checks / period</span>
               {% endif %}
             </div>
+            {% if not plan.is_free %}
+              {% with local_eq=plan.price_naira|indicative_local_price:display_country %}
+                {% if local_eq %}<div class="small text-muted mt-1">{{ local_eq }}</div>{% endif %}
+              {% endwith %}
+            {% endif %}
           </div>
 
           <!-- Features list -->

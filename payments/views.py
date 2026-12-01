@@ -858,3 +858,113 @@ def transaction_history(request):
     }
     return render(request, 'payments/transaction_history.html', context)
 
+
+def set_display_country(request, country_code):
+    """
+    Persist manual display country/currency selection in a cookie.
+    Does not affect NGN billing or Paystack settlement.
+    """
+    from django.http import HttpResponseRedirect
+    from django.utils.http import url_has_allowed_host_and_scheme
+    from payments.currency_config import COUNTRY_CURRENCY_MAP
+
+    next_url = request.GET.get('next') or request.META.get('HTTP_REFERER') or '/'
+    if not url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = '/'
+
+    response = HttpResponseRedirect(next_url)
+    code = (country_code or '').strip().upper()
+    if code in COUNTRY_CURRENCY_MAP:
+        response.set_cookie(
+            'vng_display_country',
+            code,
+            max_age=365 * 24 * 60 * 60,
+            path='/',
+            samesite='Lax',
+        )
+    return response
+
+
+
+@login_required
+def flutterwave_checkout(request, plan_slug):
+    """Initialize Flutterwave checkout for a subscription plan."""
+    plan = get_object_or_404(Plan, slug=plan_slug, is_active=True)
+    if plan.is_free:
+        return redirect('payments:checkout', plan_slug=plan_slug)
+
+    from payments.flutterwave_services import initialize_flutterwave_transaction
+    try:
+        res = initialize_flutterwave_transaction(request.user, plan)
+        return redirect(res['authorization_url'])
+    except Exception as exc:
+        messages.error(request, str(exc))
+        return redirect('payments:checkout_review', plan_slug=plan_slug)
+
+
+@login_required
+def flutterwave_service_checkout(request, service_key):
+    """Initialize Flutterwave Pay-As-You-Go checkout for a platform service."""
+    from payments.flutterwave_services import initialize_flutterwave_service_checkout
+    site_settings = SiteSettings.get()
+    price = site_settings.get_service_price(service_key)
+    if not price or price <= 0:
+        messages.error(request, "Invalid or free service selected.")
+        return redirect('payments:plans')
+
+    try:
+        res = initialize_flutterwave_service_checkout(request.user, service_key, price)
+        return redirect(res['authorization_url'])
+    except Exception as exc:
+        messages.error(request, str(exc))
+        return redirect('payments:service_checkout_review', service_key=service_key)
+
+
+@login_required
+def flutterwave_callback(request):
+    """Handle Flutterwave redirect callback after payment."""
+    tx_ref = request.GET.get('tx_ref', '').strip()
+    transaction_id = request.GET.get('transaction_id', '').strip()
+    status_param = request.GET.get('status', '').strip().lower()
+
+    if not tx_ref or status_param == 'cancelled':
+        messages.warning(request, "Flutterwave payment was cancelled.")
+        return redirect('payments:plans')
+
+    from payments.flutterwave_services import verify_flutterwave_transaction
+    try:
+        res = verify_flutterwave_transaction(tx_ref, transaction_id=transaction_id or None)
+        if res.get('status') == 'success':
+            messages.success(request, "Payment confirmed via Flutterwave! Your service is now active.")
+            return redirect('payments:my_subscription')
+        messages.error(request, "Flutterwave payment could not be verified.")
+    except Exception as exc:
+        messages.error(request, f"Flutterwave verification error: {exc}")
+    return redirect('payments:plans')
+
+
+@csrf_exempt
+def flutterwave_webhook(request):
+    """Handle Flutterwave webhook notifications."""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    from payments.flutterwave_services import verify_flutterwave_webhook, verify_flutterwave_transaction
+    verif_hash = request.headers.get('verif-hash', '')
+    if not verify_flutterwave_webhook(verif_hash):
+        return JsonResponse({'error': 'Invalid signature'}, status=401)
+
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+        data = payload.get('data') or {}
+        tx_ref = data.get('tx_ref')
+        tx_id = data.get('id')
+        if tx_ref:
+            verify_flutterwave_transaction(tx_ref, transaction_id=str(tx_id) if tx_id else None)
+    except Exception as exc:
+        logger.warning("Flutterwave webhook processing error: %s", exc)
+    return JsonResponse({'status': 'ok'})

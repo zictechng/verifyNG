@@ -64,4 +64,30 @@ def site_configuration(request):
         ctx['user_active_subscription'] = None
         ctx['user_free_quota'] = None
 
+    # Display-only Pan-African country/currency resolution (manual cookie -> user.country -> GeoIP header -> NG)
+    try:
+        from payments.currency_config import COUNTRY_CURRENCY_MAP, get_currency_for_country
+        manual_country = (request.COOKIES.get('vng_display_country') or '').strip().upper()
+        user_country = ''
+        if hasattr(request, 'user') and request.user.is_authenticated:
+            user_country = (getattr(request.user, 'country', '') or '').strip().upper()
+        header_country = (
+            request.META.get('HTTP_CF_IPCOUNTRY')
+            or request.META.get('HTTP_X_COUNTRY_CODE')
+            or request.META.get('HTTP_CLOUDFRONT_VIEWER_COUNTRY')
+            or ''
+        ).strip().upper()
+
+        display_country = 'NG'
+        for candidate in (manual_country, user_country, header_country):
+            if candidate in COUNTRY_CURRENCY_MAP:
+                display_country = candidate
+                break
+
+        ctx['display_country'] = display_country
+        ctx['display_currency'] = get_currency_for_country(display_country)
+    except Exception:
+        ctx['display_country'] = 'NG'
+        ctx['display_currency'] = {'code': 'NGN', 'symbol': '₦', 'decimals': 2, 'position': 'prefix'}
+
     return ctx

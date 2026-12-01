@@ -370,3 +370,13 @@ class MerchantProfileAdmin(admin.ModelAdmin):
                 return format_html('<span style="color:#16a34a;font-weight:600;">✓ Verified ID Linked</span>')
             return f"{obj.get_id_type_display() if obj.id_type else 'Individual ID'}: {obj.id_number or '-'}"
     business_or_id_status.short_description = 'Verification Credential'
+
+
+from payments.models import ExchangeRate
+
+
+@admin.register(ExchangeRate)
+class ExchangeRateAdmin(admin.ModelAdmin):
+    list_display = ('target_currency', 'base_currency', 'rate', 'source', 'is_manual_override', 'updated_at')
+    list_filter = ('is_manual_override', 'source')
+    search_fields = ('target_currency',)

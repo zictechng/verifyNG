@@ -1041,6 +1041,38 @@ class MerchantProfile(models.Model):
     def __str__(self):
         return f"{self.store_name} ({self.get_status_display()}) — {self.user.username}"
 
+
+class ExchangeRate(models.Model):
+    """
+    Additive indicative exchange-rate table (base NGN -> target African currency).
+    Never alters NGN base pricing or Paystack settlement amounts.
+    """
+    base_currency = models.CharField(max_length=3, default='NGN', editable=False)
+    target_currency = models.CharField(max_length=3, unique=True, db_index=True)
+    rate = models.DecimalField(
+        max_digits=18,
+        decimal_places=8,
+        help_text="1 NGN = <rate> target_currency"
+    )
+    source = models.CharField(max_length=64, blank=True, default='manual')
+    is_manual_override = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['target_currency']
+        verbose_name = 'Exchange Rate'
+        verbose_name_plural = 'Exchange Rates'
+
+    def is_fresh(self, max_age_hours: int = 24) -> bool:
+        if self.is_manual_override:
+            return True
+        if not self.updated_at:
+            return False
+        return (timezone.now() - self.updated_at) <= timezone.timedelta(hours=max_age_hours)
+
+    def __str__(self):
+        return f"1 {self.base_currency} = {self.rate} {self.target_currency}"
+
     @property
     def is_currently_active(self):
         """Returns True if approved and not suspended or under active dispute."""

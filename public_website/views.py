@@ -493,7 +493,7 @@ def help_support(request):
         try:
             from django.utils import translation
             from django.utils.translation import gettext as _
-            from core.email_utils import resolve_email_language
+            from core.email_utils import resolve_email_language, translate_dynamic_text
 
             ack_lang = resolve_email_language(
                 recipient=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
@@ -502,6 +502,7 @@ def help_support(request):
             )
             with translation.override(ack_lang):
                 translated_category = _(category)
+                translated_subject_line = translate_dynamic_text(subject, target_lang=ack_lang) if subject else _("N/A")
                 ack_subject = _("[%(site)s] Support Request Received: %(category)s") % {
                     'site': config.site_name,
                     'category': translated_category,
@@ -513,7 +514,7 @@ def help_support(request):
                         f"<p>{_('Thank you for contacting %(site)s Support.') % {'site': config.site_name}}</p>"
                         f"<p>{_('We have received your inquiry regarding <strong>%(category)s</strong>. Our support team will review your message and reply directly to this email address (%(email)s) shortly.') % {'category': translated_category, 'email': email}}</p>"
                         f'<div style="background:#f5f5f7;border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px;color:#444;">'
-                        f'<strong style="color:#1d1d1f;">{_("Subject:")}</strong> {subject or _("N/A")}<br>'
+                        f'<strong style="color:#1d1d1f;">{_("Subject:")}</strong> {translated_subject_line}<br>'
                         f'<strong style="color:#1d1d1f;">{_("Reference Time:")}</strong> {submitted_at}'
                         f'</div>'
                     ),

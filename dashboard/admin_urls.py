@@ -49,6 +49,7 @@ from dashboard.admin_views import (
     AdminEmployerLegacyRedirectView,
     # Subscriptions
     AdminSubscriptionsView,
+    AdminExchangeRatesView,
     # Analytics
     AdminAnalyticsView,
     # System Logs
@@ -145,6 +146,7 @@ urlpatterns = [
     
     # ── Subscriptions / Payments ────────────────────────────────────────────
     path('subscriptions/', AdminSubscriptionsView.as_view(), name='subscriptions'),
+    path('exchange-rates/', AdminExchangeRatesView.as_view(), name='exchange_rates'),
     path('subscriptions/<uuid:pk>/action/', AdminSubscriptionActionView.as_view(), name='subscription_action'),
     path('plans/', AdminPlansView.as_view(), name='plans'),
     path('plans/new/', AdminPlanCreateEditView.as_view(), name='plan_create'),

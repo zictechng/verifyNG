@@ -1,6 +1,6 @@
 {% extends "public/base.html" %}
 {% load static i18n i18n i18n i18n %}
-{% load humanize %}
+{% load humanize currency_tags %}
 
 {% block title %}Review Order: {{ item.name }} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -45,6 +45,9 @@
               <div class="text-muted small" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;">Single Service Fee</div>
               <div class="h3 fw-bold mb-0 text-primary" style="line-height: 1.1;">
                 ₦{{ item.price|floatformat:0|intcomma }}
+              {% with local_eq=item.price|indicative_local_price:display_country %}
+                {% if local_eq %}<div class="small text-muted fw-normal" style="font-size:.78rem;">{{ local_eq }}</div>{% endif %}
+              {% endwith %}
               </div>
             </div>
           </div>
@@ -101,6 +104,9 @@
                 <td class="pt-2 fw-bold text-dark fs-6">{% trans "Total Due:" %}</td>
                 <td class="pt-2 text-end fw-bold text-primary fs-5">
                   ₦{{ item.price|floatformat:0|intcomma }}
+              {% with local_eq=item.price|indicative_local_price:display_country %}
+                {% if local_eq %}<div class="small text-muted fw-normal" style="font-size:.78rem;">{{ local_eq }}</div>{% endif %}
+              {% endwith %}
                 </td>
               </tr>
             </tbody>
@@ -127,6 +133,11 @@
               <span>Pay ₦{{ item.price|floatformat:0|intcomma }} via Paystack</span>
               <span class="text-nowrap">{% trans "&rarr;" %}</span>
             </span>
+          </a>
+          <a href="{% url 'payments:flutterwave_service_checkout' service_key %}"
+             class="btn btn-outline-primary py-2.5 px-3 fw-bold d-flex align-items-center justify-content-center gap-2"
+             style="border-radius: 9999px;">
+            <span>{% trans "Pay via Flutterwave (Cards &amp; Mobile Money)" %} &rarr;</span>
           </a>
           <a href="{% url 'payments:plans' %}#payg-rates" id="cancelBtn" class="btn btn-vng-outline py-2 text-center" style="border-radius: 9999px; font-size: 0.9rem;">
             {% trans "Cancel &amp; Return to Rates" %}

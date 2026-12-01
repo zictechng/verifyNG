@@ -5205,3 +5205,58 @@ class AdminEmployerCACReviewView(SuperAdminRequiredMixin, View):
 
 
 
+
+
+class AdminExchangeRatesView(SuperAdminRequiredMixin, View):
+    """Manage indicative NGN -> African currency exchange rates in Admin Portal."""
+    template_name = 'admin_portal/exchange_rates.html'
+
+    def get(self, request):
+        from payments.models import ExchangeRate
+        from payments.currency_config import COUNTRY_CURRENCY_MAP, CURRENCY_NAMES
+
+        rates = ExchangeRate.objects.all().order_by('target_currency')
+        seen = {}
+        for info in COUNTRY_CURRENCY_MAP.values():
+            code = info['code']
+            if code != 'NGN' and code not in seen:
+                name = CURRENCY_NAMES.get(code, code)
+                seen[code] = f"{code} — {name} ({info['symbol']})"
+        currencies = sorted(seen.items(), key=lambda x: x[0])
+        return render(request, self.template_name, {
+            'rates': rates,
+            'currencies': currencies,
+        })
+
+    def post(self, request):
+        from decimal import Decimal, InvalidOperation
+        from django.core.cache import cache
+        from payments.models import ExchangeRate
+
+        target_currency = (request.POST.get('target_currency') or '').strip().upper()
+        rate_raw = (request.POST.get('rate') or '').strip()
+        is_manual = request.POST.get('is_manual_override') == 'on'
+
+        if not target_currency or len(target_currency) != 3 or target_currency == 'NGN':
+            messages.error(request, "Invalid target currency code.")
+            return redirect('admin_portal:exchange_rates')
+
+        try:
+            rate_val = Decimal(rate_raw)
+            if rate_val <= 0:
+                raise InvalidOperation()
+        except (InvalidOperation, ValueError):
+            messages.error(request, "Rate must be a positive decimal number.")
+            return redirect('admin_portal:exchange_rates')
+
+        ExchangeRate.objects.update_or_create(
+            target_currency=target_currency,
+            defaults={
+                'rate': rate_val,
+                'source': 'admin_portal',
+                'is_manual_override': is_manual,
+            },
+        )
+        cache.delete(f"vng_fx_rate:NGN:{target_currency}")
+        messages.success(request, f"Saved exchange rate: 1 NGN = {rate_val} {target_currency}.")
+        return redirect('admin_portal:exchange_rates')

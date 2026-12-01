@@ -82,6 +82,82 @@ def resolve_email_language(recipient=None, recipient_email: str | None = None, e
 
     return 'en'
 
+
+DYNAMIC_EMAIL_TEXT_KEYS = (
+    'report_title',
+    'subject_line',
+    'subject',
+    'heading',
+    'cta_label',
+    'reason',
+    'summary',
+    'moderation_notes',
+    'resolution_notes',
+    'message_content',
+    'scope_display',
+    'outcome_display',
+    'category_display',
+    'category',
+    'account_context',
+    'action',
+    'role_display',
+    'status_display',
+    'status_heading',
+    'status_message',
+)
+
+
+def translate_dynamic_text(text: str, target_lang: str = 'fr') -> str:
+    """
+    Translate dynamic free-text fields (e.g. user-submitted subjects, titles,
+    reasons, summaries) when rendering emails in French.
+    Never alters reference numbers, URLs, or emails, and falls back to the
+    original text on any network/timeout error.
+    """
+    if not text or not isinstance(text, str):
+        return text
+    norm_lang = (target_lang or 'en').strip().lower().split('-')[0]
+    if norm_lang != 'fr':
+        return text
+
+    stripped = text.strip()
+    if not stripped or stripped.startswith(('http://', 'https://', 'VNG-', 'CERT-')):
+        return text
+
+    # 1. Check compiled gettext catalogue first
+    from django.utils.translation import gettext as _
+    with translation.override('fr'):
+        catalog_hit = _(stripped)
+    if catalog_hit != stripped:
+        return catalog_hit
+
+    # 2. Check cache
+    import hashlib
+    from django.core.cache import cache
+    cache_key = f"vng_dyn_tr:fr:{hashlib.sha256(stripped.encode('utf-8')).hexdigest()}"
+    cached = cache.get(cache_key)
+    if cached:
+        return cached
+
+    # 3. Translate via Google Translate public endpoint with short timeout
+    try:
+        import requests
+        resp = requests.get(
+            'https://translate.googleapis.com/translate_a/single',
+            params={'client': 'gtx', 'sl': 'auto', 'tl': 'fr', 'dt': 't', 'q': stripped},
+            timeout=3,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            translated = ''.join(seg[0] for seg in (data[0] or []) if seg and seg[0]).strip()
+            if translated:
+                cache.set(cache_key, translated, timeout=86400 * 7)
+                return translated
+    except Exception as exc:
+        logger.debug("Dynamic email text translation skipped: %s", exc)
+
+    return text
+
 # Maps logical email type → template path under templates/
 EMAIL_TEMPLATES: dict[str, str] = {
     'welcome':               'emails/welcome.html',
@@ -180,6 +256,12 @@ def render_email(email_type: str, context: dict, request=None, language: str | N
         recipient=context.get('recipient') or context.get('user'),
         explicit_language=language or (translation.get_language() if not language else None),
     )
+
+    if resolved_lang == 'fr':
+        for key in DYNAMIC_EMAIL_TEXT_KEYS:
+            val = full_context.get(key)
+            if isinstance(val, str) and val.strip():
+                full_context[key] = translate_dynamic_text(val, target_lang='fr')
 
     template_path = EMAIL_TEMPLATES[email_type]
     with translation.override(resolved_lang):

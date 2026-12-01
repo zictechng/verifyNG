@@ -1055,3 +1055,55 @@ class EmailLanguagePreferenceTestCase(TestCase):
         )
         self.assertEqual(translation.get_language(), 'en')
         self.assertEqual(len(mail.outbox), 2)
+
+
+class Phase1CurrencyLocalizationTestCase(TestCase):
+    def test_all_54_countries_mapped(self):
+        from users.country_config import EXPANDED_COUNTRIES
+        from payments.currency_config import COUNTRY_CURRENCY_MAP
+
+        self.assertEqual(len(EXPANDED_COUNTRIES), 54)
+        for code, _name in EXPANDED_COUNTRIES:
+            self.assertIn(code, COUNTRY_CURRENCY_MAP)
+
+    def test_decimal_precision_and_indicative_display(self):
+        from decimal import Decimal
+        from django.core.cache import cache
+        from payments.models import ExchangeRate
+        from payments.currency_service import convert_ngn_to_indicative_local
+        from payments.templatetags.currency_tags import indicative_local_price
+
+        cache.clear()
+        ExchangeRate.objects.create(target_currency='XOF', rate=Decimal('0.40000000'), source='test')
+        res = convert_ngn_to_indicative_local(2500, 'SN')
+        self.assertIsNotNone(res)
+        self.assertEqual(res['currency_code'], 'XOF')
+        self.assertEqual(res['formatted'], '1,000 CFA')
+        self.assertIn('indicative', indicative_local_price(2500, 'SN'))
+
+        # Nigeria always returns None / empty string (uses NGN directly)
+        self.assertIsNone(convert_ngn_to_indicative_local(2500, 'NG'))
+        self.assertEqual(indicative_local_price(2500, 'NG'), '')
+
+    def test_missing_or_outdated_rate_falls_back_to_ngn(self):
+        from decimal import Decimal
+        from datetime import timedelta
+        from django.core.cache import cache
+        from django.utils import timezone
+        from payments.models import ExchangeRate
+        from payments.currency_service import convert_ngn_to_indicative_local
+
+        cache.clear()
+        # Missing rate (GHS) -> None
+        self.assertIsNone(convert_ngn_to_indicative_local(2500, 'GH'))
+
+        # Outdated rate (> 24h) -> None
+        rate_obj = ExchangeRate.objects.create(target_currency='KES', rate=Decimal('0.08000000'), source='test')
+        ExchangeRate.objects.filter(pk=rate_obj.pk).update(updated_at=timezone.now() - timedelta(hours=30))
+        cache.clear()
+        self.assertIsNone(convert_ngn_to_indicative_local(2500, 'KE'))
+
+    def test_manual_country_selection_cookie(self):
+        res = self.client.get('/payments/set-display-country/SN/?next=/payments/')
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.cookies['vng_display_country'].value, 'SN')
