@@ -84,7 +84,7 @@
                     </tr>
                     <tr>
                         <td class="text-muted small py-2">Registered Office Address</td>
-                        <td class="text-dark py-2 small">{{ profile.address|default:"—" }}, {{ profile.city|default:" }}, {{ profile.state|default:" }}</td>
+                        <td class="text-dark py-2 small">{{ profile.address|default:"—" }}, {{ profile.city|default:"" }}, {{ profile.state|default:"" }}</td>
                     </tr>
                     <tr>
                         <td class="text-muted small py-2">Official Company Email</td>
@@ -568,7 +568,7 @@ function liveRegistryCrossCheck() {
                 const formData = new FormData();
                 formData.append('action', 'smile_cross_check');
                 formData.append('country', '{{ country_code|default:"NG"|escapejs }}');
-                formData.append('rc_number', '{{ profile.company_rc_number|default:"|escapejs }}');
+                formData.append('rc_number', '{{ profile.company_rc_number|default:""|escapejs }}');
                 formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
 
                 const response = await fetch(window.location.href, {
@@ -646,9 +646,9 @@ function liveRepresentativeCrossCheck() {
                 const formData = new FormData();
                 formData.append('action', 'smile_rep_check');
                 formData.append('country', '{{ country_code|default:"NG"|escapejs }}');
-                formData.append('rep_id_number', '{{ profile.representative_id_number|default:"|escapejs }}');
+                formData.append('rep_id_number', '{{ profile.representative_id_number|default:""|escapejs }}');
                 formData.append('rep_id_type', '{{ profile.representative_id_type|default:"NATIONAL_ID"|escapejs }}');
-                formData.append('rep_name', '{{ profile.representative_name|default:"|escapejs }}');
+                formData.append('rep_name', '{{ profile.representative_name|default:""|escapejs }}');
                 formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
 
                 const response = await fetch(window.location.href, {

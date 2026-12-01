@@ -56,7 +56,7 @@
                             <div>
                                 {% if certificate.in_grace_period %}
                                     <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                        ✓ Grace Period Active ({{ certificate.grace_days_remaining }} day{{ certificate.grace_days_remaining|pluralize }} left)
+                                        ✓ {% blocktrans with days=certificate.grace_days_remaining %}Grace Period Active ({{ days }} days left){% endblocktrans %}
                                     </span>
                                 {% else %}
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
@@ -161,7 +161,7 @@
                         </svg>
                     </div>
                     <span class="badge bg-white text-danger px-3 py-1 rounded-pill fw-semibold text-uppercase mb-2">
-                        {% if lookup_state == 'REVOKED' %}Revoked Credential{% else %}Suspended Credential{% endif %}
+                        {% if lookup_state == 'REVOKED' %}{% trans 'Revoked Credential' %}{% else %}{% trans 'Suspended Credential' %}{% endif %}
                     </span>
                     <h1 class="h4 fw-bold mb-1">{% trans "Certificate No Longer Current" %}</h1>
                     <p class="small text-white-50 mb-0">Reference: {{ certificate_id }}</p>

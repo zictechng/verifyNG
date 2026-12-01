@@ -1,4 +1,5 @@
 {% extends "admin_portal/base_admin.html" %}
+{% load i18n %}
 {% block title %}Report {{ report.reference_number }} — Admin{% endblock %}
 {% block admin_body %}
 <div class="adm-page-header">
@@ -19,7 +20,7 @@
       <table class="table table-sm mb-0">
         <tr><th style="width:160px">Reference</th><td><code>{{ report.reference_number }}</code></td></tr>
         <tr><th>State</th><td><span class="badge text-bg-primary">{{ report.get_state_display }}</span></td></tr>
-        <tr><th>Reporter</th><td>{{ report.reporter.username|default:"—" }} &lt;{{ report.reporter.email|default:" }}&gt;</td></tr>
+        <tr><th>Reporter</th><td>{{ report.reporter.username|default:"—" }} &lt;{{ report.reporter.email|default:"" }}&gt;</td></tr>
         <tr>
           <th>Target Subject</th>
           <td>

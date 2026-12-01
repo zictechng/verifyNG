@@ -1,7 +1,7 @@
 {% extends "public/base.html" %}
 {% load static humanize i18n %}
 
-{% block title %}Apply for Verified Merchant Seal | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Apply for Verified Merchant Seal" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -302,11 +302,11 @@
         5: "Application Overview & Submission"
       },
       stepSubtitles: {
-        1: "Choose registration category and establish public store name.",
-        2: "Set your dispatch location and anti-clone social media accounts.",
-        3: "Verify the payout account where buyers send payments.",
+        1: "{% trans 'Choose registration category and establish public store name.' %}",
+        2: "{% trans 'Set your dispatch location and anti-clone social media accounts.' %}",
+        3: "{% trans 'Verify the payout account where buyers send payments.' %}",
         4: "Complete a quick live selfie.",
-        5: "Carefully review all details before submitting your application."
+        5: "{% trans 'Carefully review all details before submitting your application.' %}"
       },
       overview: {
         merchantType: 'individual',
@@ -412,7 +412,7 @@
           }, 50);
         }
         // Check existing WhatsApp number to preselect matching African dial code
-        const initWa = '{{ form.instance.whatsapp_number|default:" }}';
+        const initWa = '{{ form.instance.whatsapp_number|default:"" }}';
         if (initWa && initWa.startsWith('+') && !isReload) {
           const selectEl = document.getElementById('merchantWhatsappDialCode');
           if (selectEl) {
@@ -444,7 +444,31 @@
       setStepError(msg, fieldId) {
         this.clearError();
         this.resetSubmitSpinner();
-        this.errorMessage = msg;
+        const errTranslations = {
+          "Please enter your Store / Brand Name.": "{% trans 'Please enter your Store / Brand Name.' %}",
+          "Please provide a valid Store Handle (minimum 3 characters).": "{% trans 'Please provide a valid Store Handle (minimum 3 characters).' %}",
+          "Please select a Business Category.": "{% trans 'Please select a Business Category.' %}",
+          "Please enter your Official WhatsApp Line before requesting OTP.": "{% trans 'Please enter your Official WhatsApp Line before requesting OTP.' %}",
+          "Please enter your Official WhatsApp Line.": "{% trans 'Please enter your Official WhatsApp Line.' %}",
+          "Please enter the full 6-digit WhatsApp verification code.": "{% trans 'Please enter the full 6-digit WhatsApp verification code.' %}",
+          "Please verify your Official WhatsApp Line with the 6-digit OTP code before proceeding.": "{% trans 'Please verify your Official WhatsApp Line with the 6-digit OTP code before proceeding.' %}",
+          "Please verify your Official WhatsApp Line via OTP before proceeding.": "{% trans 'Please verify your Official WhatsApp Line via OTP before proceeding.' %}",
+          "Please enter your Corporate Affairs Commission (CAC) Registration Number (RC or BN).": "{% trans 'Please enter your Corporate Affairs Commission (CAC) Registration Number (RC or BN).' %}",
+          "Please upload your CAC Certificate or Status Report document.": "{% trans 'Please upload your CAC Certificate or Status Report document.' %}",
+          "Please enter your official Government ID Number (e.g. 11-digit NIN or Passport No).": "{% trans 'Please enter your official Government ID Number (e.g. 11-digit NIN or Passport No).' %}",
+          "Please upload a clear copy of your official Government ID document/slip.": "{% trans 'Please upload a clear copy of your official Government ID document/slip.' %}",
+          "Please enter or select your Bank / Mobile Money Provider Name.": "{% trans 'Please enter or select your Bank / Mobile Money Provider Name.' %}",
+          "Please enter a valid 10-digit NUBAN account number for Nigeria.": "{% trans 'Please enter a valid 10-digit NUBAN account number for Nigeria.' %}",
+          "Please enter a valid Account, IBAN, or Mobile Money number (at least 7 characters).": "{% trans 'Please enter a valid Account, IBAN, or Mobile Money number (at least 7 characters).' %}",
+          "Please enter the official legal account holder name as registered with your bank/provider.": "{% trans 'Please enter the official legal account holder name as registered with your bank/provider.' %}",
+          "Please launch your front camera and take a quick live selfie to confirm biometric presence.": "{% trans 'Please launch your front camera and take a quick live selfie to confirm biometric presence.' %}",
+          "Live Selfie & Biometric Verification is required before submission can go through.": "{% trans 'Live Selfie & Biometric Verification is required before submission can go through.' %}",
+          "Please check the declaration box confirming the accuracy of your details.": "{% trans 'Please check the declaration box confirming the accuracy of your details.' %}",
+          "Network error sending WhatsApp OTP. Please try again.": "{% trans 'Network error sending WhatsApp OTP. Please try again.' %}",
+          "Network error verifying code. Please try again.": "{% trans 'Network error verifying code. Please try again.' %}"
+        };
+        const localized = (document.documentElement.lang === 'fr' && errTranslations[msg]) ? errTranslations[msg] : msg;
+        this.errorMessage = localized;
         if (fieldId) {
           this.errorField = fieldId;
           const el = document.getElementById(fieldId);
@@ -901,24 +925,24 @@
                 <div>
                   <div class="d-flex align-items-center gap-2 mb-1">
                     <span class="badge {% if profile.status == 'active' %}bg-success{% elif profile.status == 'pending' %}bg-primary{% elif profile.status == 'under_dispute' %}bg-warning text-dark{% elif profile.status == 'suspended' %}bg-danger{% elif profile.status == 'rejected' %}bg-warning-subtle text-warning-emphasis border border-warning{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 fw-bold">
-                      {% if profile.status == 'rejected' %}ACTION REQUIRED{% else %}{{ profile.get_status_display|upper }}{% endif %}
+                      {% if profile.status == 'rejected' %}{% trans "ACTION REQUIRED" %}{% elif profile.status == 'pending' %}{% trans "PENDING REVIEW" %}{% elif profile.status == 'active' %}{% trans "VERIFIED & ACTIVE" %}{% elif profile.status == 'under_dispute' %}{% trans "UNDER CUSTOMER DISPUTE" %}{% elif profile.status == 'suspended' %}{% trans "SUSPENDED / REVOKED" %}{% else %}{{ profile.get_status_display|upper }}{% endif %}
                     </span>
                     <span class="small font-monospace">@{{ profile.store_slug }}</span>
                   </div>
                   <h5 class="fw-bold mb-1">{{ profile.store_name }}</h5>
                   <p class="mb-0 small" style="opacity:0.9;">
                     {% if profile.status == 'active' %}
-                      Your Verified Merchant Seal is active and visible to buyers.
+                      {% trans "Your Verified Merchant Seal is active and visible to buyers." %}
                     {% elif profile.status == 'pending' %}
-                      Application submitted on {{ profile.created_at|date:"M d, Y" }}. Currently under review by our compliance desk.
+                      {% blocktrans with app_date=profile.created_at|date:"M d, Y" %}Application submitted on {{ app_date }}. Currently under review by our compliance desk.{% endblocktrans %}
                     {% elif profile.status == 'under_dispute' %}
-                      Your store has an open customer dispute under investigation.
+                      {% trans "Your store has an open customer dispute under investigation." %}
                     {% elif profile.status == 'suspended' %}
-                      Your seal has been temporarily suspended. Reason: {{ profile.rejection_reason|default:"Policy violation" }}
+                      {% blocktrans with reason=profile.rejection_reason|default:_("Policy violation") %}Your seal has been temporarily suspended. Reason: {{ reason }}{% endblocktrans %}
                     {% elif profile.status == 'rejected' %}
-                      <strong>{% trans "Action Required &bull; Compliance Feedback:" %}</strong> {{ profile.rejection_reason|default:"Additional information or clearer documentation is required. Please review the guidance below, update your details, and capture a fresh live selfie to resubmit." }}
+                      <strong>{% trans "Action Required &bull; Compliance Feedback:" %}</strong> {% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "Additional information or clearer documentation is required. Please review the guidance below, update your details, and capture a fresh live selfie to resubmit." %}{% endif %}
                     {% else %}
-                      Application status: {{ profile.get_status_display }}
+                      {% trans "Application status:" %} {{ profile.get_status_display }}
                     {% endif %}
                   </p>
                 </div>
@@ -926,11 +950,11 @@
               <div class="d-flex align-items-center gap-2">
                 {% if profile.status == 'active' %}
                   <a href="{% url 'public_merchant_trust' profile.store_slug %}" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm" target="_blank">
-                    <i class="bi bi-box-arrow-up-right me-1"></i> View Live Seal
+                    <i class="bi bi-box-arrow-up-right me-1"></i> {% trans "View Live Seal" %}
                   </a>
                 {% endif %}
                 <a href="{% url 'users:account_hub' %}" class="btn btn-outline-secondary fw-semibold px-3 py-2 rounded-pill">
-                  <i class="bi bi-arrow-left me-1"></i> Dashboard
+                  <i class="bi bi-arrow-left me-1"></i> {% trans "Dashboard" %}
                 </a>
               </div>
             </div>
@@ -1123,7 +1147,7 @@
                         {% trans "Individual Hustler / Social Seller" %}
                       </label>
                       <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
-                        For solopreneurs, Instagram/WhatsApp vendors, and independent merchants without CAC registration.
+                        {% trans 'For solopreneurs, Instagram/WhatsApp vendors, and independent merchants without CAC registration.' %}
                       </div>
                     </div>
                   </div>
@@ -1134,7 +1158,7 @@
                         {% trans "Registered Business (CAC / Pan-African Registry)" %}
                       </label>
                       <div class="vng-instruction-text ms-4 mt-1.5" style="font-size:0.85rem;">
-                        For registered enterprises or incorporated companies across Africa. Apply with your business registration details.
+                        {% trans 'For registered enterprises or incorporated companies across Africa. Apply with your business registration details.' %}
                       </div>
                     </div>
                   </div>
@@ -1187,11 +1211,11 @@
                       {% if form.id_number.errors %}<div class="text-danger small mt-1">{{ form.id_number.errors }}</div>{% endif %}
                     </div>
                     <div class="col-12">
-                      <label class="form-label-lg mb-2">Upload Official Government ID Document / Slip <span class="text-danger">*</span></label>
+                      <label class="form-label-lg mb-2">{% trans "Upload Official Government ID Document / Slip" %} <span class="text-danger">*</span></label>
                       <div class="vng-dropzone" id="idDocDropzone" onclick="document.getElementById('id_id_document').click();" role="button" tabindex="0">
                         <i class="bi bi-file-earmark-person fs-2 text-primary d-block mb-1"></i>
-                        <div class="fw-bold text-dark">Click to upload Government ID or drag &amp; drop here</div>
-                        <div class="text-muted small mt-1">National ID, Passport, Driver's License, or Citizen Card (PNG, JPG, or PDF max 10MB)</div>
+                        <div class="fw-bold text-dark">{% trans "Click to upload Government ID or drag &amp; drop here" %}</div>
+                        <div class="text-muted small mt-1">{% trans "National ID, Passport, Driver's License, or Citizen Card (PNG, JPG, or PDF max 10MB)" %}</div>
                         <div id="idDocFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1 px-3 small" style="display:none;"></div>
                       </div>
                       <input type="file" name="id_document" id="id_id_document" accept="image/*,application/pdf" style="display:none;" onchange="handleFileSelected(this, 'idDocFileName')">
@@ -1226,7 +1250,7 @@
                     <div class="form-check d-flex align-items-center gap-2.5 ps-0">
                       <input class="form-check-input m-0 flex-shrink-0" type="checkbox" name="use_verified_business" id="id_use_verified_business" x-model="useVerifiedBusiness" value="true" style="cursor:pointer;width:1.25rem;height:1.25rem;">
                       <label class="form-check-label fw-bold text-dark mb-0" for="id_use_verified_business" style="cursor:pointer;font-size:0.95rem;">
-                        <i class="bi bi-patch-check-fill text-success me-1"></i> Use my verified business details on VerifyNG
+                        <i class="bi bi-patch-check-fill text-success me-1"></i> {% trans "Use my verified business details on VerifyNG" %}
                       </label>
                     </div>
                     <div class="mt-2 text-muted small ps-4">
@@ -1263,11 +1287,11 @@
                       {% if form.business_reg_number.errors %}<div class="text-danger small mt-1">{{ form.business_reg_number.errors }}</div>{% endif %}
                     </div>
                     <div class="col-12">
-                      <label class="form-label-lg mb-2">Upload Certificate of Incorporation / Business Document <span class="text-danger">*</span></label>
+                      <label class="form-label-lg mb-2">{% trans "Upload Certificate of Incorporation / Business Document" %} <span class="text-danger">*</span></label>
                       <div class="vng-dropzone" id="cacDropzone" onclick="document.getElementById('id_cac_document').click();" role="button" tabindex="0">
                         <i class="bi bi-file-earmark-check fs-2 text-primary d-block mb-1"></i>
-                        <div class="fw-bold text-dark">Click to upload Business Document or drag &amp; drop here</div>
-                        <div class="text-muted small mt-1">Certificate of Incorporation, Business Name status report, or national registry document (PDF, PNG, or JPG max 10MB)</div>
+                        <div class="fw-bold text-dark">{% trans "Click to upload Business Document or drag &amp; drop here" %}</div>
+                        <div class="text-muted small mt-1">{% trans "Certificate of Incorporation, Business Name status report, or national registry document (PDF, PNG, or JPG max 10MB)" %}</div>
                         <div id="cacDocFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1 px-3 small" style="display:none;"></div>
                       </div>
                       <input type="file" name="cac_document" id="id_cac_document" accept="image/*,application/pdf" style="display:none;" onchange="handleFileSelected(this, 'cacDocFileName')">
@@ -1419,7 +1443,7 @@
                 <label class="form-label-lg mb-2">{% trans "Store Logo / Profile Photo" %}</label>
                 <div class="vng-dropzone" id="logoDropzone" onclick="document.getElementById('id_logo_image').click();" role="button" tabindex="0">
                   <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
-                  <div class="fw-bold text-dark">Click to upload store logo or drag &amp; drop here</div>
+                  <div class="fw-bold text-dark">{% trans "Click to upload store logo or drag &amp; drop here" %}</div>
                   <div class="text-muted small mt-1">PNG, JPG, or WEBP (Max 5MB)</div>
                   <div id="logoFileName" class="alert alert-success d-inline-block fw-bold mt-2.5 mb-0 py-1 px-3 small" style="display:none;"></div>
                 </div>
@@ -1495,7 +1519,7 @@
                   {{ form.twitter_handle }}
                 </div>
                 <div class="col-md-12">
-                  <label class="form-label-lg"><i class="bi bi-globe me-1 text-secondary"></i> Website or Linktree URL</label>
+                  <label class="form-label-lg"><i class="bi bi-globe me-1 text-secondary"></i> {% trans "Website or Linktree URL" %}</label>
                   {{ form.website_or_linktree }}
                 </div>
               </div>
@@ -1572,7 +1596,7 @@
                           <input type="text" name="bank_account" id="merchantBankAccount" class="form-control font-monospace" placeholder="{% trans "Account or MoMo number" %}" maxlength="35" value="{{ form.bank_account.value|default:'' }}" required>
                         </div>
                         <div class="col-12 mt-2">
-                          <label class="form-label-lg" for="merchantBankAccountName">Official Account Holder Name <span class="text-danger">*</span></label>
+                          <label class="form-label-lg" for="merchantBankAccountName">{% trans "Official Account Holder Name" %} <span class="text-danger">*</span></label>
                           <input type="text" name="bank_account_name" id="merchantBankAccountName" class="form-control" placeholder="{% trans "Full legal name as registered with institution" %}" value="{{ form.bank_account_name.value|default:'' }}">
                         </div>
                       </div>
@@ -1659,8 +1683,8 @@
                       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" class="mb-2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                       </svg>
-                      <div class="fw-semibold text-white small mb-1">Front Selfie Camera Ready</div>
-                      <div class="text-white-50" style="font-size:12px;">Position face in good lighting. Click below to start camera.</div>
+                      <div class="fw-semibold text-white small mb-1">{% trans "Front Selfie Camera Ready" %}</div>
+                      <div class="text-white-50" style="font-size:12px;">{% trans "Position face in good lighting. Click below to start camera." %}</div>
                       <div class="mt-2.5 px-2.5 py-1.5 rounded-3 d-inline-flex align-items-center gap-1.5 text-start" style="background: rgba(255,255,255,0.08); font-size: 11.5px; color: #E2E8F0; max-width: 92%;">
                         <span style="font-size: 14px; flex-shrink: 0;">💡</span>
                         <span><strong>{% trans "Tip:" %}</strong> If your phone screen flashes, turn <strong>{% trans "OFF" %}</strong> the flash (⚡️ icon) in the camera corner to prevent dark shadows.</span>
@@ -1697,7 +1721,7 @@
                         <div class="d-flex align-items-center gap-1.5">
                           <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 11px;">{% trans "✓ Liveness Confirmed" %}</span>
                         </div>
-                        <div class="fw-semibold text-dark small mt-0.5">Live Biometric Snapshot Snapped</div>
+                        <div class="fw-semibold text-dark small mt-0.5">{% trans "Live Biometric Snapshot Snapped" %}</div>
                       </div>
                     </div>
                   </div>
@@ -1710,7 +1734,7 @@
                   </div>
                   <div class="small text-muted" style="line-height:1.5;">
                     <strong class="text-dark d-block mb-0.5">{% trans "Instant Verification Guidance:" %}</strong>
-                    Ensure your face is well lit and centered within the oval frame. Please remove sunglasses, hats, or masks before taking the snapshot.
+                    {% trans "Ensure your face is well lit and centered within the oval frame. Please remove sunglasses, hats, or masks before taking the snapshot." %}
                   </div>
                 </div>
               </div>
@@ -1772,7 +1796,7 @@
                           CAC Reg No: <span class="font-monospace fw-bold text-dark" x-text="overview.businessRegNumber"></span>
                         </div>
                         <div class="small text-success fw-semibold mt-1" x-show="overview.merchantType === 'cac_business' && overview.useVerifiedBusiness">
-                          <i class="bi bi-patch-check-fill me-1"></i> Verified Business Profile Attached
+                          <i class="bi bi-patch-check-fill me-1"></i> {% trans "Verified Business Profile Attached" %}
                         </div>
                         <div class="small text-muted mt-1" x-show="overview.merchantType === 'individual' && overview.idNumber">
                           <span class="text-uppercase" x-text="overview.idType"></span>: <span class="font-monospace fw-bold text-dark" x-text="overview.idNumber ? overview.idNumber.replace(/^(\d{3})\d+(\d{3})$/, '$1****$2') : '••••'"></span>
@@ -1891,13 +1915,13 @@
                         <template x-if="overview.selfiePreviewUrl">
                           <div>
                             <span class="badge bg-success-subtle text-success border border-success-subtle mb-1 fw-semibold small">{% trans "✓ Live Selfie Attached" %}</span>
-                            <div class="small text-muted">Facial biometric photo captured from front camera.</div>
+                            <div class="small text-muted">{% trans "Facial biometric photo captured from front camera." %}</div>
                           </div>
                         </template>
                         <template x-if="!overview.selfiePreviewUrl">
                           <div>
                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle mb-1 fw-semibold small">{% trans "⚠️ No Selfie Captured" %}</span>
-                            <div class="small text-danger">Please return to Step 4 to capture your front-camera selfie.</div>
+                            <div class="small text-danger">{% trans "Please return to Step 4 to capture your front-camera selfie." %}</div>
                           </div>
                         </template>
                       </div>

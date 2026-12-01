@@ -51,30 +51,30 @@
         </div>
         <div class="row g-3 mb-4">
             <div class="col-sm-6">
-                <div class="small text-muted mb-1">Applied By (Organization / Employer)</div>
+                <div class="small text-muted mb-1">{% trans "Applied By (Organization / Employer)" %}</div>
                 <div class="fw-semibold">{{ certificate.holder.get_full_name|default:certificate.holder.username }}</div>
             </div>
             <div class="col-sm-6">
-                <div class="small text-muted mb-1">Candidate / Staff Subject</div>
+                <div class="small text-muted mb-1">{% trans "Candidate / Staff Subject" %}</div>
                 <div class="fw-semibold text-primary fs-6">{{ certificate.subject.name|default:"—" }}</div>
             </div>
             <div class="col-sm-6">
-                <div class="small text-muted mb-1">Check Level</div>
+                <div class="small text-muted mb-1">{% trans "Check Level" %}</div>
                 <div class="fw-semibold">{{ certificate.get_check_level_display }}</div>
             </div>
             <div class="col-sm-6">
-                <div class="small text-muted mb-1">Status</div>
-                <div class="fw-semibold">{{ certificate.get_status_display }}</div>
+                <div class="small text-muted mb-1">{% trans "Status" %}</div>
+                <div class="fw-semibold">{% if certificate.status == "active" and is_valid %}{% trans "Active" %}{% elif certificate.status == "pending" %}{% trans "Pending Review" %}{% elif certificate.status == "suspended" %}{% trans "Suspended" %}{% elif certificate.status == "revoked" %}{% trans "Revoked" %}{% else %}{{ certificate.get_status_display }}{% endif %}</div>
             </div>
             {% if certificate.issued_at %}
             <div class="col-sm-6">
-                <div class="small text-muted mb-1">Issued</div>
+                <div class="small text-muted mb-1">{% trans "Issued" %}</div>
                 <div class="fw-semibold">{{ certificate.issued_at|date:"j M Y" }}</div>
             </div>
             {% endif %}
             {% if certificate.expires_at %}
             <div class="col-sm-6">
-                <div class="small text-muted mb-1">Expires</div>
+                <div class="small text-muted mb-1">{% trans "Expires" %}</div>
                 <div class="fw-semibold">{{ certificate.expires_at|date:"j M Y" }}</div>
             </div>
             {% endif %}
@@ -113,9 +113,9 @@
                     {% if certificate.is_monitoring_valid %}
                         <span class="text-success fw-semibold">{% trans "✓ Subscribed &amp; Covered" %}</span> &bull; Enrolled in live monitoring through {{ certificate.monitoring_expires_at|date:"d M Y" }}.
                     {% elif certificate.in_grace_period %}
-                        <span class="text-warning fw-semibold">30-Day Window Active ({{ certificate.grace_days_remaining }} day{{ certificate.grace_days_remaining|pluralize }} left)</span> &bull; Add this certificate to the Update Service to keep it searchable online beyond 30 days.
+                        <span class="text-warning fw-semibold">{% blocktrans with days=certificate.grace_days_remaining %}30-Day Window Active ({{ days }} days left){% endblocktrans %}</span> &bull; {% trans "Add this certificate to the Update Service to keep it searchable online beyond 30 days." %}
                     {% else %}
-                        <span class="text-danger fw-semibold">{% trans "Enrollment Window Closed" %}</span> &bull; This certificate was not enrolled within 30 days and can no longer be added to the Update Service.
+                        <span class="text-danger fw-semibold">{% trans "Enrollment Window Closed" %}</span> &bull; {% trans "This certificate was not enrolled within 30 days and can no longer be added to the Update Service." %}
                     {% endif %}
                 </div>
             </div>

@@ -903,3 +903,37 @@ class Friendly404MiddlewareTests(TestCase):
             self.assertEqual(response.status_code, 404)
             self.assertNotIn(b"Using the URLconf defined in config.urls", response.content)
             self.assertIn(b"We couldn't find the page you're looking for", response.content)
+
+
+class CountryLanguageMiddlewareTestCase(TestCase):
+    def test_manual_cookie_overrides_browser_and_country(self):
+        self.client.cookies['django_language'] = 'en'
+        res = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='fr-FR,fr;q=0.9', HTTP_CF_IPCOUNTRY='FR')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn('django_language', res.cookies)
+        self.assertContains(res, 'Contact Us')
+
+    def test_browser_english_overrides_francophone_country(self):
+        res = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='en-US,en;q=0.9', HTTP_CF_IPCOUNTRY='FR')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn('django_language', res.cookies)
+        self.assertContains(res, 'Contact Us')
+
+    def test_browser_french_overrides_non_francophone_country(self):
+        res = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='fr-FR,fr;q=0.9', HTTP_CF_IPCOUNTRY='NG')
+        self.assertEqual(res.status_code, 200)
+        content = res.content.decode('utf-8')
+        self.assertTrue('Contactez' in content or 'Envoyez' in content or 'Accueil' in content)
+
+    def test_country_fallback_when_no_supported_browser_language(self):
+        res = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='es-ES,es;q=0.9', HTTP_CF_IPCOUNTRY='SN')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.cookies['django_language'].value, 'fr')
+        content = res.content.decode('utf-8')
+        self.assertTrue('Contactez' in content or 'Envoyez' in content or 'Accueil' in content)
+
+    def test_default_english_when_no_cookie_no_supported_browser_no_francophone_country(self):
+        res = self.client.get('/contact/', HTTP_ACCEPT_LANGUAGE='es-ES,es;q=0.9', HTTP_CF_IPCOUNTRY='NG')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn('django_language', res.cookies)
+        self.assertContains(res, 'Contact Us')

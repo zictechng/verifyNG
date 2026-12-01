@@ -167,7 +167,7 @@
                     </span>
                 {% elif in_grace_period %}
                     <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill">
-                        30-Day Window ({{ grace_days_remaining }} day{{ grace_days_remaining|pluralize }} remaining)
+                        {% blocktrans with days=grace_days_remaining %}30-Day Window ({{ days }} days remaining){% endblocktrans %}
                     </span>
                 {% else %}
                     <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill">
@@ -291,7 +291,7 @@
                                     <circle cx="11" cy="11" r="8"/>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                 </svg>
-                                <span>View who has carried out a Status check on your Certificates ({{ query_logs_count }})</span>
+                                <span>{% blocktrans with count=query_logs_count %}View who has carried out a Status check on your Certificates ({{ count }}){% endblocktrans %}</span>
                             </a>
                         </div>
                     </div>
@@ -325,9 +325,9 @@
                                         {% if is_monitoring_valid and monitoring_expires_at %}
                                             {{ monitoring_expires_at|date:"d/m/Y" }}
                                         {% elif in_grace_period %}
-                                            Window closes: {{ cert.issued_at|date:"d/m/Y" }} (+30 days)
+                                            {% blocktrans with cdate=cert.issued_at|date:"d/m/Y" %}Window closes: {{ cdate }} (+30 days){% endblocktrans %}
                                         {% else %}
-                                            Lapsed
+                                            {% trans "Lapsed" %}
                                         {% endif %}
                                     </td>
                                     <td class="small fw-semibold text-dark">
@@ -343,7 +343,7 @@
                         {% if is_monitoring_valid %}
                             <div class="small text-muted">
                                 <span class="badge bg-success-subtle text-success border border-success-subtle me-1">{% trans "✓ Active Coverage" %}</span>
-                                Your certificate is currently live, searchable, and verified for all employers online.
+                                {% trans "Your certificate is currently live, searchable, and verified for all employers online." %}
                             </div>
                             <div>
                                 <a href="{% url 'verification:update_service_enroll' %}" class="btn btn-sm btn-outline-primary fw-semibold">
@@ -356,7 +356,7 @@
                             </div>
                             <div>
                                 <a href="{% url 'verification:update_service_enroll' %}" class="btn btn-sm btn-primary fw-semibold px-4 py-2">
-                                    Enroll in Update Service (₦{{ annual_fee|floatformat:0|intcomma }}/yr) &rarr;
+                                    {% blocktrans with fee=annual_fee|floatformat:0|intcomma %}Enroll in Update Service (₦{{ fee }}/yr) &rarr;{% endblocktrans %}
                                 </a>
                             </div>
                         {% endif %}

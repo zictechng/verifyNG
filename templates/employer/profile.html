@@ -54,11 +54,11 @@
                             </div>
                             <div>
                                 <h2 class="h5 fw-bold text-success mb-0.5">{% trans "Verified Corporate Standing Active" %}</h2>
-                                <p class="small text-muted mb-0">{{ profile.company_name }} is officially authenticated against authoritative corporate records.</p>
+                                <p class="small text-muted mb-0">{% blocktrans with name=profile.company_name %}{{ name }} is officially authenticated against authoritative corporate records.{% endblocktrans %}</p>
                             </div>
                         </div>
                         <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size:12.5px;">
-                            ✓ Verified Since {{ profile.verified_at|date:"d M Y"|default:"Active" }}
+                            ✓ {% blocktrans with vdate=profile.verified_at|date:"d M Y"|default:_("Active") %}Verified Since {{ vdate }}{% endblocktrans %}
                         </span>
                     </div>
 

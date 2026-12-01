@@ -67,17 +67,17 @@
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="small fw-semibold" style="color:#0F3A78;">{% trans "Account Status" %}</span>
                     {% if request.user.identity_verified or request.user.id_verification_status == 'verified' or employer_profile.is_verified %}
-                        <span class="badge bg-success">Verified</span>
+                        <span class="badge bg-success">{% trans "Verified" %}</span>
                     {% elif request.user.id_verification_status == 'suspended' %}
-                        <span class="badge bg-warning text-dark">Suspended</span>
+                        <span class="badge bg-warning text-dark">{% trans "Suspended" %}</span>
                     {% elif request.user.id_verification_status == 'expired' %}
-                        <span class="badge bg-secondary">Expired</span>
+                        <span class="badge bg-secondary">{% trans "Expired" %}</span>
                     {% elif request.user.id_verification_status == 'rejected' or employer_profile.verification_status == 'rejected' %}
-                        <span class="badge bg-danger">Declined</span>
+                        <span class="badge bg-danger">{% trans "Declined" %}</span>
                     {% elif request.user.id_verification_status == 'pending' or employer_profile.verification_status == 'pending' or request.user.has_id_document and request.user.id_verification_status not in 'verified,rejected,suspended,expired' %}
-                        <span class="badge bg-primary">Under Compliance Review</span>
+                        <span class="badge bg-primary">{% trans "Under Compliance Review" %}</span>
                     {% else %}
-                        <span class="badge bg-warning text-dark">Unverified</span>
+                        <span class="badge bg-warning text-dark">{% trans "Unverified" %}</span>
                     {% endif %}
                 </div>
                 {% if request.user.identity_verified or request.user.id_verification_status == 'verified' or employer_profile.is_verified %}

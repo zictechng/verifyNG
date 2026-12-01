@@ -251,11 +251,12 @@ def safety_security(request):
 
 def privacy_legal(request, tab=None):
     """
-    Dual-tab Privacy Policy and Legal/Terms view with instant mobile tab switching.
+    Renders dedicated Terms of Use (/terms/, /legal/), Privacy Policy (/privacy/, /policy/),
+    or combined Legal & Privacy (/privacy-legal/) pages without tab switching.
     """
-    active_tab = tab or request.GET.get('tab', 'privacy')
-    if active_tab not in ('privacy', 'legal'):
-        active_tab = 'privacy'
+    active_tab = tab or request.GET.get('tab', 'both')
+    if active_tab not in ('privacy', 'legal', 'both'):
+        active_tab = 'both'
     return render(request, 'public/privacy_legal.html', {'active_tab': active_tab})
 
 
