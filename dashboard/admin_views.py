@@ -2671,20 +2671,33 @@ class AdminSubscriptionActionView(SuperAdminRequiredMixin, View):
                 sub.admin_notes = admin_notes
             sub.save()
 
-            # Record or update ledger Transaction
+            # Record or update ledger Transaction (preserving receipt_url/manual_transfer_ref/lang)
             try:
-                ref = f"VNG-SUB-MAN-{str(sub.id)[:8].upper()}"
                 amount_kobo = sub.plan.price_kobo if sub.plan else 0
-                Transaction.objects.update_or_create(
-                    subscription=sub,
-                    defaults={
-                        'user': sub.user,
-                        'plan': sub.plan,
-                        'reference': ref,
-                        'amount_kobo': amount_kobo,
-                        'status': 'success',
-                        'is_active': False,
-                        'paystack_response': {
+                latest_txn = Transaction.objects.filter(subscription=sub, status='pending').order_by('-created_at').first()
+                if latest_txn:
+                    existing_resp = dict(latest_txn.paystack_response or {})
+                    existing_resp['approved_by'] = request.user.get_full_name() or request.user.username
+                    existing_resp['approved_at'] = now.strftime('%d %b %Y, %H:%M UTC')
+                    latest_txn.status = 'success'
+                    latest_txn.amount_kobo = amount_kobo
+                    latest_txn.paystack_response = existing_resp
+                    latest_txn.save(update_fields=['status', 'amount_kobo', 'paystack_response', 'updated_at'])
+                else:
+                    ref = f"VNG-SUB-MAN-{str(sub.id)[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                    Transaction.objects.create(
+                        user=sub.user,
+                        plan=sub.plan,
+                        subscription=sub,
+                        reference=ref,
+                        amount_kobo=amount_kobo,
+                        status='success',
+                        is_active=False,
+                        paystack_response={
+                            'receipt_url': sub.manual_receipt.url if sub.manual_receipt else '',
+                            'manual_transfer_ref': sub.manual_transfer_ref,
+                            'approved_by': request.user.get_full_name() or request.user.username,
+                            'approved_at': now.strftime('%d %b %Y, %H:%M UTC'),
                             'data': {
                                 'metadata': {
                                     'service': 'subscription_plan',
@@ -2695,8 +2708,7 @@ class AdminSubscriptionActionView(SuperAdminRequiredMixin, View):
                                 }
                             }
                         }
-                    }
-                )
+                    )
             except Exception as e:
                 logger.error("Failed to record manual subscription transaction: %s", e)
 
@@ -2719,20 +2731,27 @@ class AdminSubscriptionActionView(SuperAdminRequiredMixin, View):
                 from core.email_utils import resolve_email_language
                 from notifications import email_templates
                 recipient_name = sub.user.get_full_name() or sub.user.username
-                with translation.override(resolve_email_language(recipient=sub.user)):
+                import re as _re
+                _lang_match = _re.search(r'\[lang:([a-zA-Z-]+)\]', sub.admin_notes or '')
+                _sub_lang = _lang_match.group(1) if _lang_match else resolve_email_language(recipient=sub.user)
+                with translation.override(_sub_lang):
                     subject, html_body, text_body = email_templates.build_subscription_payment_approved(
                         sub, recipient_name, admin_notes
                     )
-                dispatch_notification(
-                    recipient=sub.user,
-                    event_type='GENERAL',
-                    title=f"Subscription Activated: {sub.plan.name if sub.plan else 'Plan'}",
-                    body=f"Your payment for the {sub.plan.name if sub.plan else 'Plan'} subscription has been confirmed and activated. Valid until {sub.current_period_end.strftime('%d %B %Y')}.",
-                    object_reference=str(sub.id),
-                    subject=subject,
-                    html_body=html_body,
-                    text_body=text_body,
-                )
+                    plan_label = sub.plan.localized_name if sub.plan else _('Plan')
+                    dispatch_notification(
+                        recipient=sub.user,
+                        event_type='GENERAL',
+                        title=_("Subscription Activated: %(plan)s") % {'plan': plan_label},
+                        body=_("Your payment for the %(plan)s subscription has been confirmed and activated. Valid until %(date)s.") % {
+                            'plan': plan_label,
+                            'date': sub.current_period_end.strftime('%d %B %Y'),
+                        },
+                        object_reference=str(sub.id),
+                        subject=subject,
+                        html_body=html_body,
+                        text_body=text_body,
+                    )
             except Exception as e:
                 logger.error("Failed to dispatch subscription approval notification: %s", e)
 
@@ -2762,7 +2781,10 @@ class AdminSubscriptionActionView(SuperAdminRequiredMixin, View):
                 from core.email_utils import resolve_email_language
                 from notifications import email_templates
                 recipient_name = sub.user.get_full_name() or sub.user.username
-                with translation.override(resolve_email_language(recipient=sub.user)):
+                import re as _re
+                _lang_match = _re.search(r'\[lang:([a-zA-Z-]+)\]', sub.admin_notes or '')
+                _sub_lang = _lang_match.group(1) if _lang_match else resolve_email_language(recipient=sub.user)
+                with translation.override(_sub_lang):
                     subject, html_body, text_body = email_templates.build_subscription_payment_rejected(
                         sub, recipient_name, sub.admin_notes
                     )

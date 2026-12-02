@@ -1,0 +1,51 @@
+{% extends "public/base.html" %}
+{% load static i18n humanize %}
+
+{% block title %}{% trans "Payment Confirmed" %} — {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="vng-card p-4 p-md-5 rounded-4 shadow-sm text-center" style="border: 1px solid #E2E8F0; background: #fff;">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 64px; height: 64px; background: #DCFCE7; color: #16A34A;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+
+        <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold px-3 py-1 mb-2">
+          {% trans "Payment Confirmed" %}
+        </span>
+
+        <h2 class="h4 fw-bold mb-2" style="color: var(--vng-ink);">{% trans "Thank You! Your Payment Was Successful" %}</h2>
+        <p class="text-muted small mb-4">
+          {% trans "Your order has been verified and activated." %}
+        </p>
+
+        <div class="p-3 rounded-3 text-start mb-4" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+          <div class="row g-2 small">
+            <div class="col-5 text-muted">{% trans "Order:" %}</div>
+            <div class="col-7 fw-semibold text-dark">{{ order_name }}</div>
+
+            <div class="col-5 text-muted">{% trans "Amount:" %}</div>
+            <div class="col-7 fw-bold text-success">₦{{ amount_naira|floatformat:0|intcomma }}</div>
+
+            <div class="col-5 text-muted">{% trans "Reference:" %}</div>
+            <div class="col-7 font-monospace fw-semibold text-primary">{{ reference }}</div>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <a href="{% url 'dashboard:index' %}" class="btn btn-vng-primary py-2.5 fw-bold" style="border-radius: 9999px;">
+            {% trans "Go to Dashboard" %} &rarr;
+          </a>
+          <a href="{% url 'payments:plans' %}" class="btn btn-vng-outline py-2" style="border-radius: 9999px; font-size: 0.9rem;">
+            {% trans "Back to Plans & Rates" %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

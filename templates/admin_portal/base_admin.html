@@ -855,6 +855,13 @@
             Subscriptions
         </a>
         {% endif %}
+        {% if request.user.is_superuser or perms.payments.view_transaction %}
+        <a href="{% url 'admin_portal:payg_transfers' %}"
+           class="adm-nav-link {% if request.resolver_match.url_name == 'payg_transfers' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            Payment Transfers
+        </a>
+        {% endif %}
         {% if request.user.is_superuser or perms.payments.view_plan %}
         <a href="{% url 'admin_portal:plans' %}"
            class="adm-nav-link {% if request.resolver_match.url_name in 'plans,plan_create,plan_edit' %}active{% endif %}">

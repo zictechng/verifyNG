@@ -193,8 +193,20 @@ def service_checkout_review(request, service_key):
 
     item = service_catalog.get(service_key)
     if not item:
-        messages.error(request, "Selected service is not recognized.")
+        messages.error(request, _("Selected service is not recognized."))
         return redirect('payments:plans')
+
+    from django.utils.translation import get_language
+    from .models import _auto_translate_text
+    active_lang = get_language() or ''
+    if active_lang and not active_lang.startswith('en'):
+        item = {
+            **item,
+            'name': _auto_translate_text(item['name'], active_lang),
+            'badge': _auto_translate_text(item['badge'], active_lang),
+            'description': _auto_translate_text(item['description'], active_lang),
+            'coverage': _auto_translate_text(item['coverage'], active_lang),
+        }
 
     if service_key == 'monitoring' and request.user.is_authenticated and not (request.user.is_staff or request.user.is_superuser):
         from core.permissions import is_employer
@@ -202,12 +214,78 @@ def service_checkout_review(request, service_key):
             messages.info(request, "Employers verify candidate certificates via the Verify Certificate tool. The Continuous Update Service is managed directly by the individual certificate holder.")
             return redirect('employer:certificate_verify')
 
+    if request.method == 'POST' and request.POST.get('payment_method') == 'manual_transfer':
+        manual_ref = (request.POST.get('manual_transfer_ref') or '').strip()
+        manual_receipt = request.FILES.get('manual_receipt')
+        if not manual_ref and not manual_receipt:
+            messages.error(request, _("Please enter your sender name/reference or upload a transfer receipt screenshot."))
+        else:
+            receipt_url = ''
+            if manual_receipt:
+                from django.core.files.storage import default_storage
+                saved_path = default_storage.save(
+                    f"manual_receipts/{uuid.uuid4().hex[:10]}_{manual_receipt.name}",
+                    manual_receipt,
+                )
+                receipt_url = default_storage.url(saved_path)
+
+            manual_txn_ref = f"MANUAL-SVC-{uuid.uuid4().hex[:12].upper()}"
+            txn = Transaction.objects.create(
+                user=request.user,
+                reference=manual_txn_ref,
+                paystack_reference=manual_txn_ref,
+                amount_kobo=int(item['price']) * 100,
+                currency='NGN',
+                status='pending',
+                paystack_response={
+                    'manual_transfer': True,
+                    'service_key': service_key,
+                    'tier': tier,
+                    'manual_transfer_ref': manual_ref,
+                    'receipt_uploaded': bool(manual_receipt),
+                    'receipt_url': receipt_url,
+                    'lang': getattr(request, 'LANGUAGE_CODE', 'en'),
+                },
+            )
+            request.session['manual_transfer_submitted'] = {
+                'order_name': item['name'],
+                'amount_naira': int(item['price']),
+                'reference': manual_ref or txn.paystack_reference,
+            }
+            return redirect('payments:manual_transfer_submitted')
+
     return render(request, 'payments/service_checkout_review.html', {
         'service_key': service_key,
         'item': item,
         'tier': tier,
         'site_settings': site_settings,
         'page_title': f'Review Order: {item["name"]}',
+    })
+
+
+@login_required
+def payment_success(request):
+    data = request.session.get('payment_success')
+    if not data:
+        return redirect('dashboard:index')
+    return render(request, 'payments/payment_success.html', {
+        'order_name': data.get('order_name', ''),
+        'amount_naira': data.get('amount_naira', 0),
+        'reference': data.get('reference', ''),
+        'site_settings': SiteSettings.get(),
+    })
+
+
+@login_required
+def manual_transfer_submitted(request):
+    data = request.session.get('manual_transfer_submitted')
+    if not data:
+        return redirect('payments:plans')
+    return render(request, 'payments/manual_transfer_submitted.html', {
+        'order_name': data.get('order_name', ''),
+        'amount_naira': data.get('amount_naira', 0),
+        'reference': data.get('reference', ''),
+        'site_settings': SiteSettings.get(),
     })
 
 
@@ -298,6 +376,8 @@ def checkout_review(request, plan_slug):
             if manual_receipt:
                 sub.manual_receipt = manual_receipt
             sub.is_active = False
+            checkout_lang = getattr(request, 'LANGUAGE_CODE', 'en')
+            sub.admin_notes = f"[lang:{checkout_lang}]"
             sub.save()
 
             # Record pending ledger transaction
@@ -311,6 +391,9 @@ def checkout_review(request, plan_slug):
                 status='pending',
                 is_active=False,
                 paystack_response={
+                    'receipt_url': sub.manual_receipt.url if sub.manual_receipt else '',
+                    'manual_transfer_ref': manual_transfer_ref,
+                    'lang': checkout_lang,
                     'data': {
                         'metadata': {
                             'service': 'subscription_plan',
@@ -323,11 +406,12 @@ def checkout_review(request, plan_slug):
                 }
             )
 
-            messages.success(
-                request,
-                _("Your payment proof for the %(plan_name)s plan has been submitted! Our administration is verifying credit and will activate your subscription shortly.") % {"plan_name": plan.name},
-            )
-            return redirect('payments:my_subscription')
+            request.session['manual_transfer_submitted'] = {
+                'order_name': plan.localized_name,
+                'amount_naira': int(plan.price_naira),
+                'reference': sub.manual_transfer_ref or '',
+            }
+            return redirect('payments:manual_transfer_submitted')
 
     pending_sub = Subscription.objects.filter(user=request.user, status='pending', plan=plan).first()
 
@@ -483,11 +567,15 @@ def _route_payg_success(request, transaction):
 
     elif service in ('person_check', 'quick_check'):
         from django.urls import reverse
+        from core.permissions import is_employer
         query = meta.get('query') or request.session.pop('pending_person_check_query', '')
         messages.success(request, success_msg)
-        url = reverse('employer:person_check_search')
-        if query:
-            url += f"?paid_ref={transaction.reference}&query={query}"
+        if is_employer(request.user) or request.user.is_staff or request.user.is_superuser:
+            url = reverse('employer:person_check_search')
+            if query:
+                url += f"?paid_ref={transaction.reference}&query={query}"
+        else:
+            url = reverse('dashboard:index')
         return redirect(url)
 
     elif service in ('public_check', 'check'):
@@ -655,18 +743,12 @@ def payment_callback(request):
 
     # If already verified (e.g. webhook beat us here), show result immediately
     if transaction.status == 'success':
-        # Route certificate query payments to the dedicated result view
-        if request.session.get('pending_cert_query', {}).get('transaction_reference') == reference:
-            return redirect('verification:certificate_query_result')
-        if not transaction.plan:
-            payg_redirect = _route_payg_success(request, transaction)
-            if payg_redirect:
-                return payg_redirect
-        return render(request, 'payments/callback.html', {
-            'success': True,
-            'transaction': transaction,
-            'page_title': 'Payment Successful',
-        })
+        request.session['payment_success'] = {
+            'order_name': transaction.plan.localized_name if transaction.plan else ((transaction.paystack_response or {}).get('data', {}).get('metadata', {}).get('service') or 'Service'),
+            'amount_naira': int(transaction.amount_naira),
+            'reference': transaction.reference or transaction.paystack_reference,
+        }
+        return redirect('payments:payment_success')
 
     if transaction.status == 'failed':
         messages.error(
@@ -940,8 +1022,13 @@ def flutterwave_callback(request):
     try:
         res = verify_flutterwave_transaction(tx_ref, transaction_id=transaction_id or None)
         if res.get('status') == 'success':
-            messages.success(request, "Payment confirmed via Flutterwave! Your service is now active.")
-            return redirect('payments:my_subscription')
+            txn = res.get('transaction')
+            request.session['payment_success'] = {
+                'order_name': txn.plan.localized_name if (txn and txn.plan) else ((txn.paystack_response or {}).get('service_key', 'Service') if txn else 'Service'),
+                'amount_naira': int(txn.amount_naira) if txn else 0,
+                'reference': (txn.paystack_reference or txn.reference) if txn else tx_ref,
+            }
+            return redirect('payments:payment_success')
         messages.error(request, "Flutterwave payment could not be verified.")
     except Exception as exc:
         messages.error(request, f"Flutterwave verification error: {exc}")

@@ -808,41 +808,51 @@ def build_dossier_payment_rejected(dossier, username: str, reason: str = "") -> 
 
 
 def build_subscription_payment_approved(subscription, username: str, admin_notes: str = "") -> Tuple[str, str, str]:
+    from django.utils.translation import gettext as _
     site_name, site_url = _get_site_meta()
-    plan_name = subscription.plan.name if subscription.plan else "Subscription Plan"
+    plan_name = subscription.plan.localized_name if subscription.plan else _("Subscription Plan")
     amount_str = f"₦{subscription.plan.price_naira:,.2f}" if subscription.plan else "₦0.00"
-    period_end = subscription.current_period_end.strftime('%d %B %Y') if subscription.current_period_end else "30 Days Active"
-    checks_str = "Unlimited" if getattr(subscription.plan, 'has_unlimited_checks', False) else f"{subscription.plan.check_limit} Checks"
+    period_end = subscription.current_period_end.strftime('%d %B %Y') if subscription.current_period_end else _("30 Days Active")
+    checks_str = _("Unlimited") if getattr(subscription.plan, 'has_unlimited_checks', False) else _("%(count)s Checks") % {'count': subscription.plan.check_limit}
 
-    subject = f"Subscription Activated: {plan_name} — {site_name}"
+    subject = _("Subscription Activated: %(plan)s — %(site)s") % {'plan': plan_name, 'site': site_name}
     dashboard_url = f"{site_url}/employer/" if getattr(subscription.user, 'is_employer', False) else f"{site_url}/dashboard/"
 
+    intro = _("Congratulations! Your direct bank transfer payment for the <strong>%(plan)s</strong> subscription has been verified and confirmed by our finance administration.") % {'plan': plan_name}
+    lbl_plan = _("Plan Activated:")
+    lbl_amount = _("Amount Verified:")
+    lbl_quota = _("Included Quota:")
+    lbl_valid = _("Valid Until:")
+    lbl_status = _("Status:")
+    val_status = _("Active &amp; Operational")
+    outro = _("Your subscription benefits, verification check allowances, and continuous monitoring tools are now fully active across your account.")
+
     body_html = f"""
-    <p>Congratulations! Your direct bank transfer payment for the <strong>{plan_name}</strong> subscription has been verified and confirmed by our finance administration.</p>
+    <p>{intro}</p>
     
     <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;padding:14px 18px;border-radius:8px;margin:18px 0;font-size:14px;color:#166534;">
-        <div style="margin-bottom:6px;"><strong>Plan Activated:</strong> <span style="font-weight:700;">{plan_name}</span></div>
-        <div style="margin-bottom:6px;"><strong>Amount Verified:</strong> {amount_str}</div>
-        <div style="margin-bottom:6px;"><strong>Included Quota:</strong> {checks_str}</div>
-        <div style="margin-bottom:6px;"><strong>Valid Until:</strong> {period_end}</div>
-        <div><strong>Status:</strong> <span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:4px;font-weight:700;">Active &amp; Operational</span></div>
+        <div style="margin-bottom:6px;"><strong>{lbl_plan}</strong> <span style="font-weight:700;">{plan_name}</span></div>
+        <div style="margin-bottom:6px;"><strong>{lbl_amount}</strong> {amount_str}</div>
+        <div style="margin-bottom:6px;"><strong>{lbl_quota}</strong> {checks_str}</div>
+        <div style="margin-bottom:6px;"><strong>{lbl_valid}</strong> {period_end}</div>
+        <div><strong>{lbl_status}</strong> <span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:4px;font-weight:700;">{val_status}</span></div>
     </div>
 
-    <p>Your subscription benefits, verification check allowances, and continuous monitoring tools are now fully active across your account.</p>
+    <p>{outro}</p>
     """
 
     try:
         html_body, text_body = render_email('generic_notification', {
             'user_name': username,
-            'heading': f"Your {plan_name} is Now Active!",
+            'heading': _("Your %(plan)s is Now Active!") % {'plan': plan_name},
             'body_html': body_html,
             'cta_url': dashboard_url,
-            'cta_label': "Go to Dashboard & Start Verifying →",
+            'cta_label': _("Go to Dashboard & Start Verifying →"),
         })
         return subject, html_body, text_body
     except Exception:
-        fallback_html = f"<h2>Subscription Activated</h2><p>Hi {username}, your {plan_name} has been activated. Access your account at: {dashboard_url}</p>"
-        return subject, _html_fallback(subject, fallback_html), f"Hi {username}, your {plan_name} has been activated. Access: {dashboard_url}"
+        fallback_html = f"<h2>{_('Subscription Activated')}</h2><p>{_('Hi %(user)s, your %(plan)s has been activated.') % {'user': username, 'plan': plan_name}}</p>"
+        return subject, _html_fallback(subject, fallback_html), f"{_('Hi %(user)s, your %(plan)s has been activated.') % {'user': username, 'plan': plan_name}} {dashboard_url}"
 
 
 def build_subscription_payment_rejected(subscription, username: str, reason: str = "") -> Tuple[str, str, str]:

@@ -146,6 +146,8 @@ urlpatterns = [
     
     # ── Subscriptions / Payments ────────────────────────────────────────────
     path('subscriptions/', AdminSubscriptionsView.as_view(), name='subscriptions'),
+    path('payg-transfers/', __import__('payments.admin_portal_views', fromlist=['AdminPaygTransfersView']).AdminPaygTransfersView.as_view(), name='payg_transfers'),
+    path('payg-transfers/<uuid:pk>/approve/', __import__('payments.admin_portal_views', fromlist=['AdminPaygTransferApproveView']).AdminPaygTransferApproveView.as_view(), name='payg_transfer_approve'),
     path('exchange-rates/', AdminExchangeRatesView.as_view(), name='exchange_rates'),
     path('subscriptions/<uuid:pk>/action/', AdminSubscriptionActionView.as_view(), name='subscription_action'),
     path('plans/', AdminPlansView.as_view(), name='plans'),

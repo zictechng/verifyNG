@@ -173,18 +173,9 @@
 {% block admin_scripts %}
 <script>
 (function () {
-    // Helper to get active filter parameters from the filterForm and current URL
+    // Helper to get active filter parameters from the current URL
     function getActiveFilterParams() {
         const params = new URLSearchParams(window.location.search);
-        const form = document.getElementById('filterForm');
-        if (form) {
-            const fd = new FormData(form);
-            for (const [k, v] of fd.entries()) {
-                if (v && k !== 'download' && k !== 'ajax_section') {
-                    params.set(k, v);
-                }
-            }
-        }
         params.delete('download');
         params.delete('ajax_section');
         return params;
@@ -204,7 +195,6 @@
 
         // Show loading state
         wrapper.style.opacity = '0.55';
-        wrapper.style.pointerEvents = 'none';
 
         const fetchUrl = window.location.pathname + '?' + params.toString();
 
@@ -217,8 +207,6 @@
         })
         .then(function (html) {
             wrapper.innerHTML = html;
-            wrapper.style.opacity = '1';
-            wrapper.style.pointerEvents = 'auto';
 
             // Sync URL state without reload
             const currentUrl = new URL(window.location.href);
@@ -229,8 +217,9 @@
         })
         .catch(function (err) {
             console.error('Ledger pagination error:', err);
+        })
+        .finally(function () {
             wrapper.style.opacity = '1';
-            wrapper.style.pointerEvents = 'auto';
         });
     }
 

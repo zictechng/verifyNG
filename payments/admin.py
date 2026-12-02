@@ -158,6 +158,58 @@ class TransactionAdmin(admin.ModelAdmin):
         'paystack_response', 'created_at', 'updated_at'
     )
     date_hierarchy = 'created_at'
+    actions = ['approve_manual_payg_transactions']
+
+    @admin.action(description="Approve & fulfill selected manual PAYG transactions")
+    def approve_manual_payg_transactions(self, request, queryset):
+        from django.conf import settings
+        from django.core.mail import send_mail
+        from django.utils import translation
+        from django.utils.translation import gettext as _
+        from .services import _fulfill_payg_transaction
+
+        approved_count = 0
+        for txn in queryset.filter(status='pending'):
+            from django.utils import timezone
+            resp = dict(txn.paystack_response or {})
+            resp['approved_by'] = request.user.get_full_name() or request.user.username
+            resp['approved_at'] = timezone.now().strftime('%d %b %Y, %H:%M UTC')
+            txn.paystack_response = resp
+            txn.status = 'success'
+            txn.save(update_fields=['status', 'paystack_response', 'updated_at'])
+            _fulfill_payg_transaction(txn, resp)
+
+            lang = (txn.paystack_response or {}).get('lang') or 'en'
+            if txn.user and txn.user.email:
+                try:
+                    with translation.override(lang):
+                        subject = _("VerifyNG: Your payment has been approved")
+                        body = _(
+                            "Hello %(name)s,\n\n"
+                            "Your manual bank transfer (Ref: %(ref)s, Amount: ₦%(amount)s) has been verified and approved. "
+                            "Your service is now active.\n\n"
+                            "Thank you for using VerifyNG."
+                        ) % {
+                            'name': txn.user.get_full_name() or txn.user.username,
+                            'ref': txn.paystack_reference,
+                            'amount': f"{txn.amount_naira:,.0f}",
+                        }
+                    send_mail(
+                        subject,
+                        body,
+                        getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@verifyng.com'),
+                        [txn.user.email],
+                        fail_silently=True,
+                    )
+                except Exception:
+                    pass
+            approved_count += 1
+
+        self.message_user(
+            request,
+            f"Approved and fulfilled {approved_count} pending transaction(s).",
+            level=messages.SUCCESS,
+        )
     fieldsets = (
         ('Transaction', {
             'fields': ('id', 'reference', 'paystack_reference', 'status', 'failure_reason')
