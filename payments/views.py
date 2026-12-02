@@ -364,10 +364,8 @@ def checkout_review(request, plan_slug):
                 messages.error(request, "Please enter your sender name/reference or upload a transfer receipt screenshot.")
                 return redirect('payments:checkout_review', plan_slug=plan.slug)
 
-            # Look for existing pending subscription for user, or create new
-            sub = Subscription.objects.filter(user=request.user, status='pending').first()
-            if not sub:
-                sub = Subscription(user=request.user, plan=plan)
+            # Create a new pending subscription record for each payment submission
+            sub = Subscription(user=request.user, plan=plan)
 
             sub.plan = plan
             sub.status = 'pending'

@@ -127,6 +127,12 @@ class AdminPaygTransferApproveView(_AdminStaffMixin, View):
             pass
 
         lang = resp.get('lang') or 'en'
+        txn_ref = txn.paystack_reference or txn.reference
+        translated_note = note
+        if note and lang and not lang.startswith('en'):
+            from .models import _auto_translate_text
+            translated_note = _auto_translate_text(note, lang)
+
         if txn.user:
             with translation.override(lang):
                 if action_type == 'reject':
@@ -134,9 +140,9 @@ class AdminPaygTransferApproveView(_AdminStaffMixin, View):
                     notif_msg = _(
                         "Your manual bank transfer (Ref: %(ref)s, Amount: ₦%(amount)s) was rejected. %(reason)s"
                     ) % {
-                        'ref': txn.paystack_reference,
+                        'ref': txn_ref,
                         'amount': f"{txn.amount_naira:,.0f}",
-                        'reason': note,
+                        'reason': translated_note,
                     }
                     subject = _("VerifyNG: Your payment was rejected")
                     body = _(
@@ -146,16 +152,16 @@ class AdminPaygTransferApproveView(_AdminStaffMixin, View):
                         "Please contact support if you need assistance."
                     ) % {
                         'name': txn.user.get_full_name() or txn.user.username,
-                        'ref': txn.paystack_reference,
+                        'ref': txn_ref,
                         'amount': f"{txn.amount_naira:,.0f}",
-                        'reason': note or _("No reason provided"),
+                        'reason': translated_note or _("No reason provided"),
                     }
                 else:
                     notif_title = _("Payment Approved")
                     notif_msg = _(
                         "Your manual bank transfer (Ref: %(ref)s, Amount: ₦%(amount)s) has been approved and your service is now active."
                     ) % {
-                        'ref': txn.paystack_reference,
+                        'ref': txn_ref,
                         'amount': f"{txn.amount_naira:,.0f}",
                     }
                     subject = _("VerifyNG: Your payment has been approved")
@@ -166,7 +172,7 @@ class AdminPaygTransferApproveView(_AdminStaffMixin, View):
                         "Thank you for using VerifyNG."
                     ) % {
                         'name': txn.user.get_full_name() or txn.user.username,
-                        'ref': txn.paystack_reference,
+                        'ref': txn_ref,
                         'amount': f"{txn.amount_naira:,.0f}",
                     }
 
