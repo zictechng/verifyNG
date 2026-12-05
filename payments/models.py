@@ -329,13 +329,69 @@ def _auto_translate_text(text, target_lang):
     if cached is not None:
         return cached
     try:
-        from deep_translator import GoogleTranslator
-        translated = GoogleTranslator(source='auto', target=lang_code).translate(text)
-        if translated:
+        from deep_translator import MyMemoryTranslator, GoogleTranslator
+        mm_target = 'fr-FR' if lang_code == 'fr' else lang_code
+        if len(text) <= 450:
+            try:
+                translated = MyMemoryTranslator(source='en-US', target=mm_target).translate(text)
+            except Exception:
+                translated = GoogleTranslator(source='auto', target=lang_code).translate(text)
+        else:
+            # Batch lines into <=450 char chunks to minimize HTTP calls
+            lines = text.splitlines()
+            chunks = []
+            buf = []
+            buf_len = 0
+            for line in lines:
+                s = line.strip()
+                if buf_len + len(s) + 3 > 350 and buf:
+                    chunks.append('\n'.join(buf))
+                    buf = [s]
+                    buf_len = len(s)
+                else:
+                    buf.append(s)
+                    buf_len += len(s) + 3
+            if buf:
+                chunks.append('\n'.join(buf))
+
+            import time
+            tr_chunks = []
+            for idx, ch in enumerate(chunks):
+                if not ch.strip():
+                    tr_chunks.append(ch)
+                    continue
+                if idx > 0:
+                    time.sleep(0.25)
+                if len(ch) <= 350:
+                    try:
+                        res_ch = MyMemoryTranslator(source='en-US', target=mm_target).translate(ch)
+                        tr_chunks.append(res_ch or ch)
+                    except Exception:
+                        try:
+                            tr_chunks.append(GoogleTranslator(source='auto', target=lang_code).translate(ch) or ch)
+                        except Exception:
+                            tr_chunks.append(ch)
+                else:
+                    parts = [ch[i:i+350] for i in range(0, len(ch), 350)]
+                    tr_parts = []
+                    for p_idx, p in enumerate(parts):
+                        if p_idx > 0:
+                            time.sleep(0.25)
+                        try:
+                            tr_parts.append(MyMemoryTranslator(source='en-US', target=mm_target).translate(p) or p)
+                        except Exception:
+                            try:
+                                tr_parts.append(GoogleTranslator(source='auto', target=lang_code).translate(p) or p)
+                            except Exception:
+                                tr_parts.append(p)
+                    tr_chunks.append(' '.join(tr_parts))
+            translated = '\n'.join(tr_chunks)
+        if translated and translated != text:
             cache.set(cache_key, translated, 60 * 60 * 24 * 7)
             return translated
-    except Exception:
-        pass
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).warning("auto_tr error: %s", exc)
     return text
 
 

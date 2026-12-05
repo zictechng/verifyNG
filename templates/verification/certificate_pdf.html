@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n currency_tags %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -156,63 +156,63 @@
     <div class="header">
         <div>
             <div class="brand-name">{{ site_config.site_name|default:"VerifyNG" }}</div>
-            <div class="brand-tagline">Nigeria's Public Trust &amp; Safety Platform</div>
+            <div class="brand-tagline">{% trans "Nigeria's Public Trust &amp; Safety Platform" %}</div>
         </div>
         <div class="doc-type">
-            <div class="doc-type-label">Document Type</div>
-            <div class="doc-type-title">Verification Certificate</div>
+            <div class="doc-type-label">{% trans "Document Type" %}</div>
+            <div class="doc-type-title">{% trans "Verification Certificate" %}</div>
         </div>
     </div>
 
     <!-- Status banner -->
     {% if certificate.status == 'active' %}
-        <div class="status-banner status-active">✓ Valid Certificate</div>
+        <div class="status-banner status-active">{% trans "✓ Valid Certificate" %}</div>
     {% elif certificate.status == 'pending' %}
-        <div class="status-banner status-pending">Pending Review</div>
+        <div class="status-banner status-pending">{% trans "Pending Review" %}</div>
     {% elif certificate.status == 'revoked' %}
-        <div class="status-banner status-revoked">⚠ Revoked</div>
+        <div class="status-banner status-revoked">{% trans "⚠ Revoked" %}</div>
     {% else %}
-        <div class="status-banner status-suspended">Suspended</div>
+        <div class="status-banner status-suspended">{% trans "Suspended" %}</div>
     {% endif %}
 
     <!-- Certificate Details -->
-    <div class="section-heading">Certificate Details</div>
+    <div class="section-heading">{% trans "Certificate Details" %}</div>
     <div class="field-grid">
         <div>
-            <div class="field-label">Certificate ID</div>
+            <div class="field-label">{% trans "Certificate ID" %}</div>
             <div class="field-value-mono">{{ certificate.certificate_id }}</div>
         </div>
         <div>
-            <div class="field-label">Verification Type</div>
-            <div class="field-value">{{ certificate.get_check_level_display }} Check</div>
+            <div class="field-label">{% trans "Verification Type" %}</div>
+            <div class="field-value">{{ certificate.get_check_level_display|auto_tr }}</div>
         </div>
         <div>
-            <div class="field-label">Status</div>
-            <div class="field-value">{{ certificate.get_status_display }}</div>
+            <div class="field-label">{% trans "Status" %}</div>
+            <div class="field-value">{{ certificate.get_status_display|auto_tr }}</div>
         </div>
         <div>
-            <div class="field-label">Verification Date</div>
+            <div class="field-label">{% trans "Verification Date" %}</div>
             <div class="field-value">
                 {% if certificate.issued_at %}{{ certificate.issued_at|date:"j F Y" }}{% else %}—{% endif %}
             </div>
         </div>
         {% if certificate.expires_at %}
         <div>
-            <div class="field-label">Valid Until</div>
+            <div class="field-label">{% trans "Valid Until" %}</div>
             <div class="field-value">{{ certificate.expires_at|date:"j F Y" }}</div>
         </div>
         {% endif %}
     </div>
 
     <!-- Subject Information -->
-    <div class="section-heading">Subject Information</div>
+    <div class="section-heading">{% trans "Subject Information" %}</div>
     <div class="field-grid">
         <div>
-            <div class="field-label">Full Name</div>
+            <div class="field-label">{% trans "Full Name" %}</div>
             <div class="field-value">{{ certificate.subject.name|default:"—" }}</div>
         </div>
         <div>
-            <div class="field-label">Certificate Holder</div>
+            <div class="field-label">{% trans "Certificate Holder" %}</div>
             <div class="field-value">
                 {{ certificate.holder.get_full_name|default:certificate.holder.username }}
             </div>
@@ -221,16 +221,16 @@
 
     <!-- Issuer -->
         <!-- Issuer + QR -->
-    <div class="section-heading">Issuer &amp; Verification</div>
+    <div class="section-heading">{% trans "Issuer &amp; Verification" %}</div>
     <div style="display:flex; gap:20pt; align-items:flex-start; margin-bottom:6pt;">
 
         <!-- QR code -->
         <div style="flex-shrink:0; text-align:center;">
             {% if qr_base64 %}
             <img src="data:image/png;base64,{{ qr_base64 }}"
-                 alt="Scan to verify certificate"
+                 alt="{% trans 'Scan to verify certificate' %}"
                  style="width:80pt; height:80pt; display:block;">
-            <div style="font-size:7pt; color:#777; margin-top:3pt;">Scan to verify</div>
+            <div style="font-size:7pt; color:#777; margin-top:3pt;">{% trans "Scan to verify" %}</div>
             {% endif %}
         </div>
 
@@ -238,15 +238,15 @@
         <div style="flex:1;">
             <div class="field-grid">
                 <div>
-                    <div class="field-label">Issued By</div>
+                    <div class="field-label">{% trans "Issued By" %}</div>
                     <div class="field-value">{{ site_config.site_name|default:"VerifyNG" }}</div>
                 </div>
                 <div>
-                    <div class="field-label">Verification Type</div>
-                    <div class="field-value">{{ certificate.get_check_level_display }} Check</div>
+                    <div class="field-label">{% trans "Verification Type" %}</div>
+                    <div class="field-value">{{ certificate.get_check_level_display|auto_tr }}</div>
                 </div>
                 <div style="grid-column:1/-1;">
-                    <div class="field-label">Verification URL</div>
+                    <div class="field-label">{% trans "Verification URL" %}</div>
                     <div class="verification-url">{{ verification_url }}</div>
                 </div>
             </div>
@@ -255,21 +255,17 @@
 
     <!-- Disclaimer -->
     <div class="disclaimer">
-        <strong>{% trans "Important:" %}</strong> This document is a <strong>{{ site_config.site_name|default:"VerifyNG" }} Verification Certificate</strong>
-        and is <strong>{% trans "not" %}</strong> a government-issued certificate, DBS certificate, or Police Clearance
-        Certificate. {{ site_config.site_name|default:"VerifyNG" }} is an independent trust and safety platform. This certificate reflects
-        information verified by {{ site_config.site_name|default:"VerifyNG" }} at the time of issue and may be subject to change.
-        To verify the current status of this certificate, visit the Verification URL above.
+        {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}<strong>Important:</strong> This document is a <strong>{{ site_name }} Verification Certificate</strong> and is <strong>not</strong> a government-issued certificate, DBS certificate, or Police Clearance Certificate. {{ site_name }} is an independent trust and safety platform. This certificate reflects information verified by {{ site_name }} at the time of issue and may be subject to change. To verify the current status of this certificate, visit the Verification URL above.{% endblocktrans %}
     </div>
 
     <!-- Footer -->
     <div class="footer">
         <div>
-            Document ID: {{ certificate.certificate_id }}<br>
-            Generated: {{ certificate.issued_at|date:"j F Y" }}
+            {% trans "Document ID:" %} {{ certificate.certificate_id }}<br>
+            {% trans "Generated:" %} {{ certificate.issued_at|date:"j F Y" }}
         </div>
         <div style="text-align:right;">
-            {{ site_config.site_name|default:"VerifyNG" }} · Nigeria's Public Trust &amp; Safety Platform<br>
+            {{ site_config.site_name|default:"VerifyNG" }} · {% trans "Nigeria's Public Trust &amp; Safety Platform" %}<br>
             verify.ng
         </div>
     </div>

@@ -16,6 +16,14 @@
       <span class="badge rounded-pill mb-3" style="background:var(--vng-primary-light);color:var(--vng-primary);font-size:.8rem;font-weight:600;padding:.5rem 1rem;">{% trans "Simple, Transparent Pricing" %}</span>
       <h1 class="fw-800 mb-3" style="font-size:clamp(1.75rem,4vw,2.75rem);letter-spacing:-.03em;">{% trans "Choose Your Plan" %}</h1>
       <p class="text-muted mx-auto" style="max-width:520px;line-height:1.7;">{% trans "Run background checks, verify identities, and submit fraud reports. Pick the plan that fits — upgrade or cancel anytime." %}</p>
+      <div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-2 mt-3 px-3 py-2 rounded-4 bg-light border shadow-sm" style="max-width:100%;">
+        <span class="small text-muted fw-semibold text-nowrap">{% trans "See Rates in:" %}</span>
+        <select id="vngCountrySelect" class="form-select form-select-sm border-0 bg-transparent fw-semibold py-0" style="width:auto; max-width:240px; box-shadow:none;" onchange="document.cookie='vng_display_country='+this.value+'; path=/; max-age=2592000'; location.reload();">
+          {% for cc, label in country_currency_choices %}
+            <option value="{{ cc }}" {% if display_country == cc %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
     </div>
 
     <!-- Maintenance banner -->
@@ -85,14 +93,20 @@
               {% if plan.is_free %}
                 <span style="font-size:2.5rem;font-weight:800;color:var(--vng-ink);line-height:1;">{% trans "Free" %}</span>
               {% else %}
-                <span style="font-size:1.1rem;font-weight:600;color:var(--vng-muted);align-self:flex-start;padding-top:.4rem;">₦</span>
-                <span style="font-size:2.5rem;font-weight:800;color:var(--vng-ink);line-height:1;">{{ plan.price_naira|floatformat:0|intcomma }}</span>
+                {% with local_amt=plan.price_naira|local_formatted_price:display_country %}
+                  {% if local_amt %}
+                    <span style="font-size:2.2rem;font-weight:800;color:var(--vng-ink);line-height:1;">{{ local_amt }}</span>
+                  {% else %}
+                    <span style="font-size:1.1rem;font-weight:600;color:var(--vng-muted);align-self:flex-start;padding-top:.4rem;">₦</span>
+                    <span style="font-size:2.5rem;font-weight:800;color:var(--vng-ink);line-height:1;">{{ plan.price_naira|floatformat:0|intcomma }}</span>
+                  {% endif %}
+                {% endwith %}
                 <span style="font-size:.9rem;color:var(--vng-muted);padding-bottom:.25rem;">/{{ plan.get_interval_display|lower }}</span>
               {% endif %}
             </div>
             {% if not plan.is_free %}
-              {% with local_eq=plan.price_naira|indicative_local_price:display_country %}
-                {% if local_eq %}<div class="small text-muted mt-1">{{ local_eq }}</div>{% endif %}
+              {% with local_amt=plan.price_naira|local_formatted_price:display_country %}
+                {% if local_amt %}<div class="small text-muted mt-1">{% blocktrans with ngn=plan.price_naira|floatformat:0|intcomma %}Equivalent: ₦{{ ngn }} NGN{% endblocktrans %}</div>{% endif %}
               {% endwith %}
             {% endif %}
 
@@ -188,7 +202,7 @@
               <tr>
                 <th class="ps-4 py-3" style="font-weight:700;">{% trans "Platform Service" %}</th>
                 <th class="py-3" style="font-weight:700;">{% trans "Coverage & Validity" %}</th>
-                <th class="py-3" style="font-weight:700;">{% trans "Rate (NGN)" %}</th>
+                <th class="py-3" style="font-weight:700;">{% trans "Rate" %}</th>
                 <th class="pe-4 py-3 text-end" style="font-weight:700;">{% trans "Direct Action" %}</th>
               </tr>
             </thead>
@@ -199,17 +213,17 @@
                   <div class="text-muted small">{% trans "Applicant Workplace Integrity Credential & Fraud Check Clearance" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-success">{% trans "1-Year Validity" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'certificate' %}?tier=employment" class="btn btn-sm btn-outline-primary rounded-pill px-3">Get Standard Pass (₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_trustpass_1yr|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'certificate' %}?tier=employment" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Get Standard Pass" %} ({% with l=site_settings.price_trustpass_1yr|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
-                  <div class="fw-bold text-dark"> {% trans "Clearance Certificate (TrustPass, Enhanced)" %}</div>
+                  <div class="fw-bold text-dark">{% trans "Clearance Certificate (TrustPass, Enhanced)" %}</div>
                   <div class="text-muted small">{% trans "Management & Security Credential + Comprehensive multi-identifier screening" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-primary">{% trans "3-Year Validity" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'certificate' %}?tier=enhanced" class="btn btn-sm btn-outline-primary rounded-pill px-3">Get Enhanced Pass (₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_trustpass_3yr|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'certificate' %}?tier=enhanced" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Get Enhanced Pass" %} ({% with l=site_settings.price_trustpass_3yr|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -217,8 +231,8 @@
                   <div class="text-muted small">{% trans "Employer single staff check (NIN + Phone + Fraud Registry)" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Single Check" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'staff_check' %}?tier=standard" class="btn btn-sm btn-outline-primary rounded-pill px-3">Order Staff Check (₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_staff_check_standard|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'staff_check' %}?tier=standard" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Order Staff Check" %} ({% with l=site_settings.price_staff_check_standard|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -226,17 +240,17 @@
                   <div class="text-muted small">{% trans "Executive / High-risk background diligence report" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Single Check" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'staff_check' %}?tier=enhanced" class="btn btn-sm btn-outline-primary rounded-pill px-3">Order Enhanced Check (₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_staff_check_enhanced|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'staff_check' %}?tier=enhanced" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Order Enhanced Check" %} ({% with l=site_settings.price_staff_check_enhanced|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
-                  <div class="fw-bold text-dark">Public Trust &amp; Safety Check / Record Lookup</div>
-                  <div class="text-muted small">Check With Phone, NIN, Bank Account, CAC or Certificate ID Against Fraud &amp; background query</div>
+                  <div class="fw-bold text-dark">{% trans "Public Trust & Safety Check / Record Lookup" %}</div>
+                  <div class="text-muted small">{% trans "Check With Phone, NIN, Bank Account, CAC or Certificate ID Against Fraud & background query" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Single Check" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_public_check|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'public_check' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Pay &amp; Search (₦{{ site_settings.price_public_check|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_public_check|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_public_check|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_public_check|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'public_check' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Pay & Search" %} ({% with l=site_settings.price_public_check|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_public_check|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -244,17 +258,17 @@
                   <div class="text-muted small">{% trans "Instant Check With Phone / NIN reputation & trust query" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Single Query" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_person_check|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'person_check' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Pay &amp; Quick-Check (₦{{ site_settings.price_person_check|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_person_check|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_person_check|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_person_check|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'person_check' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Pay & Quick-Check" %} ({% with l=site_settings.price_person_check|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_person_check|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
-                  <div class="fw-bold text-dark"> {% trans "Verify Workforce Certificate (TrustPass)" %}</div>
+                  <div class="fw-bold text-dark">{% trans "Verify Workforce Certificate (TrustPass)" %}</div>
                   <div class="text-muted small">{% trans "verify candidate certificate authenticity, expiration date, and post-issuance fraud or misconduct flags." %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Single Check" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'certificate_verify' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Verify Cert (₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_certificate_verify|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'certificate_verify' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Verify Cert" %} ({% with l=site_settings.price_certificate_verify|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -262,8 +276,8 @@
                   <div class="text-muted small">{% trans "Basic national identity & address proof document diligence verification check" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Per Request" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=basic" class="btn btn-sm btn-outline-primary rounded-pill px-3">Order Basic Check (₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_verification_basic|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=basic" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Order Basic Check" %} ({% with l=site_settings.price_verification_basic|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -271,8 +285,8 @@
                   <div class="text-muted small">{% trans "Company registration, director vetting, business activities status & corporate diligence check" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Per Request" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=business" class="btn btn-sm btn-outline-primary rounded-pill px-3">Order CAC Check (₦{{ site_settings.price_verification_business|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_verification_business|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=business" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Order CAC Check" %} ({% with l=site_settings.price_verification_business|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -280,23 +294,23 @@
                   <div class="text-muted small">{% trans "Officer registry inspection for land titles, C of O, VIN chassis, genuine ownership & commercial contracts verification" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-primary">{% trans "Deep Investigation" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=full_check" class="btn btn-sm btn-outline-primary rounded-pill px-3">Order Full Check (₦{{ site_settings.price_verification_business|floatformat:0|intcomma }})</a></td>
+                <td class="py-3">{% with l=site_settings.price_verification_business|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=full_check" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Order Full Check" %} ({% with l=site_settings.price_verification_business|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}{% endif %}{% endwith %})</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
                   <div class="fw-bold text-dark">{% trans "Certificate Monitoring Services (TrustPass)" %}</div>
                   <div class="text-muted small">
                     {% if request.user.is_authenticated and request.user.is_employer %}
-                      Continuous workforce trust assurance: real-time validation and active standing for your employed personnel
+                      {% trans "Continuous workforce trust assurance: real-time validation and active standing for your employed personnel" %}
                     {% else %}
-                      Enables employers &amp; landlords to easily verify your active certificate and build trust, without paying for repeat checks each time you prove your integrity for jobs or tenancy
+                      {% trans "Enables employers & landlords to easily verify your active certificate and build trust, without paying for repeat checks each time you prove your integrity for jobs or tenancy" %}
                     {% endif %}
                   </div>
                 </td>
                 <td class="py-3"><span class="badge bg-info text-dark">{% trans "Annual Watcher" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }}</strong> <span class="text-muted small">{% trans "/ certificate / yr" %}</span></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'monitoring' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Join Monitoring (₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }}/yr)</a></td>
+                <td class="py-3">{% with l=site_settings.price_monitoring_annual|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %} <span class="text-muted small">{% trans "/ certificate / yr" %}</span></td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'monitoring' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Join Monitoring" %} ({% with l=site_settings.price_monitoring_annual|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }}{% endif %}{% endwith %}/yr)</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -304,8 +318,8 @@
                   <div class="text-muted small">{% trans "Batch candidate verification & multi-staff credential processing" %}</div>
                 </td>
                 <td class="py-3"><span class="badge bg-secondary">{% trans "Per Candidate" %}</span></td>
-                <td class="py-3"><strong class="text-dark">₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }}</strong></td>
-                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'bulk_upload' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Bulk Upload (₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }}/ea)</a></td>
+                <td class="py-3">{% with l=site_settings.price_bulk_check_per_row|local_formatted_price:display_country %}{% if l %}<strong class="text-dark">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark">₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}</td>
+                <td class="pe-4 py-3 text-end"><a href="{% url 'payments:service_checkout_review' 'bulk_upload' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">{% trans "Bulk Upload" %} ({% with l=site_settings.price_bulk_check_per_row|local_formatted_price:display_country %}{% if l %}{{ l }}{% else %}₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }}{% endif %}{% endwith %}/ea)</a></td>
               </tr>
               <tr>
                 <td class="ps-4 py-3">
@@ -335,7 +349,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_trustpass_1yr|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_trustpass_1yr|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'certificate' %}?tier=employment" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Get Standard Pass &rarr;
@@ -355,7 +369,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_trustpass_3yr|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_trustpass_3yr|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'certificate' %}?tier=enhanced" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Get Enhanced Pass &rarr;
@@ -375,7 +389,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_staff_check_standard|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_staff_check_standard|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'staff_check' %}?tier=standard" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Order Staff Check &rarr;
@@ -395,7 +409,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_staff_check_enhanced|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_staff_check_enhanced|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'staff_check' %}?tier=enhanced" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Order Enhanced Check &rarr;
@@ -415,7 +429,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_public_check|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_public_check|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_public_check|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_public_check|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'public_check' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Pay &amp; Search &rarr;
@@ -435,7 +449,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_person_check|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_person_check|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_person_check|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_person_check|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'person_check' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Pay &amp; Quick-Check &rarr;
@@ -455,7 +469,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_certificate_verify|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_certificate_verify|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'certificate_verify' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Verify Cert &rarr;
@@ -475,7 +489,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_verification_basic|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_verification_basic|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=basic" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Order Basic Check &rarr;
@@ -495,7 +509,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_verification_business|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=business" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Order CAC Check &rarr;
@@ -515,7 +529,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_verification_business|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_verification_business|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
             </div>
             <a href="{% url 'payments:service_checkout_review' 'verification' %}?tier=full_check" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
               Order Full Check &rarr;
@@ -539,7 +553,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_monitoring_annual|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_monitoring_annual|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
               <span class="text-muted small" style="font-size:0.75rem;">{% trans "/ certificate / yr" %}</span>
             </div>
             <a href="{% url 'payments:service_checkout_review' 'monitoring' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">
@@ -560,7 +574,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted d-block" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">{% trans "Rate" %}</span>
-              <strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }}</strong>
+              {% with l=site_settings.price_bulk_check_per_row|local_formatted_price:display_country %}{% if l %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">{{ l }}</strong><div class="text-muted" style="font-size:.72rem;">₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }} NGN</div>{% else %}<strong class="text-dark" style="font-size:1.15rem;line-height:1;">₦{{ site_settings.price_bulk_check_per_row|floatformat:0|intcomma }}</strong>{% endif %}{% endwith %}
               <span class="text-muted small" style="font-size:0.75rem;">{% trans "/ record" %}</span>
             </div>
             <a href="{% url 'payments:service_checkout_review' 'bulk_upload' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" style="font-size:0.8rem;">

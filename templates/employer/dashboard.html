@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static i18n %}
+{% load static i18n currency_tags %}
 {% load humanize %}
 
 {% block title %}{% trans "Employer Dashboard" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -10,7 +10,7 @@
     {# ── Header ─────────────────────────────────────────────────────────── #}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <span class="vng-badge-trust mb-2">{% blocktrans with type=profile.organization_type_display %}{{ type }} Portal{% endblocktrans %}</span>
+            <span class="vng-badge-trust mb-2">{% blocktrans with type=profile.organization_type_display|auto_tr %}{{ type }} Portal{% endblocktrans %}</span>
             <h1 class="h3 fw-bold mb-1">{{ profile.company_name }}</h1>
             <p class="small text-muted mb-0">{% trans "Report Misconduct, run background checks, verify workforce clearance certificates, and review bulk uploads." %}</p>
         </div>
@@ -71,13 +71,13 @@
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     {% for order in unconsumed_employer_orders %}
                     <a href="{{ order.action_url }}" class="btn btn-outline-primary btn-sm px-3 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="border-radius: 9999px;">
-                        Complete {{ order.title }} (₦{{ order.amount_naira|floatformat:0|intcomma }}) &rarr;
+                        {% blocktrans with title=order.title|auto_tr amount=order.amount_naira|floatformat:0|intcomma %}Complete {{ title }} (₦{{ amount }}) &rarr;{% endblocktrans %}
                     </a>
                     {% endfor %}
                 </div>
             </div>
         </div>
-        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" aria-label="Dismiss banner" title="Dismiss banner" onclick="fetch('{% url 'payments:dismiss_prepaid_banner' %}', {headers:{'X-Requested-With':'XMLHttpRequest'}}).then(() => { document.getElementById('prepaidEmployerBannerCard')?.remove(); });"></button>
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" aria-label="{% trans 'Dismiss banner' %}" title="{% trans 'Dismiss banner' %}" onclick="fetch('{% url 'payments:dismiss_prepaid_banner' %}', {headers:{'X-Requested-With':'XMLHttpRequest'}}).then(() => { document.getElementById('prepaidEmployerBannerCard')?.remove(); });"></button>
     </div>
     {% endif %}
 
@@ -106,7 +106,7 @@
             <div>
                 <div class="fw-semibold" style="color:#991B1B;">{% trans "CAC Verification Declined" %}</div>
                 <div class="small" style="color:#991B1B;">
-                    {% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "Your CAC credentials could not be validated." %}{% endif %}
+                    {% if profile.rejection_reason %}{{ profile.rejection_reason|auto_tr }}{% else %}{% trans "Your CAC credentials could not be validated." %}{% endif %}
                     <a href="{% url 'employer:profile' %}" style="color:#991B1B;font-weight:600;text-decoration:underline;">{% trans "Upload updated CAC proof →" %}</a>
                 </div>
             </div>
@@ -183,7 +183,7 @@
                         <tr style="border-bottom:1px solid var(--vng-border);">
                             <td class="py-2 fw-semibold" style="color:var(--vng-ink);">{{ check.full_name }}</td>
                             <td class="py-2">
-                                <span class="badge bg-light text-dark">{{ check.get_check_type_display }}</span>
+                                <span class="badge bg-light text-dark">{{ check.get_check_type_display|auto_tr }}</span>
                             </td>
                             <td class="py-2">
                                 {% if check.status == 'completed' %}
@@ -342,17 +342,17 @@
                             {{ active_subscription.plan.name }}
                         </div>
                         <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
-                            <span class="badge bg-success">Active</span>
+                            <span class="badge bg-success">{% trans "Active" %}</span>
                             {% if active_subscription.plan.has_unlimited_checks %}
                                 <span class="small text-muted">{% trans "Unlimited checks" %}</span>
                             {% else %}
                                 <span class="small text-muted">
-                                    {{ active_subscription.checks_used }} / {{ active_subscription.plan.check_limit }} checks used ({{ entitlement_info.remaining|default:0 }} remaining)
+                                    {% blocktrans with used=active_subscription.checks_used limit=active_subscription.plan.check_limit rem=entitlement_info.remaining|default:0 %}{{ used }} / {{ limit }} checks used ({{ rem }} remaining){% endblocktrans %}
                                 </span>
                             {% endif %}
                             {% if active_subscription.days_remaining is not None %}
                                 <span class="small text-muted">
-                                    · {{ active_subscription.days_remaining }} day{{ active_subscription.days_remaining|pluralize }} remaining
+                                    · {% blocktrans count days=active_subscription.days_remaining %}{{ days }} day remaining{% plural %}{{ days }} days remaining{% endblocktrans %}
                                 </span>
                             {% endif %}
                         </div>

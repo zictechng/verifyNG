@@ -1146,8 +1146,40 @@ class DossierCheckoutView(LoginRequiredMixin, View):
             )
             return redirect('reports:detail', reference_number=reference_number)
 
+        elif payment_method == 'flutterwave':
+            try:
+                from django.urls import reverse
+                from payments.flutterwave_services import initialize_flutterwave_service_checkout
+                from reports.models import EvidenceDossier, generate_dossier_tracking_id
+                tracking_id = generate_dossier_tracking_id()
+                EvidenceDossier.objects.create(
+                    tracking_id=tracking_id,
+                    report=report,
+                    user=request.user,
+                    amount_paid=dossier_price,
+                    payment_method='flutterwave',
+                    payment_status='pending',
+                )
+                res = initialize_flutterwave_service_checkout(
+                    request.user,
+                    'police_dossier',
+                    dossier_price,
+                    callback_url=request.build_absolute_uri(reverse('payments:flutterwave_callback')),
+                    metadata={
+                        'service': 'police_dossier',
+                        'report_ref': report.reference_number,
+                        'tracking_id': tracking_id,
+                    },
+                )
+                return redirect(res['authorization_url'])
+            except Exception as e:
+                logger.error("Failed to initialize dossier Flutterwave checkout for %s: %s", reference_number, e)
+                messages.error(request, f"Unable to initialize payment: {e}")
+                return redirect('reports:detail', reference_number=reference_number)
+
         else:
             try:
+                from django.urls import reverse
                 from payments.services import initialize_service_checkout
                 from reports.models import EvidenceDossier, generate_dossier_tracking_id
                 tracking_id = generate_dossier_tracking_id()
@@ -1164,6 +1196,7 @@ class DossierCheckoutView(LoginRequiredMixin, View):
                     service='police_dossier',
                     tier='standard',
                     amount_naira=dossier_price,
+                    callback_url=request.build_absolute_uri(reverse('payments:callback')),
                     metadata={
                         'service': 'police_dossier',
                         'report_ref': report.reference_number,

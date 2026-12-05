@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n  notification_tags %}
+{% load static i18n notification_tags currency_tags %}
 
 {% block title %}Certificate {{ certificate.certificate_id }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -31,9 +31,9 @@
 
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
             <div>
-                <span class="vng-badge-trust mb-2">{{ site_config.site_name|default:"VerifyNG" }} Certificate</span>
+                <span class="vng-badge-trust mb-2">{% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}{{ site_name }} Certificate{% endblocktrans %}</span>
                 <h1 class="h4 fw-bold mb-1 font-monospace">{{ certificate.certificate_id }}</h1>
-                <p class="small text-muted mb-0">{{ certificate.get_check_level_display }}</p>
+                <p class="small text-muted mb-0">{{ certificate.get_check_level_display|auto_tr }}</p>
             </div>
             <div class="text-md-end">
                 {% if is_valid %}
@@ -60,7 +60,7 @@
             </div>
             <div class="col-sm-6">
                 <div class="small text-muted mb-1">{% trans "Check Level" %}</div>
-                <div class="fw-semibold">{{ certificate.get_check_level_display }}</div>
+                <div class="fw-semibold">{{ certificate.get_check_level_display|auto_tr }}</div>
             </div>
             <div class="col-sm-6">
                 <div class="small text-muted mb-1">{% trans "Status" %}</div>
@@ -89,7 +89,7 @@
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                Download Official Certificate PDF
+                {% trans "Download Official Certificate PDF" %}
             </a>
         </div>
         {% elif certificate.status == 'pending' %}
@@ -111,7 +111,7 @@
                 </div>
                 <div class="text-muted small">
                     {% if certificate.is_monitoring_valid %}
-                        <span class="text-success fw-semibold">{% trans "✓ Subscribed &amp; Covered" %}</span> &bull; Enrolled in live monitoring through {{ certificate.monitoring_expires_at|date:"d M Y" }}.
+                        <span class="text-success fw-semibold">{% trans "✓ Subscribed &amp; Covered" %}</span> &bull; {% blocktrans with exp=certificate.monitoring_expires_at|date:"d M Y" %}Enrolled in live monitoring through {{ exp }}.{% endblocktrans %}
                     {% elif certificate.in_grace_period %}
                         <span class="text-warning fw-semibold">{% blocktrans with days=certificate.grace_days_remaining %}30-Day Window Active ({{ days }} days left){% endblocktrans %}</span> &bull; {% trans "Add this certificate to the Update Service to keep it searchable online beyond 30 days." %}
                     {% else %}
@@ -148,7 +148,7 @@
         {% endif %}
 
         <!-- ========================================== -->
-            Officer Actions — only visible to officers and superusers
+            {% trans "Officer Actions — only visible to officers and superusers" %}
         <!-- ========================================== -->
         {% if is_officer %}
         <hr class="my-4">

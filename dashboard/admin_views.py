@@ -5236,8 +5236,22 @@ class AdminExchangeRatesView(SuperAdminRequiredMixin, View):
     def get(self, request):
         from payments.models import ExchangeRate
         from payments.currency_config import COUNTRY_CURRENCY_MAP, CURRENCY_NAMES
+        try:
+            from core.countries import AFRICAN_COUNTRIES
+            country_names = dict(AFRICAN_COUNTRIES)
+        except Exception:
+            country_names = {}
 
-        rates = ExchangeRate.objects.all().order_by('target_currency')
+        currency_countries = {}
+        for cc, info in COUNTRY_CURRENCY_MAP.items():
+            code = info['code']
+            currency_countries.setdefault(code, []).append(country_names.get(cc, cc))
+
+        rates = list(ExchangeRate.objects.all().order_by('target_currency'))
+        for r in rates:
+            r.currency_name = CURRENCY_NAMES.get(r.target_currency, r.target_currency)
+            r.countries_display = ', '.join(sorted(currency_countries.get(r.target_currency, [])))
+
         seen = {}
         for info in COUNTRY_CURRENCY_MAP.values():
             code = info['code']
@@ -5254,6 +5268,15 @@ class AdminExchangeRatesView(SuperAdminRequiredMixin, View):
         from decimal import Decimal, InvalidOperation
         from django.core.cache import cache
         from payments.models import ExchangeRate
+
+        if request.POST.get('action') == 'sync_live':
+            try:
+                from payments.tasks import sync_live_exchange_rates
+                updated = sync_live_exchange_rates()
+                messages.success(request, f"Synced {updated} live exchange rate(s) from open.er-api.com.")
+            except Exception as exc:
+                messages.error(request, f"Live exchange rate sync failed: {exc}")
+            return redirect('admin_portal:exchange_rates')
 
         target_currency = (request.POST.get('target_currency') or '').strip().upper()
         rate_raw = (request.POST.get('rate') or '').strip()

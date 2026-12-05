@@ -1,6 +1,6 @@
 
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n currency_tags %}
 
 {% block title %}{{ upload.original_filename }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
@@ -20,14 +20,14 @@
             {% else %}
                 <span class="badge bg-secondary">{% trans "Pending" %}</span>
             {% endif %}
-            <span class="small text-muted">Uploaded {{ upload.created_at|date:"d M Y, H:i" }}</span>
-            <span class="small text-muted">{{ upload.processed_count }} / {{ upload.row_count }} rows processed</span>
+            <span class="small text-muted">{% trans "Uploaded" %} {{ upload.created_at|date:"d M Y, H:i" }}</span>
+            <span class="small text-muted">{% blocktrans with proc=upload.processed_count total=upload.row_count %}{{ proc }} / {{ total }} rows processed{% endblocktrans %}</span>
         </div>
     </div>
 
     {% if upload.status == 'failed' and upload.error_summary %}
     <div class="alert alert-danger mb-4" style="border-radius:var(--vng-radius-md);">
-        <strong>{% trans "Error:" %}</strong> {{ upload.error_summary }}
+        <strong>{% trans "Error:" %}</strong> {{ upload.error_summary|auto_tr }}
     </div>
     {% endif %}
 
@@ -100,7 +100,7 @@
                 <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-vng-outline btn-sm">{% trans "← Previous" %}</a>
             {% endif %}
             <span class="btn btn-sm disabled" style="color:var(--vng-muted);">
-                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                {% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}
             </span>
             {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}" class="btn btn-vng-outline btn-sm">{% trans "Next →" %}</a>
@@ -110,8 +110,8 @@
 
         {% else %}
         <div class="text-center py-5 text-muted">
-            <div class="fw-semibold mb-1">No rows found</div>
-            <div class="small">Rows will appear here once the file is processed.</div>
+            <div class="fw-semibold mb-1">{% trans "No rows found" %}</div>
+            <div class="small">{% trans "Rows will appear here once the file is processed." %}</div>
         </div>
         {% endif %}
     </div>

@@ -205,3 +205,60 @@ def verify_pending_transaction(self, reference: str):
     except Exception as exc:
         logger.warning("verify_pending_transaction failed (ref=%s): %s", reference, exc)
         raise self.retry(exc=exc)
+
+
+def sync_live_exchange_rates() -> int:
+    """
+    Fetch live NGN -> target currency rates from open.er-api.com and update
+    non-overridden ExchangeRate records for all currencies in COUNTRY_CURRENCY_MAP.
+    """
+    import requests
+    from decimal import Decimal
+    from django.core.cache import cache
+    from .models import ExchangeRate
+    from .currency_config import COUNTRY_CURRENCY_MAP
+
+    resp = requests.get("https://open.er-api.com/v6/latest/NGN", timeout=15)
+    resp.raise_for_status()
+    payload = resp.json()
+    if payload.get("result") != "success":
+        raise RuntimeError(f"Exchange rate API returned error: {payload}")
+
+    rates_map = payload.get("rates") or {}
+    target_codes = {
+        info["code"]
+        for info in COUNTRY_CURRENCY_MAP.values()
+        if info.get("code") and info["code"] != "NGN"
+    }
+
+    updated = 0
+    for code in sorted(target_codes):
+        raw_rate = rates_map.get(code)
+        if not raw_rate:
+            continue
+        existing = ExchangeRate.objects.filter(target_currency=code).first()
+        if existing and existing.is_manual_override:
+            continue
+        ExchangeRate.objects.update_or_create(
+            target_currency=code,
+            defaults={
+                "rate": Decimal(str(raw_rate)),
+                "source": "open.er-api.com",
+                "is_manual_override": False,
+            },
+        )
+        cache.delete(f"fx_rate:NGN:{code}")
+        updated += 1
+    return updated
+
+
+@shared_task(name='payments.tasks.sync_exchange_rates_task')
+def sync_exchange_rates_task():
+    """Periodic Celery task to keep indicative NGN exchange rates fresh."""
+    try:
+        updated = sync_live_exchange_rates()
+        logger.info("Synced %d live NGN exchange rates from open.er-api.com.", updated)
+        return {"updated": updated}
+    except Exception as exc:
+        logger.warning("sync_exchange_rates_task failed: %s", exc)
+        return {"error": str(exc)}

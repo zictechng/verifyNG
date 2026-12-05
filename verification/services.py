@@ -831,10 +831,11 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
     tbl_cell_st = ParagraphStyle('TCell', fontName='Helvetica', fontSize=8.5, leading=12, textColor=colors.HexColor('#1f2937'))
     tbl_pass_st = ParagraphStyle('TPass', fontName='Helvetica-Bold', fontSize=8.5, leading=12, alignment=2, textColor=colors.HexColor('#006D5B'))
 
+    from django.utils.translation import gettext as _
     # 1. Top Header
     header_tbl = Table([
-        [Paragraph('VerifyNG', brand_st), Paragraph('TRUSTPASS&trade; VERIFICATION CERTIFICATE', right_title)],
-        [Paragraph('National Public Trust &amp; Identity Safety Platform', sub_brand), Paragraph('Official Background Vetting Credential', right_sub)]
+        [Paragraph('VerifyNG', brand_st), Paragraph(_('TRUSTPASS&trade; VERIFICATION CERTIFICATE'), right_title)],
+        [Paragraph(_('National Public Trust &amp; Identity Safety Platform'), sub_brand), Paragraph(_('Official Background Vetting Credential'), right_sub)]
     ], colWidths=[100*mm, 82*mm])
     header_tbl.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP'), ('BOTTOMPADDING', (0,0), (-1,-1), 0)]))
     story.append(header_tbl)
@@ -842,7 +843,8 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
     story.append(HRFlowable(width='100%', thickness=2, color=colors.HexColor('#006D5B'), spaceAfter=3.5*mm))
 
     # 2. Status Banner
-    status_text = f"STATUS: {certificate.get_status_display().upper()} &bull; FORMAL VETTING CREDENTIAL ISSUED"
+    status_disp = _(certificate.get_status_display()).upper()
+    status_text = _("STATUS: %(status)s &bull; FORMAL VETTING CREDENTIAL ISSUED") % {'status': status_disp}
     status_p = Paragraph(f"<b>{status_text}</b>", ParagraphStyle('Stat', fontName='Helvetica-Bold', fontSize=9.5, leading=12, alignment=1, textColor=colors.HexColor('#006D5B')))
     status_tbl = Table([[status_p]], colWidths=[182*mm])
     status_tbl.setStyle(TableStyle([
@@ -855,16 +857,16 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
     story.append(Spacer(1, 4*mm))
 
     # 3. Certificate Summary Grid
-    story.append(Paragraph('1. CERTIFICATE IDENTIFICATION', sec_hdr_st))
+    story.append(Paragraph(_('1. CERTIFICATE IDENTIFICATION'), sec_hdr_st))
     story.append(Spacer(1, 1.5*mm))
 
     issued_str = certificate.issued_at.strftime('%d %B %Y') if certificate.issued_at else '—'
-    expires_str = certificate.expires_at.strftime('%d %B %Y') if certificate.expires_at else '1 Year From Issue'
+    expires_str = certificate.expires_at.strftime('%d %B %Y') if certificate.expires_at else _('1 Year From Issue')
 
     cert_grid = Table([
-        [Paragraph('CERTIFICATE REFERENCE', lbl_st), Paragraph('CHECK LEVEL', lbl_st)],
-        [Paragraph(certificate.certificate_id, mono_st), Paragraph(certificate.get_check_level_display(), val_bold)],
-        [Paragraph('DATE ISSUED', lbl_st), Paragraph('VALID UNTIL', lbl_st)],
+        [Paragraph(_('CERTIFICATE REFERENCE'), lbl_st), Paragraph(_('CHECK LEVEL'), lbl_st)],
+        [Paragraph(certificate.certificate_id, mono_st), Paragraph(_(certificate.get_check_level_display()), val_bold)],
+        [Paragraph(_('DATE ISSUED'), lbl_st), Paragraph(_('VALID UNTIL'), lbl_st)],
         [Paragraph(issued_str, val_st), Paragraph(expires_str, val_st)],
     ], colWidths=[91*mm, 91*mm])
     cert_grid.setStyle(TableStyle([
@@ -876,15 +878,15 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
     story.append(Spacer(1, 4*mm))
 
     # 4. Candidate Personal Details (Identity Binding)
-    story.append(Paragraph('2. CANDIDATE IDENTITY &amp; EMPLOYMENT SCOPE', sec_hdr_st))
+    story.append(Paragraph(_('2. CANDIDATE IDENTITY &amp; EMPLOYMENT SCOPE'), sec_hdr_st))
     story.append(Spacer(1, 1.5*mm))
 
     cand_grid = Table([
-        [Paragraph('CANDIDATE FULL NAME', lbl_st), Paragraph('NATIONAL ID (NIN)', lbl_st)],
+        [Paragraph(_('CANDIDATE FULL NAME'), lbl_st), Paragraph(_('NATIONAL ID (NIN)'), lbl_st)],
         [Paragraph(certificate.subject.name, val_bold), Paragraph(nin_str, val_bold)],
-        [Paragraph('DATE OF BIRTH', lbl_st), Paragraph('GENDER / LOCATION', lbl_st)],
-        [Paragraph(dob_str, val_st), Paragraph(f"{gender_str} &bull; {city_state}", val_st)],
-        [Paragraph('POSITION / JOB ROLE APPLIED', lbl_st), Paragraph('SPONSORING ORGANIZATION / EMPLOYER', lbl_st)],
+        [Paragraph(_('DATE OF BIRTH'), lbl_st), Paragraph(_('GENDER / LOCATION'), lbl_st)],
+        [Paragraph(dob_str, val_st), Paragraph(f"{_(gender_str)} &bull; {city_state}", val_st)],
+        [Paragraph(_('POSITION / JOB ROLE APPLIED'), lbl_st), Paragraph(_('SPONSORING ORGANIZATION / EMPLOYER'), lbl_st)],
         [Paragraph(job_role, val_bold), Paragraph(employer_name, val_st)],
     ], colWidths=[91*mm, 91*mm])
     cand_grid.setStyle(TableStyle([
@@ -896,21 +898,21 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
     story.append(Spacer(1, 4*mm))
 
     # 5. Clearance Findings Breakdown (DBS Standard)
-    story.append(Paragraph('3. VETTING REGISTRY FINDINGS &amp; DISCLOSURE', sec_hdr_st))
+    story.append(Paragraph(_('3. VETTING REGISTRY FINDINGS &amp; DISCLOSURE'), sec_hdr_st))
     story.append(Spacer(1, 1.5*mm))
 
     is_enhanced = (certificate.check_level == 'enhanced')
-    barred_result = 'NO BARRED RECORD' if is_enhanced else 'NOT REQUESTED (STANDARD)'
+    barred_result = _('NO BARRED RECORD') if is_enhanced else _('NOT REQUESTED (STANDARD)')
 
     findings_data = [
-        [Paragraph('Vetting Component / Database Checked', tbl_hdr_st), Paragraph('Finding &amp; Clearance Result', tbl_hdr_st)],
-        [Paragraph('<b>National Identity &amp; Biometric Registry</b><br/><font size="7" color="#6b7280">NIN record validation and identity document check</font>', tbl_cell_st),
-         Paragraph('VERIFIED &amp; MATCHED', tbl_pass_st)],
-        [Paragraph('<b>Workplace Conduct &amp; Malpractice Registry</b><br/><font size="7" color="#6b7280">Disciplinary records, gross misconduct, and employee dismissal flags</font>', tbl_cell_st),
-         Paragraph('NO ADVERSE RECORD', tbl_pass_st)],
-        [Paragraph('<b>Financial Crime &amp; Fraud Blacklist</b><br/><font size="7" color="#6b7280">Public watchlists, embezzlement reports, and commercial fraud records</font>', tbl_cell_st),
-         Paragraph('NONE RECORDED', tbl_pass_st)],
-        [Paragraph('<b>Vulnerable Groups &amp; Barred List Check</b><br/><font size="7" color="#6b7280">Statutory check for regulated childcare, healthcare, and education roles</font>', tbl_cell_st),
+        [Paragraph(_('Vetting Component / Database Checked'), tbl_hdr_st), Paragraph(_('Finding &amp; Clearance Result'), tbl_hdr_st)],
+        [Paragraph(f"<b>{_('National Identity &amp; Biometric Registry')}</b><br/><font size=\"7\" color=\"#6b7280\">{_('NIN record validation and identity document check')}</font>", tbl_cell_st),
+         Paragraph(_('VERIFIED &amp; MATCHED'), tbl_pass_st)],
+        [Paragraph(f"<b>{_('Workplace Conduct &amp; Malpractice Registry')}</b><br/><font size=\"7\" color=\"#6b7280\">{_('Disciplinary records, gross misconduct, and employee dismissal flags')}</font>", tbl_cell_st),
+         Paragraph(_('NO ADVERSE RECORD'), tbl_pass_st)],
+        [Paragraph(f"<b>{_('Financial Crime &amp; Fraud Blacklist')}</b><br/><font size=\"7\" color=\"#6b7280\">{_('Public watchlists, embezzlement reports, and commercial fraud records')}</font>", tbl_cell_st),
+         Paragraph(_('NONE RECORDED'), tbl_pass_st)],
+        [Paragraph(f"<b>{_('Vulnerable Groups &amp; Barred List Check')}</b><br/><font size=\"7\" color=\"#6b7280\">{_('Statutory check for regulated childcare, healthcare, and education roles')}</font>", tbl_cell_st),
          Paragraph(barred_result, tbl_pass_st if is_enhanced else tbl_cell_st)],
     ]
 
@@ -930,15 +932,15 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
     story.append(Spacer(1, 4*mm))
 
     # 6. Verification QR, Officer Seal & Digital Sign-off
-    story.append(Paragraph('4. AUTHENTICITY VERIFICATION &amp; OFFICIAL SEAL', sec_hdr_st))
+    story.append(Paragraph(_('4. AUTHENTICITY VERIFICATION &amp; OFFICIAL SEAL'), sec_hdr_st))
     story.append(Spacer(1, 1.5*mm))
 
     verif_text = Paragraph(
-        f"<b>Official Online Verification:</b><br/>"
-        f"Scan the QR code or verify directly on the platform at:<br/>"
+        f"<b>{_('Official Online Verification:')}</b><br/>"
+        f"{_('Scan the QR code or verify directly on the platform at:')}<br/>"
         f"<u><font color='#006D5B'>{verif_url}</font></u><br/><br/>"
-        f"<b>Issuing Authority:</b> VerifyNG Clearance Bureau &bull; Directorate of Verification<br/>"
-        f"<b>Cryptographic Checksum:</b> <font face='Courier' size='7'>{certificate.certificate_id}-SEC-{abs(hash(certificate.certificate_id)) % 1000000:06d}</font>",
+        f"<b>{_('Issuing Authority:')}</b> {_('VerifyNG Clearance Bureau &bull; Directorate of Verification')}<br/>"
+        f"<b>{_('Cryptographic Checksum:')}</b> <font face='Courier' size='7'>{certificate.certificate_id}-SEC-{abs(hash(certificate.certificate_id)) % 1000000:06d}</font>",
         ParagraphStyle('VTxt', fontName='Helvetica', fontSize=8, leading=11.5, textColor=colors.HexColor('#374151'))
     )
 
@@ -959,10 +961,12 @@ def generate_certificate_pdf_bytes(certificate, base_url: str = None) -> bytes:
 
     # 7. Statutory Disclaimer
     disclaimer_text = Paragraph(
-        "<b>STATUTORY NOTICE:</b> This certificate is an authoritative record disclosure issued in accordance with VerifyNG "
-        "vetting standards at the stated issue date. It confirms that the individual above was screened against verified public records "
-        "and employer registries. Any unauthorized alteration, forgery, or digital tampering with this credential constitutes a federal "
-        "offense under the Cybercrimes Act and relevant criminal statutes. To re-verify validity, use the secure link above.",
+        f"<b>{_('STATUTORY NOTICE:')}</b> " + _(
+            "This certificate is an authoritative record disclosure issued in accordance with VerifyNG "
+            "vetting standards at the stated issue date. It confirms that the individual above was screened against verified public records "
+            "and employer registries. Any unauthorized alteration, forgery, or digital tampering with this credential constitutes a federal "
+            "offense under the Cybercrimes Act and relevant criminal statutes. To re-verify validity, use the secure link above."
+        ),
         ParagraphStyle('Disc', fontName='Helvetica', fontSize=6.5, leading=8.5, textColor=colors.HexColor('#6b7280'))
     )
     story.append(disclaimer_text)

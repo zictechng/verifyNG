@@ -41,7 +41,22 @@ def _build_flw_callback_url() -> str:
     return f"{get_dynamic_base_url()}/payments/flutterwave/callback/"
 
 
-def initialize_flutterwave_transaction(user, plan: Plan) -> dict:
+def _resolve_flw_charge(amount_naira, default_currency: str, country_code: str = 'NG') -> tuple[str, str]:
+    """
+    Resolve Flutterwave charge amount & currency for the user's selected country.
+    Falls back to (amount_naira, default_currency) for NG or when no rate exists.
+    """
+    cc = (country_code or 'NG').strip().upper()
+    if cc and cc != 'NG':
+        from payments.currency_service import convert_ngn_to_indicative_local
+        converted = convert_ngn_to_indicative_local(amount_naira, cc)
+        if converted and converted.get('amount') and converted['amount'] > 0:
+            rounded = round(float(converted['amount']), 2)
+            return str(rounded), converted['currency_code']
+    return str(amount_naira), default_currency
+
+
+def initialize_flutterwave_transaction(user, plan: Plan, callback_url: str = None, country_code: str = 'NG') -> dict:
     """Initialize a Flutterwave Standard checkout for a subscription Plan."""
     if not is_flutterwave_configured():
         raise RuntimeError("Flutterwave is not configured yet. Please add FLUTTERWAVE_SECRET_KEY to .env.")
@@ -56,11 +71,12 @@ def initialize_flutterwave_transaction(user, plan: Plan) -> dict:
         status='pending',
     )
 
+    charge_amount, charge_currency = _resolve_flw_charge(plan.price_naira, plan.currency, country_code)
     payload = {
         'tx_ref': reference,
-        'amount': str(plan.price_naira),
-        'currency': plan.currency,
-        'redirect_url': _build_flw_callback_url(),
+        'amount': charge_amount,
+        'currency': charge_currency,
+        'redirect_url': callback_url or _build_flw_callback_url(),
         'customer': {
             'email': user.email,
             'name': user.get_full_name() or user.username,
@@ -100,7 +116,7 @@ def initialize_flutterwave_transaction(user, plan: Plan) -> dict:
     return {'authorization_url': link, 'reference': reference}
 
 
-def initialize_flutterwave_service_checkout(user, service_key: str, amount_naira: int, metadata: dict = None) -> dict:
+def initialize_flutterwave_service_checkout(user, service_key: str, amount_naira: int, metadata: dict = None, callback_url: str = None, country_code: str = 'NG') -> dict:
     """Initialize a Flutterwave Pay-As-You-Go checkout for a platform service."""
     if not is_flutterwave_configured():
         raise RuntimeError("Flutterwave is not configured yet. Please add FLUTTERWAVE_SECRET_KEY to .env.")
@@ -119,11 +135,12 @@ def initialize_flutterwave_service_checkout(user, service_key: str, amount_naira
         paystack_response={'metadata': meta},
     )
 
+    charge_amount, charge_currency = _resolve_flw_charge(amount_naira, 'NGN', country_code)
     payload = {
         'tx_ref': reference,
-        'amount': str(amount_naira),
-        'currency': 'NGN',
-        'redirect_url': _build_flw_callback_url(),
+        'amount': charge_amount,
+        'currency': charge_currency,
+        'redirect_url': callback_url or _build_flw_callback_url(),
         'customer': {
             'email': user.email,
             'name': user.get_full_name() or user.username,

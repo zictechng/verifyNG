@@ -86,6 +86,18 @@ def site_configuration(request):
 
         ctx['display_country'] = display_country
         ctx['display_currency'] = get_currency_for_country(display_country)
+
+        try:
+            from core.countries import AFRICAN_COUNTRIES
+            country_names = dict(AFRICAN_COUNTRIES)
+        except Exception:
+            country_names = {}
+        choices = []
+        for cc, info in COUNTRY_CURRENCY_MAP.items():
+            cname = country_names.get(cc, cc)
+            choices.append((cc, f"{cname} ({info['code']} {info['symbol']})"))
+        choices.sort(key=lambda x: (0 if x[0] == 'NG' else 1, x[1]))
+        ctx['country_currency_choices'] = choices
     except Exception:
         ctx['display_country'] = 'NG'
         ctx['display_currency'] = {'code': 'NGN', 'symbol': '₦', 'decimals': 2, 'position': 'prefix'}

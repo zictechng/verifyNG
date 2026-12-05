@@ -61,14 +61,17 @@ def normalize_identifier(identifier_type: str, raw_value: str) -> str:
         # 23480... (13 digits)
         elif digits.startswith('234') and len(digits) == 13:
             return digits
+        # International / Pan-African E.164 (7 to 15 digits)
+        elif 7 <= len(digits) <= 15:
+            return digits
         else:
-            raise ValueError("Phone number does not match standard Nigerian length or prefix format.")
+            raise ValueError("Phone number must be a valid local or international number (7 to 15 digits).")
 
     elif identifier_type == 'nin':
-        digits = re.sub(r'\s', '', cleaned)
-        if len(digits) == 11 and digits.isdigit():
-            return digits
-        raise ValueError("NIN must be exactly 11 digits.")
+        stripped = re.sub(r'[\s\-]', '', cleaned).upper()
+        if 6 <= len(stripped) <= 25 and stripped.isalnum():
+            return stripped
+        raise ValueError("National ID / NIN must be 6 to 25 alphanumeric characters.")
 
     elif identifier_type == 'bvn':
         digits = re.sub(r'\s', '', cleaned)
@@ -83,14 +86,14 @@ def normalize_identifier(identifier_type: str, raw_value: str) -> str:
         raise ValueError("Bank account number must be exactly 10 digits.")
 
     elif identifier_type == 'cac':
-        stripped = CAC_DELIMITERS_REGEX.sub('', cleaned).upper()
+        stripped = re.sub(r'[\s().\-_/]', '', cleaned).upper()
         # If numeric-only (e.g. '1234567'), normalize to standard Nigerian company prefix 'RC'
         if stripped.isdigit() and 4 <= len(stripped) <= 12:
             return f"RC{stripped}"
-        # If prefixed (e.g. 'RC123456', 'BN987654')
-        if CAC_SCHEMES_REGEX.match(stripped):
+        # If prefixed (e.g. 'RC123456', 'BN987654') or Pan-African corporate reg (e.g. CPR/2021/12345, 2019/123456/07, SN.DKR.2021.B.12345)
+        if CAC_SCHEMES_REGEX.match(stripped) or (4 <= len(stripped) <= 25 and stripped.isalnum()):
             return stripped
-        raise ValueError("CAC registration number does not match recognized Nigerian registration formats (e.g., RC, BN, IT, LLP).")
+        raise ValueError("Corporate registration number must be 4 to 25 alphanumeric characters (e.g., RC123456, CPR/2021/12345, 2019/123456/07).")
 
     elif identifier_type == 'email':
         lowered = cleaned.lower()

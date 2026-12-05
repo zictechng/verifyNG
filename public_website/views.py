@@ -1,5 +1,6 @@
 # public_website/views.py
 import logging
+import secrets
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -454,11 +455,14 @@ def help_support(request):
                 f"Public ID: {request.user.public_id}"
             )
 
-        email_subject = f"[{config.site_name}] {category}: {subject or 'New Support Inquiry'}"
-        submitted_at = timezone.now().strftime('%d %b %Y, %I:%M %p UTC')
+        now_utc = timezone.now()
+        ticket_id = f"SUP-{now_utc.strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
+        email_subject = f"[{config.site_name}] [{ticket_id}] {category}: {subject or 'New Support Inquiry'}"
+        submitted_at = now_utc.strftime('%d %b %Y, %I:%M %p UTC')
 
         # 1. Render Admin Notification
         html_body, text_body = render_email('support_inquiry', {
+            'ticket_id': ticket_id,
             'sender_name': name,
             'sender_email': email,
             'category': category,
@@ -503,8 +507,9 @@ def help_support(request):
             with translation.override(ack_lang):
                 translated_category = _(category)
                 translated_subject_line = translate_dynamic_text(subject, target_lang=ack_lang) if subject else _("N/A")
-                ack_subject = _("[%(site)s] Support Request Received: %(category)s") % {
+                ack_subject = _("[%(site)s] [%(ticket)s] Support Request Received: %(category)s") % {
                     'site': config.site_name,
+                    'ticket': ticket_id,
                     'category': translated_category,
                 }
                 ack_html, ack_text = render_email('generic_notification', {
@@ -514,6 +519,7 @@ def help_support(request):
                         f"<p>{_('Thank you for contacting %(site)s Support.') % {'site': config.site_name}}</p>"
                         f"<p>{_('We have received your inquiry regarding <strong>%(category)s</strong>. Our support team will review your message and reply directly to this email address (%(email)s) shortly.') % {'category': translated_category, 'email': email}}</p>"
                         f'<div style="background:#f5f5f7;border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px;color:#444;">'
+                        f'<strong style="color:#1d1d1f;">{_("Ticket ID:")}</strong> <strong>{ticket_id}</strong><br>'
                         f'<strong style="color:#1d1d1f;">{_("Subject:")}</strong> {translated_subject_line}<br>'
                         f'<strong style="color:#1d1d1f;">{_("Reference Time:")}</strong> {submitted_at}'
                         f'</div>'
@@ -543,12 +549,12 @@ def help_support(request):
         if not admin_sent:
             messages.warning(
                 request,
-                _("Your request was received by our portal, but automated email relay was slow. You may also reach us directly at %(email)s.") % {'email': admin_support_email}
+                _("Your request (Ticket ID: %(ticket)s) was received by our portal, but automated email relay was slow. You may also reach us directly at %(email)s.") % {'ticket': ticket_id, 'email': admin_support_email}
             )
         else:
             messages.success(
                 request,
-                _("Your support request has been submitted successfully! Our support team will review it and get back to you shortly.")
+                _("Your support request (Ticket ID: %(ticket)s) has been submitted successfully! Our support team will review it and get back to you shortly.") % {'ticket': ticket_id}
             )
         return redirect('help')
 

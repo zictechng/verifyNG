@@ -314,11 +314,13 @@ def service_checkout_execute(request, service_key):
 
     from payments.services import initialize_service_checkout
     try:
+        from django.urls import reverse
         checkout_data = initialize_service_checkout(
             user=request.user,
             service=service_key,
             tier=tier,
             amount_naira=amount,
+            callback_url=request.build_absolute_uri(reverse('payments:callback')),
             metadata={
                 'service': service_key,
                 'tier': tier,
@@ -459,7 +461,12 @@ def checkout(request, plan_slug):
         return redirect('payments:my_subscription')
 
     try:
-        result = initialize_transaction(request.user, plan)
+        from django.urls import reverse
+        result = initialize_transaction(
+            request.user,
+            plan,
+            callback_url=request.build_absolute_uri(reverse('payments:callback')),
+        )
     except RuntimeError as exc:
         logger.error("checkout initialize_transaction failed: %s", exc)
         messages.error(request, "We could not connect to the payment gateway. Please try again.")
@@ -782,14 +789,13 @@ def payment_callback(request):
         details={'reference': reference, 'plan_name': transaction.plan.name if transaction.plan else ''},
     )
 
-    # If this payment was for a certificate query, route to the cert result view
-    if success and request.session.get('pending_cert_query', {}).get('transaction_reference') == reference:
-        return redirect('verification:certificate_query_result')
-
-    if success and not transaction.plan:
-        payg_redirect = _route_payg_success(request, transaction)
-        if payg_redirect:
-            return payg_redirect
+    if success:
+        request.session['payment_success'] = {
+            'order_name': transaction.plan.localized_name if transaction.plan else ((transaction.paystack_response or {}).get('data', {}).get('metadata', {}).get('service') or 'Service'),
+            'amount_naira': int(transaction.amount_naira),
+            'reference': transaction.reference or transaction.paystack_reference,
+        }
+        return redirect('payments:payment_success')
 
     if not success:
         messages.error(
@@ -978,9 +984,15 @@ def flutterwave_checkout(request, plan_slug):
     if plan.is_free:
         return redirect('payments:checkout', plan_slug=plan_slug)
 
+    from django.urls import reverse
     from payments.flutterwave_services import initialize_flutterwave_transaction
     try:
-        res = initialize_flutterwave_transaction(request.user, plan)
+        res = initialize_flutterwave_transaction(
+            request.user,
+            plan,
+            callback_url=request.build_absolute_uri(reverse('payments:flutterwave_callback')),
+            country_code=request.COOKIES.get('vng_display_country', 'NG'),
+        )
         return redirect(res['authorization_url'])
     except Exception as exc:
         messages.error(request, str(exc))
@@ -997,8 +1009,15 @@ def flutterwave_service_checkout(request, service_key):
         messages.error(request, "Invalid or free service selected.")
         return redirect('payments:plans')
 
+    from django.urls import reverse
     try:
-        res = initialize_flutterwave_service_checkout(request.user, service_key, price)
+        res = initialize_flutterwave_service_checkout(
+            request.user,
+            service_key,
+            price,
+            callback_url=request.build_absolute_uri(reverse('payments:flutterwave_callback')),
+            country_code=request.COOKIES.get('vng_display_country', 'NG'),
+        )
         return redirect(res['authorization_url'])
     except Exception as exc:
         messages.error(request, str(exc))

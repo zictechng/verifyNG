@@ -404,6 +404,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'payments.tasks.check_subscription_and_merchant_expirations',
         'schedule': crontab(hour=2, minute=30),  # 02:30 UTC every day
     },
+    'sync-exchange-rates-daily': {
+        'task': 'payments.tasks.sync_exchange_rates_task',
+        'schedule': crontab(hour=3, minute=0),   # 03:00 UTC every day
+    },
 }
 
 

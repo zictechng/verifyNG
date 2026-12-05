@@ -1,8 +1,8 @@
 
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n currency_tags %}
 
-{% block title %}Team Invitation | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Team Invitation" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-5" style="max-width:520px;">
@@ -21,7 +21,7 @@
             <line x1="9" y1="9" x2="15" y2="15"/>
         </svg>
         <h2 class="h6 fw-bold mb-2">{% trans "Invitation Not Valid" %}</h2>
-        <p class="text-muted small mb-3">{{ error }}</p>
+        <p class="text-muted small mb-3">{{ error|auto_tr }}</p>
         <a href="/" class="btn btn-vng-outline btn-sm">{% trans "Go to Homepage" %}</a>
     </div>
 
@@ -44,10 +44,10 @@
 
         <dl class="row small mb-4">
             <dt class="col-5 text-muted fw-normal">{% trans "Role" %}</dt>
-            <dd class="col-7 fw-semibold">{{ invite.get_team_role_display }}</dd>
+            <dd class="col-7 fw-semibold">{{ invite.get_team_role_display|auto_tr }}</dd>
 
             <dt class="col-5 text-muted fw-normal">{% trans "Invited by" %}</dt>
-            <dd class="col-7">{% if invite.invited_by %}{{ invite.invited_by.get_full_name|default:invite.invited_by.username }}{% else %}{{ site_config.site_name|default:"VerifyNG" }} Admin{% endif %}</dd>
+            <dd class="col-7">{% if invite.invited_by %}{{ invite.invited_by.get_full_name|default:invite.invited_by.username }}{% else %}{{ site_config.site_name|default:"VerifyNG" }} {% trans "Admin" %}{% endif %}</dd>
 
             <dt class="col-5 text-muted fw-normal">{% trans "Expires" %}</dt>
             <dd class="col-7">{{ invite.expires_at|date:"d M Y, H:i" }}</dd>

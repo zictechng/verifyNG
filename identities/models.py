@@ -36,7 +36,7 @@ class Identifier(models.Model):
         ('nin', 'NIN Hash'),
         ('bvn', 'BVN Hash'),
         ('account', 'Bank Account'),
-        ('cac', 'CAC/RC Number'),
+        ('cac', 'Business Reg. / CAC / RC'),
         ('email', 'Email Address'),
         ('plate_vin', 'Vehicle Plate / VIN Number'),
         ('property_ref', 'Land / Title / C of O Number'),

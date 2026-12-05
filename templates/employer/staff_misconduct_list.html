@@ -1,8 +1,8 @@
 
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n currency_tags %}
 
-{% block title %}Filed Misconduct Reports | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Filed Misconduct Reports" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -17,7 +17,7 @@
         <div class="d-flex gap-2">
             <a href="{% url 'employer:staff_misconduct_report' %}" class="btn btn-danger d-inline-flex align-items-center gap-1 shadow-sm">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                File Misconduct Report
+                {% trans "File Misconduct Report" %}
             </a>
         </div>
     </div>
@@ -91,7 +91,7 @@
                             </td>
                             <td>
                                 <div class="fw-semibold text-dark">{{ report.target_subject.name|default:"Staff Member" }}</div>
-                                <div class="small text-muted text-truncate" style="max-width:260px;">{{ report.title }}</div>
+                                <div class="small text-muted text-truncate" style="max-width:260px;">{{ report.title|auto_tr }}</div>
                             </td>
                             <td class="text-muted">{{ report.incident_date|default:"Not specified" }}</td>
                             <td>
@@ -106,7 +106,7 @@
                                 {% elif report.state == 'rejected' %}
                                     <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">{% trans "Dismissed" %}</span>
                                 {% else %}
-                                    <span class="badge bg-light text-dark border px-2 py-1">{{ report.get_state_display }}</span>
+                                    <span class="badge bg-light text-dark border px-2 py-1">{{ report.get_state_display|auto_tr }}</span>
                                 {% endif %}
                             </td>
                             <td class="text-muted">{{ report.created_at|date:"d M Y" }}</td>
@@ -138,21 +138,21 @@
                         {% elif report.state == 'resolved' %}
                             <span class="badge bg-success-subtle text-success border border-success border-opacity-25" style="font-size:11px;">{% trans "Resolved" %}</span>
                         {% else %}
-                            <span class="badge bg-light text-dark border" style="font-size:11px;">{{ report.get_state_display }}</span>
+                            <span class="badge bg-light text-dark border" style="font-size:11px;">{{ report.get_state_display|auto_tr }}</span>
                         {% endif %}
                     </div>
 
                     <div class="fw-bold mb-1" style="font-size:14.5px;color:var(--vng-ink);">
-                        {{ report.target_subject.name|default:"Staff Member" }}
+                        {% if report.target_subject.name %}{{ report.target_subject.name }}{% else %}{% trans "Staff Member" %}{% endif %}
                     </div>
                     <div class="small text-muted mb-2 text-truncate">
-                        {{ report.title }}
+                        {{ report.title|auto_tr }}
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-light-subtle small text-muted">
-                        <span>Incident: {{ report.incident_date|default:"Not specified" }}</span>
+                        <span>{% trans "Incident:" %} {% if report.incident_date %}{{ report.incident_date }}{% else %}{% trans "Not specified" %}{% endif %}</span>
                         <span class="fw-semibold text-primary d-inline-flex align-items-center gap-1">
-                            Details
+                            {% trans "Details" %}
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </span>
                     </div>
@@ -173,7 +173,7 @@
                 {% endif %}
             </div>
             <span class="small text-muted">
-                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                {% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}
             </span>
             <div>
                 {% if page_obj.has_next %}
@@ -195,9 +195,9 @@
             <h5 class="fw-bold mb-1">{% trans "No Misconduct Reports Found" %}</h5>
             <p class="small text-muted mb-3" style="max-width:380px;margin:0 auto;">
                 {% if search_query or status_filter %}
-                    No reports match your current search or filter criteria. Try resetting the filters.
+                    {% trans "No reports match your current search or filter criteria. Try resetting the filters." %}
                 {% else %}
-                    Your organization has not filed any workplace misconduct or integrity reports yet.
+                    {% trans "Your organization has not filed any workplace misconduct or integrity reports yet." %}
                 {% endif %}
             </p>
             <div>

@@ -218,27 +218,26 @@ class DashboardIndexView(LoginRequiredMixin, TemplateView):
 
 class WhoCheckedMeForm(django_forms.Form):
     nin = django_forms.CharField(
-        label='Your NIN (11 digits)',
-        max_length=11,
-        min_length=11,
+        label='Your National ID / NIN',
+        max_length=25,
+        min_length=6,
         widget=django_forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': '12345678901',
+            'placeholder': 'e.g. 12345678901 or GHA-123456789-0',
             'autocomplete': 'off',
-            'inputmode': 'numeric',
-            'pattern': r'\d{11}',
         }),
         error_messages={
-            'required': 'Please enter your NIN.',
-            'min_length': 'NIN must be exactly 11 digits.',
-            'max_length': 'NIN must be exactly 11 digits.',
+            'required': 'Please enter your National ID / NIN.',
+            'min_length': 'National ID / NIN must be at least 6 characters.',
+            'max_length': 'National ID / NIN must be at most 25 characters.',
         }
     )
 
     def clean_nin(self):
         nin = self.cleaned_data['nin'].strip()
-        if not nin.isdigit() or len(nin) != 11:
-            raise django_forms.ValidationError('NIN must be exactly 11 digits (numbers only).')
+        cleaned = re.sub(r'[\s\-]', '', nin)
+        if not (6 <= len(cleaned) <= 25 and cleaned.isalnum()):
+            raise django_forms.ValidationError('National ID / NIN must be 6 to 25 alphanumeric characters.')
         return nin
 
 

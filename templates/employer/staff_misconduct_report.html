@@ -1,8 +1,8 @@
 
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n currency_tags %}
 
-{% block title %}Report Staff Misconduct | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Report Staff Misconduct" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -114,11 +114,11 @@
                     this.errors.staffName = '';
                     let valid = true;
                     if (!this.certId.trim()) {
-                        this.errors.certId = 'Please enter the Staff Clearance Certificate ID.';
+                        this.errors.certId = '{% trans "Please enter the Staff Clearance Certificate ID." %}';
                         valid = false;
                     }
                     if (!this.staffName.trim()) {
-                        this.errors.staffName = 'Please enter the staff member\'s full legal name.';
+                        this.errors.staffName = `{% trans "Please enter the staff member's full legal name." %}`;
                         valid = false;
                     }
                     if (valid) {
@@ -128,7 +128,7 @@
                 validateStep2() {
                     this.errors.allegation = '';
                     if (!this.allegation.trim() || this.allegation.trim().length < 30) {
-                        this.errors.allegation = 'Please provide a factual statement of at least 30 characters.';
+                        this.errors.allegation = '{% trans "Please provide a factual statement of at least 30 characters." %}';
                         return false;
                     }
                     this.step = 3;
@@ -137,7 +137,7 @@
                 validateStep3() {
                     this.errors.evidenceFile = '';
                     if (!this.fileName) {
-                        this.errors.evidenceFile = 'Please attach at least one verifiable documentary proof file.';
+                        this.errors.evidenceFile = '{% trans "Please attach at least one verifiable documentary proof file." %}';
                         return false;
                     }
                     this.step = 4;
@@ -192,12 +192,12 @@
                             <h5 class="fw-bold mb-0">{% trans "Staff Member & Clearance Certificate" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            Specify the employee and their {{ site_config.site_name|default:"VerifyNG" }} Clearance Certificate ID. This ensures the incident is correctly linked to their platform record.
+                            {% blocktrans with site=site_config.site_name|default:"VerifyNG" %}Specify the employee and their {{ site }} Clearance Certificate ID. This ensures the incident is correctly linked to their platform record.{% endblocktrans %}
                         </p>
 
                         <!-- Certificate ID -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold" for="certificate_id">Staff Clearance Certificate ID <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold" for="certificate_id">{% trans "Staff Clearance Certificate ID" %} <span class="text-danger">*</span></label>
                             <input type="text" name="certificate_id" id="certificate_id" 
                                    class="form-control font-monospace text-uppercase" 
                                    :class="{'is-invalid': errors.certId}"
@@ -205,12 +205,12 @@
                                    x-model="certId" 
                                    @input="errors.certId = ''">
                             <div class="invalid-feedback d-block" x-show="errors.certId" x-text="errors.certId" x-cloak></div>
-                            <div class="form-text" x-show="!errors.certId">Enter the 16-character certificate ID from the staff member's {{ site_config.site_name|default:"VerifyNG" }} certificate.</div>
+                            <div class="form-text" x-show="!errors.certId">{% blocktrans with site=site_config.site_name|default:"VerifyNG" %}Enter the 16-character certificate ID from the staff member's {{ site }} certificate.{% endblocktrans %}</div>
                         </div>
                         <!-- Staff Full Name & Job Role -->
                         <div class="row g-3 mb-4">
                             <div class="col-sm-6">
-                                <label class="form-label small fw-semibold" for="staff_name">Staff Full Legal Name <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold" for="staff_name">{% trans "Staff Full Legal Name" %} <span class="text-danger">*</span></label>
                                 <input type="text" name="staff_name" id="staff_name" 
                                        class="form-control" 
                                        :class="{'is-invalid': errors.staffName}"
@@ -246,30 +246,30 @@
 
                         <!-- Misconduct Categories Cards -->
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold">Misconduct Category <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold">{% trans "Misconduct Category" %} <span class="text-danger">*</span></label>
                             <div class="row g-2">
                                 <div class="col-sm-6">
                                     <div class="p-3 vng-category-card" :class="category === 'theft' ? 'selected' : ''" @click="category = 'theft'">
-                                        <div class="fw-bold small text-dark">💰 Financial Theft & Misappropriation</div>
-                                        <div class="small text-muted">Cash diversion, unremitted sales, POS manipulation.</div>
+                                        <div class="fw-bold small text-dark">💰 {% trans "Financial Theft & Misappropriation" %}</div>
+                                        <div class="small text-muted">{% trans "Cash diversion, unremitted sales, POS manipulation." %}</div>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="p-3 vng-category-card" :class="category === 'absconded' ? 'selected' : ''" @click="category = 'absconded'">
-                                        <div class="fw-bold small text-dark">🚗 Absconded with Assets / Vehicle</div>
-                                        <div class="small text-muted">Fled with delivery vehicle, company laptop, or client goods.</div>
+                                        <div class="fw-bold small text-dark">🚗 {% trans "Absconded with Assets / Vehicle" %}</div>
+                                        <div class="small text-muted">{% trans "Fled with delivery vehicle, company laptop, or client goods." %}</div>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="p-3 vng-category-card" :class="category === 'inventory' ? 'selected' : ''" @click="category = 'inventory'">
-                                        <div class="fw-bold small text-dark">📦 Inventory Diversion / Warehouse Loss</div>
-                                        <div class="small text-muted">Unexplained stock shortage, off-book sales.</div>
+                                        <div class="fw-bold small text-dark">📦 {% trans "Inventory Diversion / Warehouse Loss" %}</div>
+                                        <div class="small text-muted">{% trans "Unexplained stock shortage, off-book sales." %}</div>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="p-3 vng-category-card" :class="category === 'forgery' ? 'selected' : ''" @click="category = 'forgery'">
-                                        <div class="fw-bold small text-dark">📝 Falsification of Invoices / Records</div>
-                                        <div class="small text-muted">Fake vendor receipts, forged signatures.</div>
+                                        <div class="fw-bold small text-dark">📝 {% trans "Falsification of Invoices / Records" %}</div>
+                                        <div class="small text-muted">{% trans "Fake vendor receipts, forged signatures." %}</div>
                                     </div>
                                 </div>
                             </div>
@@ -290,7 +290,7 @@
 
                         <!-- Factual Statement -->
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold" for="allegation">Factual Chronological Statement <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold" for="allegation">{% trans "Factual Chronological Statement" %} <span class="text-danger">*</span></label>
                             <textarea name="allegation" id="allegation" rows="4" 
                                       class="form-control" 
                                       :class="{'is-invalid': errors.allegation}"
@@ -298,7 +298,7 @@
                                       x-model="allegation" 
                                       @input="if (allegation.trim().length >= 30) errors.allegation = ''"></textarea>
                             <div class="invalid-feedback d-block" x-show="errors.allegation" x-text="errors.allegation" x-cloak></div>
-                            <div class="form-text small" x-show="!errors.allegation">Minimum 30 characters. Subjective insults or hearsay will be rejected by compliance.</div>
+                            <div class="form-text small" x-show="!errors.allegation">{% trans "Minimum 30 characters. Subjective insults or hearsay will be rejected by compliance." %}</div>
                         </div>
                         <!-- Step 2 Navigation -->
                         <div class="d-flex justify-content-between">
@@ -318,12 +318,12 @@
                             <h5 class="fw-bold mb-0">{% trans "Mandatory Documentary Evidence" %}</h5>
                         </div>
                         <p class="small text-muted mb-4">
-                            To ensure legal protection for both your company and {{ site_config.site_name|default:"VerifyNG" }}, you must attach verifiable documentary proof.
+                            {% blocktrans with site=site_config.site_name|default:"VerifyNG" %}To ensure legal protection for both your company and {{ site }}, you must attach verifiable documentary proof.{% endblocktrans %}
                         </p>
 
                         <!-- Evidence Document Type -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold" for="evidence_doc_type">Document Category <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold" for="evidence_doc_type">{% trans "Document Category" %} <span class="text-danger">*</span></label>
                             <select name="evidence_doc_type" id="evidence_doc_type" class="form-select" x-model="docType">
                                 <option value="internal_query">{% trans "Internal Disciplinary Query & Verdict Letter" %}</option>
                                 <option value="police_extract">{% trans "Police Report / First Information Report (FIR)" %}</option>
@@ -334,7 +334,7 @@
 
                         <!-- File Upload Drop Zone with Click & Ripple Effect -->
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold">Upload Document Proof (PDF, PNG, JPG — Max 10 MB) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold">{% trans "Upload Document Proof (PDF, PNG, JPG — Max 10 MB)" %} <span class="text-danger">*</span></label>
                             <div class="vng-dropzone-misconduct" 
                                  tabindex="0" 
                                  role="button" 
@@ -358,8 +358,8 @@
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                                             </div>
                                         </div>
-                                        <div class="fw-semibold small text-dark mb-1">Drag &amp; drop or click to upload documentary evidence</div>
-                                        <div class="text-muted small">PDF, PNG, JPG, DOC (Up to 10 MB)</div>
+                                        <div class="fw-semibold small text-dark mb-1">{% trans "Drag & drop or click to upload documentary evidence" %}</div>
+                                        <div class="text-muted small">{% trans "PDF, PNG, JPG, DOC (Up to 10 MB)" %}</div>
                                     </div>
                                 </template>
                                 <template x-if="fileName">
@@ -417,20 +417,20 @@
 
                         <!-- Natural Justice Notice -->
                         <div class="alert alert-warning small mb-4">
-                            <strong>{% trans "7-Day Natural Justice Notice:" %}</strong> Upon submission, {{ site_config.site_name|default:"VerifyNG" }} compliance will review your documentary proof. Once validated, the staff member will receive an automated 7-day notice allowing them to review the allegation and provide counter-evidence before any permanent public flag is displayed on their certificate.
+                            <strong>{% trans "7-Day Natural Justice Notice:" %}</strong> {% blocktrans with site=site_config.site_name|default:"VerifyNG" %}Upon submission, {{ site }} compliance will review your documentary proof. Once validated, the staff member will receive an automated 7-day notice allowing them to review the allegation and provide counter-evidence before any permanent public flag is displayed on their certificate.{% endblocktrans %}
                         </div>
 
                         <!-- Legal Warranties Checkboxes -->
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" name="warrant_truth" id="warrant_truth" x-model="warrantTruth" required>
                             <label class="form-check-label small" for="warrant_truth">
-                                <strong>{% trans "Warranty of Truth:" %}</strong> I warrant under penalty of platform suspension and legal liability that this report represents verifiable workplace facts and is not submitted with malicious intent or personal grudge.
+                                <strong>{% trans "Warranty of Truth:" %}</strong> {% trans "I warrant under penalty of platform suspension and legal liability that this report represents verifiable workplace facts and is not submitted with malicious intent or personal grudge." %}
                             </label>
                         </div>
                         <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" name="indemnify_platform" id="indemnify_platform" x-model="indemnify" required>
                             <label class="form-check-label small" for="indemnify_platform">
-                                <strong>{% trans "Employer Indemnity Agreement:" %}</strong> My company warrants that it holds original documentary evidence supporting this report and agrees to fully indemnify {{ site_config.site_name|default:"VerifyNG" }} against any third-party claims or damages resulting from this submission.
+                                <strong>{% trans "Employer Indemnity Agreement:" %}</strong> {% blocktrans with site=site_config.site_name|default:"VerifyNG" %}My company warrants that it holds original documentary evidence supporting this report and agrees to fully indemnify {{ site }} against any third-party claims or damages resulting from this submission.{% endblocktrans %}
                             </label>
                         </div>
 
@@ -446,7 +446,7 @@
                             </div>
                             <div class="text-end mt-2" x-show="!warrantTruth || !indemnify" x-cloak>
                                 <span class="text-muted small">
-                                    <i class="bi bi-info-circle me-1"></i>Please check both legal warranty declarations above to submit.
+                                    <i class="bi bi-info-circle me-1"></i>{% trans "Please check both legal warranty declarations above to submit." %}
                                 </span>
                             </div>
                         </div>

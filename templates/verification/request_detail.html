@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load i18n  notification_tags %}
+{% load i18n notification_tags currency_tags %}
 {% load static %}
 
 {% block title %}Verification {{ verification_request.reference_number }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -38,8 +38,8 @@
             </div>
             <h1 class="h3 fw-bold mt-2 mb-1" style="color:var(--vng-ink);">{{ verification_request.target_subject.name }}</h1>
             <p class="text-muted mb-0">
-                <span class="badge bg-light text-dark border">{{ verification_request.target_subject.get_type_display }}</span>
-                <span class="ms-1">{{ verification_request.get_verification_type_display }}</span>
+                <span class="badge bg-light text-dark border">{{ verification_request.target_subject.get_type_display|auto_tr }}</span>
+                <span class="ms-1">{{ verification_request.get_verification_type_display|auto_tr }}</span>
             </p>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -113,7 +113,7 @@
 
                     <a href="{% url 'verification:report' verification_request.reference_number %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                        Official Report PDF &rarr;
+                        {% trans "Official Report PDF" %} &rarr;
                     </a>
                 </div>
                 {% endwith %}
@@ -124,7 +124,7 @@
                     <div class="mb-4">
                         <h6 class="small fw-bold text-uppercase text-muted letter-spacing-1 mb-2">{% trans "Executive Findings Summary" %}</h6>
                         <div class="p-3 rounded-3" style="background:#F8FAFC;border:1px solid #E2E8F0;font-size:0.95rem;line-height:1.6;color:#1E293B;">
-                            {{ verification_request.result.summary|linebreaks }}
+                            {{ verification_request.result.summary|auto_tr|linebreaks }}
                         </div>
                     </div>
 
@@ -178,9 +178,9 @@
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top text-muted">
-                        <span>Assessed by {{ site_config.site_name|default:"VerifyNG" }} Compliance Officer ID #VNG-OFF-{{ verification_request.result.verified_by.id|default:"001" }}</span>
+                        <span>{% blocktrans with site=site_config.site_name|default:"VerifyNG" oid=verification_request.result.verified_by.id|default:"001" %}Assessed by {{ site }} Compliance Officer ID #VNG-OFF-{{ oid }}{% endblocktrans %}</span>
                         <a href="{% url 'verification:report' verification_request.reference_number %}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-decoration-none">
-                            Open Printable View &rarr;
+                            {% trans "Open Printable View" %} &rarr;
                         </a>
                     </div>
                 </div>
@@ -201,23 +201,23 @@
                         <dd class="col-sm-8 fw-bold" style="color:var(--vng-ink);">{{ verification_request.target_subject.name }}</dd>
 
                         <dt class="col-sm-4 text-muted">{% trans "Target Type:" %}</dt>
-                        <dd class="col-sm-8">{{ verification_request.target_subject.get_type_display }}</dd>
+                        <dd class="col-sm-8">{{ verification_request.target_subject.get_type_display|auto_tr }}</dd>
 
                         <dt class="col-sm-4 text-muted">{% trans "Verification Category:" %}</dt>
-                        <dd class="col-sm-8"><span class="badge bg-light text-dark border">{{ verification_request.get_verification_type_display }}</span></dd>
+                        <dd class="col-sm-8"><span class="badge bg-light text-dark border">{{ verification_request.get_verification_type_display|auto_tr }}</span></dd>
 
                         <dt class="col-sm-4 text-muted">{% trans "Date Submitted:" %}</dt>
                         <dd class="col-sm-8">{{ verification_request.created_at|date:"M j, Y, H:i" }}</dd>
 
                         {% if verification_request.user_requirements %}
-                        <dt class="col-sm-4 text-muted">Context &amp; Requirements:</dt>
+                        <dt class="col-sm-4 text-muted">{% trans "Context & Requirements:" %}</dt>
                         <dd class="col-sm-8 p-3 rounded-2" style="background:#F8FAFC;border:1px solid #E2E8F0;font-size:0.92rem;line-height:1.6;color:#1E293B;">
                             {{ verification_request.user_requirements|linebreaks }}
                         </dd>
                         {% elif verification_request.notes and not verification_request.result %}
-                        <dt class="col-sm-4 text-muted">Context &amp; Requirements:</dt>
+                        <dt class="col-sm-4 text-muted">{% trans "Context & Requirements:" %}</dt>
                         <dd class="col-sm-8 p-3 rounded-2" style="background:#F8FAFC;border:1px solid #E2E8F0;font-size:0.92rem;line-height:1.6;color:#1E293B;">
-                            {{ verification_request.notes|linebreaks }}
+                            {{ verification_request.notes|auto_tr|linebreaks }}
                         </dd>
                         {% endif %}
 
@@ -234,7 +234,7 @@
                                         </span>
                                         <div class="text-truncate" style="max-width:280px;">
                                             <span class="small fw-semibold text-dark text-truncate d-block" title="{{ doc.document_name }}">{{ doc.document_name }}</span>
-                                            <span class="text-muted" style="font-size:0.75rem;">{{ doc.formatted_size }} &bull; Uploaded {{ doc.uploaded_at|date:"M j, Y" }}</span>
+                                            <span class="text-muted" style="font-size:0.75rem;">{{ doc.formatted_size }} &bull; {% trans "Uploaded" %} {{ doc.uploaded_at|date:"M j, Y" }}</span>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
@@ -286,7 +286,7 @@
                     <p class="text-muted small mb-3">{% trans "This verification request is waiting in queue. Claiming it marks it" %} <strong>{% trans "In Progress" %}</strong> {% trans "and assigns it to your workspace." %}</p>
                     <form method="post" action="{% url 'verification:officer_claim' verification_request.reference_number %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-primary btn-sm px-4">Claim This Request &rarr;</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4">{% trans "Claim This Request" %} &rarr;</button>
                     </form>
 
                     {% elif verification_request.status == 'in_progress' %}
@@ -336,7 +336,7 @@
                                 {{ resolution_form.details_json }}
 
                                 <button type="submit" class="btn btn-success btn-sm w-100 py-2 fw-semibold">
-                                    Save Findings &amp; Mark Completed &rarr;
+                                    {% trans "Save Findings & Mark Completed" %} &rarr;
                                 </button>
                             </form>
                         </div>
@@ -363,7 +363,7 @@
                     </div>
 
                     {% else %}
-                    <p class="text-muted small mb-0">{% trans "This request is in a terminal state (" %}<strong>{{ verification_request.get_status_display }}</strong>{% trans ") and requires no further action." %}</p>
+                    <p class="text-muted small mb-0">{% trans "This request is in a terminal state (" %}<strong>{{ verification_request.get_status_display|auto_tr }}</strong>{% trans ") and requires no further action." %}</p>
                     {% endif %}
 
                 </div>
@@ -390,7 +390,7 @@
                         {% endif %}
                     </dd>
                     <dt class="col-5 text-muted">{% trans "Scope:" %}</dt>
-                    <dd class="col-7 fw-semibold">{{ verification_request.get_verification_type_display }}</dd>
+                    <dd class="col-7 fw-semibold">{{ verification_request.get_verification_type_display|auto_tr }}</dd>
                     <dt class="col-5 text-muted">{% trans "Target Entity:" %}</dt>
                     <dd class="col-7">{{ verification_request.target_subject.name }}</dd>
                     <dt class="col-5 text-muted">{% trans "Submitted By:" %}</dt>
@@ -406,15 +406,15 @@
                 <div class="fw-bold mb-1" style="color:#166534;">{% trans "Official Verification Report Ready" %}</div>
                 <p class="small text-muted mb-3">{% trans "A certified, printable verification report has been issued for this request." %}</p>
                 <a href="{% url 'verification:report' verification_request.reference_number %}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm w-100 py-2 fw-semibold">
-                    View &amp; Print Official Report &rarr;
+                    {% trans "View & Print Official Report" %} &rarr;
                 </a>
             </div>
             {% endif %}
 
             <div class="vng-card p-4">
-                <h6 class="small fw-bold text-muted text-uppercase mb-2">Notice &amp; Disclaimer</h6>
+                <h6 class="small fw-bold text-muted text-uppercase mb-2">{% trans "Notice & Disclaimer" %}</h6>
                 <p class="small text-muted mb-0" style="line-height:1.5;">
-                    This is an independent {{ site_config.site_name|default:"VerifyNG" }} due-diligence report based on authoritative registries. It establishes factual verification findings for transactions, employment, and investment due diligence.
+                    {% blocktrans with site=site_config.site_name|default:"VerifyNG" %}This is an independent {{ site }} due-diligence report based on authoritative registries. It establishes factual verification findings for transactions, employment, and investment due diligence.{% endblocktrans %}
                 </p>
             </div>
         </div>

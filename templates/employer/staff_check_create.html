@@ -1,10 +1,10 @@
 
 {% extends 'public/base.html' %}
-{% load i18n %}
+{% load i18n currency_tags %}
 {% load static %}
 {% load humanize %}
 
-{% block title %}New Staff Check | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "New Staff Check" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -35,7 +35,7 @@
             <div class="alert alert-success alert-dismissible fade show shadow-sm d-flex align-items-center justify-content-between py-2.5 px-3 mb-3" role="alert" style="border-radius:10px; font-size:0.9rem;">
                 <div class="d-flex align-items-center gap-2">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <span>Payment Successful! Your payment Reference {{ prepaid_reference }} for Staff Background Check has been confirmed. You may now proceed with your request.</span>
+                    <span>{% blocktrans with ref=prepaid_reference %}Payment Successful! Your payment Reference {{ ref }} for Staff Background Check has been confirmed. You may now proceed with your request.{% endblocktrans %}</span>
                 </div>
                 <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}" style="font-size:0.8rem;"></button>
             </div>
@@ -83,8 +83,8 @@
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold" for="check_type">{% trans "Check Level" %} <span class="text-danger">*</span></label>
                         <select id="check_type" name="check_type" class="form-select" onchange="updatePriceDisplay(this.value)">
-                            <option value="standard" {% if form_data.check_type != 'enhanced' %}selected{% endif %}>Standard Check — ₦{{ price_standard|floatformat:0|intcomma }}</option>
-                            <option value="enhanced" {% if form_data.check_type == 'enhanced' %}selected{% endif %}>Enhanced Check — ₦{{ price_enhanced|floatformat:0|intcomma }}</option>
+                            <option value="standard" {% if form_data.check_type != 'enhanced' %}selected{% endif %}>{% blocktrans with price=price_standard|floatformat:0|intcomma %}Standard Check — ₦{{ price }}{% endblocktrans %}</option>
+                            <option value="enhanced" {% if form_data.check_type == 'enhanced' %}selected{% endif %}>{% blocktrans with price=price_enhanced|floatformat:0|intcomma %}Enhanced Check — ₦{{ price }}{% endblocktrans %}</option>
                         </select>
                         <div class="form-text">{% trans "Standard: identity + fraud records. Enhanced: full background." %}</div>
                     </div>
@@ -109,12 +109,12 @@
                         <div class="flex-grow-1">
                             <h5 class="fw-bold mb-1" style="color:#92400E;font-size:1.05rem;">{% trans "Subscription or Single Check Required" %}</h5>
                             <p class="mb-3" style="color:#78350F;font-size:.9rem;line-height:1.5;">
-                                {% trans "Your organization requires an active subscription or single-check payment to run a" %} <strong>{{ check_type|title }}</strong> {% trans "staff background investigation." %}
+                                {% trans "Your organization requires an active subscription or single-check payment to run a" %} <strong>{{ check_type|title|auto_tr }}</strong> {% trans "staff background investigation." %}
                             </p>
 
                             {% if user_balance and user_balance > 0 and user_balance < selected_price %}
                             <div class="alert alert-info py-2 px-3 mb-2 rounded-3 small text-start" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF;">
-                                <strong>{% trans "Account Balance Applied:" %}</strong> ₦{{ user_balance|floatformat:0|intcomma }} will be deducted from your account. You only need to pay the remaining <strong>₦{{ topup_needed|floatformat:0|intcomma }}</strong> {% trans "via Paystack." %}
+                                <strong>{% trans "Account Balance Applied:" %}</strong> {% blocktrans with bal=user_balance|floatformat:0|intcomma %}₦{{ bal }} will be deducted from your account. You only need to pay the remaining{% endblocktrans %} <strong>₦{{ topup_needed|floatformat:0|intcomma }}</strong> {% trans "via Paystack." %}
                             </div>
                             {% endif %}
 
@@ -122,15 +122,15 @@
                                 <button type="submit" name="action" value="payg" class="btn btn-primary fw-bold px-3 py-2 shadow-sm d-inline-flex align-items-center justify-content-center gap-2" style="border-radius:9999px;font-size:.875rem;">
                                     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                                     {% if user_balance and user_balance >= selected_price %}
-                                        <span>Unlock Check using ₦{{ selected_price|floatformat:0|intcomma }} Account Balance &rarr;</span>
+                                        <span>{% blocktrans with price=selected_price|floatformat:0|intcomma %}Unlock Check using ₦{{ price }} Account Balance &rarr;{% endblocktrans %}</span>
                                     {% elif user_balance and user_balance > 0 %}
-                                        <span>Pay ₦{{ topup_needed|floatformat:0|intcomma }} via Paystack &amp; Run Check &rarr;</span>
+                                        <span>{% blocktrans with topup=topup_needed|floatformat:0|intcomma %}Pay ₦{{ topup }} via Paystack & Run Check &rarr;{% endblocktrans %}</span>
                                     {% else %}
-                                        <span>Pay ₦{{ selected_price|floatformat:0|intcomma }} via Paystack &amp; Run Check &rarr;</span>
+                                        <span>{% blocktrans with price=selected_price|floatformat:0|intcomma %}Pay ₦{{ price }} via Paystack & Run Check &rarr;{% endblocktrans %}</span>
                                     {% endif %}
                                 </button>
                                 <a href="{% url 'payments:plans' %}" class="btn btn-outline-dark fw-semibold px-3 py-2 text-center" style="border-radius:9999px;font-size:.875rem;">
-                                    View Monthly Packages &rarr;
+                                    {% trans "View Monthly Packages" %} &rarr;
                                 </a>
                             </div>
                         </div>

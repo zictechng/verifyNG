@@ -29,7 +29,7 @@ def get_fresh_exchange_rate(target_currency: str, max_age_hours: int = 24) -> Op
         return None if cached == '__NONE__' else Decimal(str(cached))
 
     rate_obj = ExchangeRate.objects.filter(base_currency='NGN', target_currency=code).first()
-    if not rate_obj or not rate_obj.is_fresh(max_age_hours=max_age_hours) or rate_obj.rate <= 0:
+    if not rate_obj or rate_obj.rate <= 0:
         cache.set(cache_key, '__NONE__', timeout=300)
         return None
 

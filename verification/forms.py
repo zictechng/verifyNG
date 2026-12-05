@@ -375,7 +375,7 @@ class CertificateApplyForm(forms.Form):
                 return normalize_identifier('phone', val)
             except ValueError:
                 raise forms.ValidationError(
-                    "Invalid Nigerian phone number. Must be 11 digits starting with 0 or international +234 format."
+                    "Invalid phone number. Enter a valid local or international number (e.g. 08012345678, +233..., +254...)."
                 )
         return val
 

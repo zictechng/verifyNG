@@ -1,15 +1,15 @@
 
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n currency_tags %}
 
-{% block title %}Check — {{ check.full_name }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Check" %} — {{ check.full_name }} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
     <div class="mb-4">
         <a href="{% url 'employer:staff_check_list' %}" class="small text-muted text-decoration-none">{% trans "← Back to Staff Checks" %}</a>
         <h1 class="h3 fw-bold mt-2 mb-1">{{ check.full_name }}</h1>
-        <p class="text-muted small">Ref: {{ check.id|stringformat:"s"|slice:":8"|upper }}</p>
+        <p class="text-muted small">{% trans "Ref:" %} {{ check.id|stringformat:"s"|slice:":8"|upper }}</p>
     </div>
 
     <div class="row g-4">
@@ -36,7 +36,7 @@
 
                 <dl class="row mb-0">
                     <dt class="col-sm-4 text-muted fw-normal small">{% trans "Check level" %}</dt>
-                    <dd class="col-sm-8">{{ check.get_check_type_display }}</dd>
+                    <dd class="col-sm-8">{{ check.get_check_type_display|auto_tr }}</dd>
 
                     <dt class="col-sm-4 text-muted fw-normal small">{% trans "Purpose" %}</dt>
                     <dd class="col-sm-8">{{ check.purpose|default:"—" }}</dd>
@@ -45,7 +45,7 @@
                     <dd class="col-sm-8">{{ check.phone_number|default:"—" }}</dd>
 
                     <dt class="col-sm-4 text-muted fw-normal small">{% trans "NIN" %}</dt>
-                    <dd class="col-sm-8">{% if check.nin_hash %}Provided (hashed){% else %}—{% endif %}</dd>
+                    <dd class="col-sm-8">{% if check.nin_hash %}{% trans "Provided (hashed)" %}{% else %}—{% endif %}</dd>
 
                     <dt class="col-sm-4 text-muted fw-normal small">{% trans "Email" %}</dt>
                     <dd class="col-sm-8">{{ check.email|default:"—" }}</dd>
@@ -70,22 +70,22 @@
                 <div class="alert alert-danger d-flex gap-3 align-items-start mb-3">
                     <span style="font-size:1.4rem;">⚠️</span>
                     <div>
-                        <div class="fw-semibold">{{ check.fraud_flags }} fraud report{{ check.fraud_flags|pluralize }} found</div>
-                        <div class="small">This person has published fraud allegations on the {{ site_config.site_name|default:"VerifyNG" }} platform.</div>
+                        <div class="fw-semibold">{% blocktrans count cnt=check.fraud_flags %}{{ cnt }} fraud report found{% plural %}{{ cnt }} fraud reports found{% endblocktrans %}</div>
+                        <div class="small">{% blocktrans with site=site_config.site_name|default:"VerifyNG" %}This person has published fraud allegations on the {{ site }} platform.{% endblocktrans %}</div>
                     </div>
                 </div>
                 {% else %}
                 <div class="alert alert-success d-flex gap-3 align-items-start mb-3">
                     <span style="font-size:1.4rem;">✅</span>
                     <div>
-                        <div class="fw-semibold">No fraud flags</div>
-                        <div class="small">No published fraud reports found for this person.</div>
+                        <div class="fw-semibold">{% trans "No fraud flags" %}</div>
+                        <div class="small">{% trans "No published fraud reports found for this person." %}</div>
                     </div>
                 </div>
                 {% endif %}
 
                 {% if check.result_summary %}
-                <p class="text-muted small mb-0">{{ check.result_summary }}</p>
+                <p class="text-muted small mb-0">{{ check.result_summary|auto_tr }}</p>
                 {% endif %}
             </div>
             {% elif check.status == 'pending' %}
@@ -119,16 +119,16 @@
                     {% if monitor %}
                         {% if monitor.monitor_status == 'active' %}
                         <div class="alert alert-success py-2 small mb-3">
-                            ✅ Monitoring active — last checked {{ monitor.last_checked|date:"d M Y"|default:"not yet" }}
+                            ✅ {% trans "Monitoring active — last checked" %} {% if monitor.last_checked %}{{ monitor.last_checked|date:"d M Y" }}{% else %}{% trans "not yet" %}{% endif %}
                         </div>
                         {% else %}
                         <div class="alert alert-secondary py-2 small mb-3">
-                            ⏸ Monitoring paused
+                            ⏸ {% trans "Monitoring paused" %}
                         </div>
                         {% endif %}
                     {% else %}
                         <div class="alert alert-light py-2 small mb-3 border">
-                            Not yet monitoring this person.
+                            {% trans "Not yet monitoring this person." %}
                         </div>
                     {% endif %}
                 </div>
@@ -138,7 +138,7 @@
                     id="monitor-toggle-btn"
                     data-url="{% url 'employer:monitoring_toggle' check.id %}"
                     onclick="toggleMonitor(this)">
-                    {% if monitor and monitor.monitor_status == 'active' %}Pause Monitoring{% elif monitor %}Resume Monitoring{% else %}Enable Monitoring{% endif %}
+                    {% if monitor and monitor.monitor_status == 'active' %}{% trans "Pause Monitoring" %}{% elif monitor %}{% trans "Resume Monitoring" %}{% else %}{% trans "Enable Monitoring" %}{% endif %}
                 </button>
             </div>
             {% endif %}
@@ -201,15 +201,15 @@ function toggleMonitor(btn) {
         if (data.ok) {
             const block = document.getElementById('monitor-status-block');
             if (data.monitor_status === 'active') {
-                block.innerHTML = '<div class="alert alert-success py-2 small mb-3">✅ Monitoring active — last checked not yet</div>';
-                btn.textContent = 'Pause Monitoring';
+                block.innerHTML = '<div class="alert alert-success py-2 small mb-3">✅ {% trans "Monitoring active — last checked not yet" %}</div>';
+                btn.textContent = '{% trans "Pause Monitoring" %}';
             } else {
-                block.innerHTML = '<div class="alert alert-secondary py-2 small mb-3">⏸ Monitoring paused</div>';
-                btn.textContent = 'Resume Monitoring';
+                block.innerHTML = '<div class="alert alert-secondary py-2 small mb-3">⏸ {% trans "Monitoring paused" %}</div>';
+                btn.textContent = '{% trans "Resume Monitoring" %}';
             }
         }
     })
-    .catch(() => showToast('Something went wrong. Please try again.', false));
+    .catch(() => showToast('{% trans "Something went wrong. Please try again." %}', false));
 }
 
 function cancelCheck(btn) {

@@ -32,7 +32,7 @@ def generate_reference():
     return f"VNG-{uuid.uuid4().hex[:16].upper()}"
 
 
-def initialize_transaction(user, plan: Plan) -> dict:
+def initialize_transaction(user, plan: Plan, callback_url: str = None) -> dict:
     """
     Initialize a Paystack transaction for the given user and plan.
 
@@ -62,7 +62,7 @@ def initialize_transaction(user, plan: Plan) -> dict:
         'amount': plan.price_kobo,
         'currency': plan.currency,
         'reference': reference,
-        'callback_url': _build_callback_url(),
+        'callback_url': callback_url or _build_callback_url(),
         'metadata': {
             'user_id': user.id,
             'plan_id': plan.id,

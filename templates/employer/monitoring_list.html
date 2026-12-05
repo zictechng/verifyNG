@@ -1,8 +1,8 @@
 
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n currency_tags %}
 
-{% block title %}Certificate Monitoring Services (TrustPass) | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Certificate Monitoring Services (TrustPass)" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -36,7 +36,7 @@
                         <td class="fw-semibold">{{ monitor.check_request.full_name }}</td>
                         <td>
                             <span class="badge bg-light text-dark border">
-                                {{ monitor.check_request.get_check_type_display }}
+                                {{ monitor.check_request.get_check_type_display|auto_tr }}
                             </span>
                         </td>
                         <td>

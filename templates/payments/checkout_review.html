@@ -67,10 +67,14 @@
                 {% if plan.is_free %}
                   Free
                 {% else %}
-                  ₦{{ plan.price_naira|floatformat:0|intcomma }}
-              {% with local_eq=plan.price_naira|indicative_local_price:display_country %}
-                {% if local_eq %}<div class="small text-muted fw-normal" style="font-size:.78rem;">{{ local_eq }}</div>{% endif %}
-              {% endwith %}
+                  {% with local_amt=plan.price_naira|local_formatted_price:display_country %}
+                    {% if local_amt %}
+                      {{ local_amt }}
+                      <div class="small text-muted fw-normal" style="font-size:.78rem;">(₦{{ plan.price_naira|floatformat:0|intcomma }} NGN)</div>
+                    {% else %}
+                      ₦{{ plan.price_naira|floatformat:0|intcomma }}
+                    {% endif %}
+                  {% endwith %}
                   <span class="text-muted fs-6 fw-normal">/ {{ plan.get_interval_display|lower }}</span>
                 {% endif %}
               </div>
@@ -138,7 +142,7 @@
             <tbody>
               <tr>
                 <td class="text-muted">{% trans "Subscription Subtotal" %}</td>
-                <td class="text-end fw-semibold">{% if plan.is_free %}₦0{% else %}₦{{ plan.price_naira|floatformat:0|intcomma }}{% endif %}</td>
+                <td class="text-end fw-semibold">{% if plan.is_free %}₦0{% else %}{% with local_amt=plan.price_naira|local_formatted_price:display_country %}{% if local_amt %}{{ local_amt }}{% else %}₦{{ plan.price_naira|floatformat:0|intcomma }}{% endif %}{% endwith %}{% endif %}</td>
               </tr>
               <tr>
                 <td class="text-muted">{% trans "Payment Processing Fee" %}</td>
@@ -150,10 +154,14 @@
                   {% if plan.is_free %}
                     Free (₦0)
                   {% else %}
-                    ₦{{ plan.price_naira|floatformat:0|intcomma }}
-              {% with local_eq=plan.price_naira|indicative_local_price:display_country %}
-                {% if local_eq %}<div class="small text-muted fw-normal" style="font-size:.78rem;">{{ local_eq }}</div>{% endif %}
-              {% endwith %}
+                    {% with local_amt=plan.price_naira|local_formatted_price:display_country %}
+                      {% if local_amt %}
+                        {{ local_amt }}
+                        <div class="small text-muted fw-normal" style="font-size:.78rem;">{% blocktrans with ngn=plan.price_naira|floatformat:0|intcomma %}Equivalent: ₦{{ ngn }} NGN{% endblocktrans %}</div>
+                      {% else %}
+                        ₦{{ plan.price_naira|floatformat:0|intcomma }}
+                      {% endif %}
+                    {% endwith %}
                   {% endif %}
                 </td>
               </tr>
@@ -176,7 +184,8 @@
           </div>
 
         {% else %}
-          <!-- Paid Plan: Dual Payment Tabs (Paystack vs Direct Transfer) -->
+          {% if not display_country or display_country == 'NG' %}
+          <!-- Paid Plan: Dual Payment Tabs (Online vs Direct Transfer for Nigeria) -->
           <h6 class="small fw-bold text-uppercase text-muted letter-spacing-1 mb-2">{% trans "Select Payment Method" %}</h6>
 
           <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-3 bg-light border" id="paymentMethodTabs" role="tablist">
@@ -198,14 +207,19 @@
               </button>
             </li>
           </ul>
+          {% endif %}
 
           <div class="tab-content mb-4" id="paymentMethodTabContent">
-            <!-- TAB 1: Paystack Online -->
+            <!-- TAB 1: Online Payment -->
             <div class="tab-pane fade show active" id="paystackTabPane" role="tabpanel">
               <div class="alert alert-light border small text-muted mb-3 d-flex align-items-start gap-2">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" class="flex-shrink-0 mt-0.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <div>
-                  <strong>{% trans "Instant Automated Activation:" %}</strong> {% trans "Pay with debit cards, mobile money, USSD, or direct bank transfer via Paystack or Flutterwave. Your plan will activate immediately upon payment." %}
+                  {% if not display_country or display_country == 'NG' %}
+                    <strong>{% trans "Instant Automated Activation:" %}</strong> {% trans "Pay with debit cards, mobile money, USSD, or direct bank transfer via Paystack or Flutterwave. Your plan will activate immediately upon payment." %}
+                  {% else %}
+                    <strong>{% trans "Instant Automated Activation:" %}</strong> {% with local_amt=plan.price_naira|local_formatted_price:display_country %}{% blocktrans with ngn=plan.price_naira|floatformat:0|intcomma local=local_amt %}The payment screen will show ₦{{ ngn }}, which equals about {{ local }}. Your bank or mobile money provider will automatically charge you in your local currency (<strong>{{ local }} approx.</strong>). Your service activates immediately!{% endblocktrans %}{% endwith %}
+                  {% endif %}
                 </div>
               </div>
 
@@ -216,16 +230,19 @@
                    class="btn btn-vng-primary py-3 px-3 fw-bold fs-6 shadow-sm d-flex align-items-center justify-content-center gap-2"
                    style="border-radius: 9999px;">
                   <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="flex-shrink-0"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                  <span>Pay ₦{{ plan.price_naira|floatformat:0|intcomma }} via Paystack &rarr;</span>
+                  <span>{% with local_amt=plan.price_naira|local_formatted_price:display_country %}{% if local_amt %}{% blocktrans with amt=local_amt %}Pay {{ amt }} with Card (Visa / Mastercard){% endblocktrans %}{% else %}{% with ngn=plan.price_naira|floatformat:0|intcomma %}{% blocktrans with amt=ngn %}Pay ₦{{ amt }} with Card (Visa / Mastercard){% endblocktrans %}{% endwith %}{% endif %}{% endwith %} &rarr;</span>
                 </a>
+                {% if debug or display_country and display_country != 'NG' %}
                 <a href="{% url 'payments:flutterwave_checkout' plan.slug %}"
                    class="btn text-white py-3 px-3 fw-bold fs-6 shadow-sm d-flex align-items-center justify-content-center gap-2"
                    style="border-radius: 9999px; background-color: #0a2540; border-color: #0a2540; color: #ffffff;">
-                  <span>{% trans "Pay via Flutterwave (Cards &amp; Mobile Money)" %} &rarr;</span>
+                  <span>{% with local_amt=plan.price_naira|local_formatted_price:display_country %}{% if local_amt %}{% blocktrans with amt=local_amt %}Pay {{ amt }} via Mobile Money{% endblocktrans %}{% else %}{% with ngn=plan.price_naira|floatformat:0|intcomma %}{% blocktrans with amt=ngn %}Pay ₦{{ amt }} via Mobile Money{% endblocktrans %}{% endwith %}{% endif %}{% endwith %} &rarr;</span>
                 </a>
+                {% endif %}
               </div>
             </div>
 
+            {% if not display_country or display_country == 'NG' %}
             <!-- TAB 2: Direct Bank Transfer (Manual) -->
             <div class="tab-pane fade" id="manualTabPane" role="tabpanel">
               <div class="p-3.5 rounded-3 mb-3" style="background:#F8FAFC; border: 1.5px solid #CBD5E1; padding: 18px 20px !important;">
@@ -246,7 +263,7 @@
                   </div>
 
                   <div class="col-4 text-muted">{% trans "Exact Amount:" %}</div>
-                  <div class="col-8 fw-bold text-success font-monospace fs-6">₦{{ plan.price_naira|floatformat:0|intcomma }}</div>
+                  <div class="col-8 fw-bold text-success font-monospace fs-6">{% with local_amt=plan.price_naira|local_formatted_price:display_country %}{% if local_amt %}{{ local_amt }}{% else %}₦{{ plan.price_naira|floatformat:0|intcomma }}{% endif %}{% endwith %}</div>
                 </div>
               </div>
 
@@ -310,6 +327,7 @@
                 <small class="text-muted" style="font-size:0.75rem;">{% trans "Reconciled by finance administration. You will receive an email notification once approved." %}</small>
               </div>
             </div>
+            {% endif %}
           </div>
 
           <div class="text-center">

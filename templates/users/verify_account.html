@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load i18n %}
+{% load i18n currency_tags %}
 {% load static %}
 
 {% block title %}{% trans "Verify Account" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -51,7 +51,7 @@
                         </div>
                         <div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold text-dark mb-0" style="font-size:20px;">Account Active &amp; Verified</h2>
+                                <h2 class="h5 fw-bold text-dark mb-0" style="font-size:20px;">{% trans "Account Active &amp; Verified" %}</h2>
                                 <span class="badge rounded-pill fw-semibold" style="background:#E8F8F0;color:#16A34A;border:1px solid #C6F0D6;font-size:12.5px;padding:5px 12px;">
                                     {% trans "✓ Verified Standing" %}
                                 </span>
@@ -63,7 +63,7 @@
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <a href="{% url 'dashboard:index' %}" class="btn btn-vng-primary px-3.5 py-2 fw-semibold" style="font-size:13.5px;">
-                            Go to Dashboard &rarr;
+                            {% trans "Go to Dashboard" %} &rarr;
                         </a>
                     </div>
                 </div>
@@ -81,9 +81,9 @@
                             <div class="text-muted small text-uppercase letter-spacing-1 fw-bold" style="font-size:11px;">{% trans "Verification Method" %}</div>
                             <div class="fw-bold text-dark mt-1 text-truncate" style="font-size:15px;">
                                 {% if user_profile.identity_verified or user_profile.id_verification_status == 'verified' %}
-                                    {{ user_profile.get_id_type_display|default:"Account Profile Verification" }}
+                                    {% if user_profile.get_id_type_display %}{{ user_profile.get_id_type_display|auto_tr }}{% else %}{% trans "Account Profile Verification" %}{% endif %}
                                 {% else %}
-                                    Alternative Personhood Verification
+                                    {% trans "Alternative Personhood Verification" %}
                                 {% endif %}
                             </div>
                         </div>
@@ -100,7 +100,7 @@
                     <div class="col-sm-6 col-lg-3">
                         <div class="p-3 rounded-3" style="background:#F8FAFC;border:1px solid #E2E8F0;">
                             <div class="text-muted small text-uppercase letter-spacing-1 fw-bold" style="font-size:11px;">
-                                {% if user_profile.state %}State &bull; LGA{% else %}Verified Date{% endif %}
+                                {% if user_profile.state %}{% trans "State &bull; LGA" %}{% else %}{% trans "Verified Date" %}{% endif %}
                             </div>
                             <div class="fw-bold text-dark mt-1 text-truncate" style="font-size:15px;">
                                 {% if user_profile.state %}
@@ -122,7 +122,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
                                 <div>
                                     <div class="fw-bold text-dark" style="font-size:14px;">{% trans "Public Trust Standing" %}</div>
-                                    <div class="text-muted small" style="font-size:12.5px;">Verified badge active across public trust directory &amp; merchant searches.</div>
+                                    <div class="text-muted small" style="font-size:12.5px;">{% trans "Verified badge active across public trust directory &amp; merchant searches." %}</div>
                                 </div>
                             </div>
                         </div>
@@ -130,7 +130,7 @@
                             <div class="d-flex align-items-start gap-2.5 p-3 rounded-3" style="background:#F0FDF4;border:1px solid #DCFCE7;">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
                                 <div>
-                                    <div class="fw-bold text-dark" style="font-size:14px;">Scam &amp; Fraud Incident Filing</div>
+                                    <div class="fw-bold text-dark" style="font-size:14px;">{% trans "Scam &amp; Fraud Incident Filing" %}</div>
                                     <div class="text-muted small" style="font-size:12.5px;">{% trans "Priority reporting access with expedited compliance desk moderation." %}</div>
                                 </div>
                             </div>
@@ -167,7 +167,7 @@
                 <div>
                     <div class="fw-bold text-warning-emphasis" style="font-size:14.5px;">{% trans "Profile Verification Suspended" %}</div>
                     <div class="small text-secondary mt-0.5" style="font-size:13px;">
-                        <strong>{% trans "Compliance Reason:" %}</strong> {{ user_profile.id_rejection_reason|default:"Your profile verification standing has been placed on hold pending compliance inquiry." }}
+                        <strong>{% trans "Compliance Reason:" %}</strong> {% if user_profile.id_rejection_reason %}{{ user_profile.id_rejection_reason|auto_tr }}{% else %}{% trans "Your profile verification standing has been placed on hold pending compliance inquiry." %}{% endif %}
                     </div>
                     <div class="small text-muted mt-1" style="font-size:12.5px;">{% trans "While suspended, your Verified Badge is paused. Please follow the guidance and instructions sent to your registered email address." %}</div>
                 </div>
@@ -196,7 +196,7 @@
                     <div class="fw-bold text-danger" style="font-size:14.5px;">{% trans "Previous Verification Declined" %}</div>
                     <div class="small text-danger mt-0.5" style="font-size:13px;">
                         {% if has_declined_gov_id %}
-                            {% trans "Reason:" %} {% if user_profile.id_rejection_reason %}{{ user_profile.id_rejection_reason }}{% else %}{% trans "Your verification submission could not be approved at this time." %}{% endif %}
+                            {% trans "Reason:" %} {% if user_profile.id_rejection_reason %}{{ user_profile.id_rejection_reason|auto_tr }}{% else %}{% trans "Your verification submission could not be approved at this time." %}{% endif %}
                         {% else %}
                             {% trans "Reason: Your alternative personhood proof could not be verified." %}
                         {% endif %}
@@ -250,7 +250,7 @@
 
                 <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap" style="gap: 12px;">
                     <a href="{% url 'dashboard:index' %}" class="btn btn-sm btn-outline-primary px-3.5 py-1.5 rounded-pill fw-semibold" style="background:#EBF5FF;border-color:#BFDBFE;color:#1D4ED8;font-size:13px;">
-                        &larr; Return to Dashboard
+                        &larr; {% trans "Return to Dashboard" %}
                     </a>
                     <a href="{% url 'users:profile' %}" class="btn btn-sm btn-outline-secondary px-3.5 py-1.5 rounded-pill fw-semibold" style="background:#FFFFFF;border-color:#CBD5E1;color:#475569;font-size:13px;">
                         {% trans "View Profile" %}
@@ -274,7 +274,7 @@
                                 <div class="fw-bold text-dark" style="font-size: 16px;">{% trans "Complete on Mobile for better result: recommend" %}</div>
                             </div>
                             <p class="text-muted small mb-3" style="font-size: 13.5px; line-height: 1.55;">
-                                Click &ldquo;Scan QR Code&rdquo; to get started and complete your verification seamlessly using your mobile phone.
+                                {% trans "Click “Scan QR Code” to get started and complete your verification seamlessly using your mobile phone." %}
                             </p>
                             <div class="p-3 rounded-3 mb-3 small" style="background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 13px;">
                                 <div class="fw-semibold text-dark mb-2 d-flex align-items-center gap-1.5">
@@ -290,7 +290,7 @@
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <button type="button" class="btn btn-success fw-semibold px-4 py-2 rounded-pill shadow-xs"
                                         onclick="openMobileHandoffModal()">
-                                    📱 Scan QR Code &rarr;
+                                    📱 {% trans "Scan QR Code" %} &rarr;
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-pill"
                                         onclick="copyDesktopHandoffLink()" id="btnDesktopCopyLink">
@@ -364,7 +364,7 @@
                                 {% elif has_pending_gov_id %}
                                     <span class="badge rounded-pill fw-medium" style="background: #EFF6FF; color: #2563EB; font-size: 13px; padding: 4px 12px; border: 1px solid #BFDBFE;">{% trans "Under Compliance Review" %}</span>
                                 {% elif has_declined_gov_id %}
-                                    <span class="badge rounded-pill fw-medium" style="background: #FEF2F2; color: #DC2626; font-size: 13px; padding: 4px 12px; border: 1px solid #FCA5A5;">Declined &bull; Re-submit Available</span>
+                                    <span class="badge rounded-pill fw-medium" style="background: #FEF2F2; color: #DC2626; font-size: 13px; padding: 4px 12px; border: 1px solid #FCA5A5;">{% trans "Declined • Re-submit Available" %}</span>
                                 {% else %}
                                     <span class="badge rounded-pill fw-medium" style="background: #E8F8F0; color: #16A34A; font-size: 13px; padding: 4px 12px; border: 1px solid #C6F0D6;">{% trans "Recommended" %}</span>
                                 {% endif %}
@@ -412,7 +412,7 @@
                                 {% elif has_pending_path_b %}
                                     <span class="badge rounded-pill fw-medium" style="background: #EFF6FF; color: #2563EB; font-size: 13px; padding: 4px 12px; border: 1px solid #BFDBFE;">{% trans "Under Compliance Review" %}</span>
                                 {% elif has_declined_path_b %}
-                                    <span class="badge rounded-pill fw-medium" style="background: #FEF2F2; color: #DC2626; font-size: 13px; padding: 4px 12px; border: 1px solid #FCA5A5;">Declined &bull; Re-submit Available</span>
+                                    <span class="badge rounded-pill fw-medium" style="background: #FEF2F2; color: #DC2626; font-size: 13px; padding: 4px 12px; border: 1px solid #FCA5A5;">{% trans "Declined • Re-submit Available" %}</span>
                                 {% else %}
                                     <span class="badge rounded-pill fw-medium" style="background: #F8FAFC; border: 1px solid #E2E8F0; color: #64748B; font-size: 13px; padding: 4px 12px;">{% trans "No ID Required" %}</span>
                                 {% endif %}
@@ -745,8 +745,8 @@
 
                                 <div class="vng-wizard-nav-footer justify-content-end">
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="wizardNextStep(1)">
-                                        <span class="d-none d-sm-inline">Continue to Phone Verification &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Phone Verification" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -813,7 +813,7 @@
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="me-2" style="flex-shrink:0;">
                                                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
                                                 </svg>
-                                                Open @verifyNG_Bot to Get Code &rarr;
+                                                {% trans "Open @verifyNG_Bot to Get Code" %} &rarr;
                                             </a>
                                         </div>
 
@@ -835,11 +835,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="wizardPrevStep(2)">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="wizardNextStep(2)">
-                                        <span class="d-none d-sm-inline">Continue to Country Selection &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Country Selection" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -976,11 +976,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="wizardPrevStep(3)">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="wizardNextStep(3)">
-                                        <span class="d-none d-sm-inline">Continue to Document Type &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Document Type" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -1038,11 +1038,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="wizardPrevStep(4)">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="wizardNextStep(4)">
-                                        <span class="d-none d-sm-inline">Continue to Camera Capture &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Camera Capture" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -1174,7 +1174,7 @@
                                                 <polyline points="17 8 12 3 7 8"/>
                                                 <line x1="12" y1="3" x2="12" y2="15"/>
                                             </svg>
-                                            <div class="fw-semibold text-dark small mb-1">Click to select document or drag &amp; drop here</div>
+                                            <div class="fw-semibold text-dark small mb-1">{% trans "Click to select document or drag & drop here" %}</div>
                                             <div class="text-muted" style="font-size: 12px;">{% trans "Browse from your photo gallery or files (JPG, PNG, PDF up to 5MB)" %}</div>
                                         </div>
                                     </div>
@@ -1206,11 +1206,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="wizardPrevStep(5)">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="wizardNextStep(5)">
-                                        <span class="d-none d-sm-inline">Continue to Selfie Exercise &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Selfie Exercise" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -1310,11 +1310,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="wizardPrevStep(6)">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="wizardNextStep(6)">
-                                        <span class="d-none d-sm-inline">Review Details &rarr;</span>
-                                        <span class="d-inline d-sm-none">Review &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Review Details" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Review" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -1332,7 +1332,7 @@
                                         </svg>
                                     </div>
                                     <div>
-                                        <h3 class="h5 fw-bold text-dark mb-1" style="font-size:18px;">7. Review &amp; Submit for Verification</h3>
+                                        <h3 class="h5 fw-bold text-dark mb-1" style="font-size:18px;">{% trans "7. Review & Submit for Verification" %}</h3>
                                         <p class="text-muted small mb-0" style="font-size:13.5px; line-height: 1.5;">
                                             {% trans "Please review your verified contact details, document credentials, and live selfie before submitting for official compliance review." %}
                                         </p>
@@ -1379,7 +1379,7 @@
                                         {# Item 3: Country & Region #}
                                         <div class="col-sm-6 border-bottom pb-2">
                                             <div class="d-flex align-items-center justify-content-between mb-1">
-                                                <span class="small text-muted fw-semibold" style="font-size:11px;">3. ISSUING COUNTRY &amp; REGION</span>
+                                                <span class="small text-muted fw-semibold" style="font-size:11px;">{% trans "3. ISSUING COUNTRY & REGION" %}</span>
                                                 <button type="button" class="btn btn-link p-0 text-primary text-decoration-none small" style="font-size:12px;" onclick="wizardJumpToStep(3)">{% trans "Edit" %}</button>
                                             </div>
                                             <div class="fw-bold text-dark small" id="revCountryVal">{% trans "Not selected" %}</div>
@@ -1389,7 +1389,7 @@
                                         {# Item 4: Document Type & Number #}
                                         <div class="col-sm-6 border-bottom pb-2">
                                             <div class="d-flex align-items-center justify-content-between mb-1">
-                                                <span class="small text-muted fw-semibold" style="font-size:11px;">4. DOCUMENT &amp; ID NUMBER</span>
+                                                <span class="small text-muted fw-semibold" style="font-size:11px;">{% trans "4. DOCUMENT & ID NUMBER" %}</span>
                                                 <button type="button" class="btn btn-link p-0 text-primary text-decoration-none small" style="font-size:12px;" onclick="wizardJumpToStep(4)">{% trans "Edit" %}</button>
                                             </div>
                                             <div class="fw-bold text-dark small" id="revDocTypeVal">{% trans "Not selected" %}</div>
@@ -1405,7 +1405,7 @@
                                             <div class="d-flex align-items-center gap-2">
                                                 <img id="revDocImgPreview" src=" alt="Document Preview" class="rounded border shadow-sm d-none" style="width:54px;height:40px;object-fit:cover;">
                                                 <span id="revDocStatusText" class="small {% if user_profile.has_id_document and not has_expired_gov_id and not has_declined_gov_id %}text-success{% else %}text-danger{% endif %} fw-medium">
-                                                    {% if user_profile.has_id_document and not has_expired_gov_id and not has_declined_gov_id %}✓ Existing document on file{% else %}⚠ No document attached{% endif %}
+                                                    {% if user_profile.has_id_document and not has_expired_gov_id and not has_declined_gov_id %}✓ {% trans "Existing document on file" %}{% else %}⚠ {% trans "No document attached" %}{% endif %}
                                                 </span>
                                             </div>
                                         </div>
@@ -1419,7 +1419,7 @@
                                             <div class="d-flex align-items-center gap-2">
                                                 <img id="revSelfieImgPreview" src=" alt="Selfie Preview" class="rounded border shadow-sm d-none" style="width:40px;height:40px;object-fit:cover;border-radius:50%!important;">
                                                 <span id="revSelfieStatusText" class="small {% if has_selfie and not has_expired_gov_id and not has_declined_gov_id %}text-success{% else %}text-danger{% endif %} fw-medium">
-                                                    {% if has_selfie and not has_expired_gov_id and not has_declined_gov_id %}✓ Existing selfie on file{% else %}⚠ Selfie not taken{% endif %}
+                                                    {% if has_selfie and not has_expired_gov_id and not has_declined_gov_id %}✓ {% trans "Existing selfie on file" %}{% else %}⚠ {% trans "Selfie not taken" %}{% endif %}
                                                 </span>
                                             </div>
                                         </div>
@@ -1436,7 +1436,7 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="wizardPrevStep(7)">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="submit" id="btnFinalWizardSubmit" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-bold text-nowrap" disabled>
                                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
@@ -1671,8 +1671,8 @@
 
                                 <div class="vng-wizard-nav-footer justify-content-end">
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="altWizardNextStep()">
-                                        <span class="d-none d-sm-inline">Continue to Phone Verification &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Phone Verification" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -1739,7 +1739,7 @@
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="me-2" style="flex-shrink:0;">
                                                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
                                                 </svg>
-                                                Open @verifyNG_Bot to Get Code &rarr;
+                                                {% trans "Open @verifyNG_Bot to Get Code" %} &rarr;
                                             </a>
                                         </div>
 
@@ -1760,11 +1760,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="altWizardPrevStep()">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="altWizardNextStep()">
-                                        <span class="d-none d-sm-inline">Continue to Select Country &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Select Country" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -1895,11 +1895,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="altWizardPrevStep()">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="altWizardNextStep()">
-                                        <span class="d-none d-sm-inline">Continue to Pose Challenge &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Pose Challenge" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -2035,7 +2035,7 @@
                                                 {# Card Guide Overlay Lines #}
                                                 <div id="altPoseCardGuide" class="position-absolute top-50 start-50 translate-middle border border-2 border-primary rounded-3 d-none pointer-events-none"
                                                      style="width: 85%; height: 80%; border-style: dashed !important; box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);">
-                                                    <span class="badge bg-primary text-white position-absolute top-0 start-50 translate-middle-x mt-1.5" style="font-size:10.5px;">Align Face &amp; Note Within Frame</span>
+                                                    <span class="badge bg-primary text-white position-absolute top-0 start-50 translate-middle-x mt-1.5" style="font-size:10.5px;">{% trans "Align Face & Note Within Frame" %}</span>
                                                 </div>
 
                                                 {# Placeholder state when camera is idle #}
@@ -2124,11 +2124,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="altWizardPrevStep()">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="altWizardNextStep()">
-                                        <span class="d-none d-sm-inline">Continue to Live Selfie &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Live Selfie" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -2229,11 +2229,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="altWizardPrevStep()">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="altWizardNextStep()">
-                                        <span class="d-none d-sm-inline">Continue to Supporting Evidence &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Supporting Evidence" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -2339,18 +2339,18 @@
                                         </div>
                                         <div class="d-flex align-items-center gap-2 pt-2 border-top text-muted small" style="font-size: 12px;">
                                             <span>{% trans "ℹ️" %}</span>
-                                            <span>{% trans "Don't have any of these right now? No problem! This step is strictly optional—you can click" %} <strong>"Continue to Declaration &amp; Review"</strong> {% trans "to proceed immediately." %}</span>
+                                            <span>{% trans "Don't have any of these right now? No problem! This step is strictly optional—you can click" %} <strong>"{% trans "Continue to Declaration & Review" %}"</strong> {% trans "to proceed immediately." %}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="altWizardPrevStep()">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="button" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-semibold text-nowrap" onclick="altWizardNextStep()">
-                                        <span class="d-none d-sm-inline">Continue to Declaration &amp; Review &rarr;</span>
-                                        <span class="d-inline d-sm-none">Continue &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Continue to Declaration & Review" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Continue" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -2369,7 +2369,7 @@
                                         </svg>
                                     </div>
                                     <div>
-                                        <h3 class="h5 fw-bold text-dark mb-1" style="font-size:18px;">7. Review Details &amp; Accept Declaration</h3>
+                                        <h3 class="h5 fw-bold text-dark mb-1" style="font-size:18px;">{% trans "7. Review Details & Accept Declaration" %}</h3>
                                         <p class="text-muted small mb-0" style="font-size:13.5px; line-height: 1.5;">
                                             {% trans "Review your verification summary and accept the declaration before submitting for compliance review." %}
                                         </p>
@@ -2490,11 +2490,11 @@
 
                                 <div class="vng-wizard-nav-footer">
                                     <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-medium text-nowrap" onclick="altWizardPrevStep()">
-                                        &larr; Back
+                                        &larr; {% trans "Back" %}
                                     </button>
                                     <button type="submit" id="btnSubmitAltWizard" class="btn btn-vng-primary px-3 px-sm-4 py-2 fw-bold text-nowrap">
-                                        <span class="d-none d-sm-inline">Submit for Compliance Review &rarr;</span>
-                                        <span class="d-inline d-sm-none">Submit Review &rarr;</span>
+                                        <span class="d-none d-sm-inline">{% trans "Submit for Compliance Review" %} &rarr;</span>
+                                        <span class="d-inline d-sm-none">{% trans "Submit Review" %} &rarr;</span>
                                     </button>
                                 </div>
                             </div>
@@ -2588,7 +2588,7 @@
             <div class="modal-footer border-0 pt-0">
                 <button type="button" class="btn btn-sm btn-light px-3" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
                 <button type="button" id="confirmSubmitBtn" class="btn btn-sm btn-primary px-4 fw-semibold" disabled>
-                    Confirm &amp; Submit
+                    {% trans "Confirm & Submit" %}
                 </button>
             </div>
         </div>
@@ -5305,7 +5305,7 @@ function updateReviewSummary() {
             const hasExistingDoc = {% if user_profile.has_id_document and not has_expired_gov_id and not has_declined_gov_id %}true{% else %}false{% endif %};
             if (hasExistingDoc) {
                 docStatus.className = 'small text-success fw-medium';
-                docStatus.textContent = '✓ Existing document on file';
+                docStatus.textContent = '✓ {% trans "Existing document on file" %}';
             } else {
                 docStatus.className = 'small text-danger fw-medium';
                 docStatus.textContent = '⚠ No document attached';
@@ -5339,7 +5339,7 @@ function updateReviewSummary() {
             const hasExistingSelfie = {% if has_selfie and not has_expired_gov_id and not has_declined_gov_id %}true{% else %}false{% endif %};
             if (hasExistingSelfie) {
                 selfieStatus.className = 'small text-success fw-medium';
-                selfieStatus.textContent = '✓ Existing selfie on file';
+                selfieStatus.textContent = '✓ {% trans "Existing selfie on file" %}';
             } else {
                 selfieStatus.className = 'small text-danger fw-medium';
                 selfieStatus.textContent = '⚠ Selfie not taken';

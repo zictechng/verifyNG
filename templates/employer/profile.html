@@ -1,8 +1,8 @@
 {% extends 'public/base.html' %}
-{% load i18n %}
+{% load i18n currency_tags %}
 {% load static %}
 
-{% block title %}Company Profile &amp; Verification | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
+{% block title %}{% trans "Company Profile & Verification" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-md-5">
@@ -17,9 +17,9 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
                 <div>
                     <h1 class="h4 fw-bold mb-1">
-                        {% if request.user.role == 'agency' %}Agency Profile &amp; Verification
-                        {% elif request.user.role == 'business' %}Business Profile &amp; Verification
-                        {% else %}Company Profile &amp; Verification{% endif %}
+                        {% if request.user.role == 'agency' %}{% trans "Agency Profile & Verification" %}
+                        {% elif request.user.role == 'business' %}{% trans "Business Profile & Verification" %}
+                        {% else %}{% trans "Company Profile & Verification" %}{% endif %}
                     </h1>
                     <p class="small text-muted mb-0">{% trans "Verify your corporate standing, business registration, and authorized representative credentials." %}</p>
                 </div>
@@ -127,7 +127,7 @@
                                     </tr>
                                     <tr>
                                         <td class="text-muted ps-0">{% trans "Corporate Title:" %}</td>
-                                        <td>{{ profile.representative_title|default:"Corporate Officer" }}</td>
+                                        <td>{% if profile.representative_title %}{{ profile.representative_title|auto_tr }}{% else %}{% trans "Corporate Officer" %}{% endif %}</td>
                                     </tr>
                                     <tr>
                                         <td class="text-muted ps-0">{% trans "Official Email:" %}</td>
@@ -153,7 +153,7 @@
                                         <span class="text-primary fs-5">📄</span>
                                         <div>
                                             <div class="fw-semibold small text-dark">{% trans "Business Registration Document" %}</div>
-                                            <div class="text-muted" style="font-size:0.75rem;">Uploaded {{ profile.cac_uploaded_at|date:"d M Y, H:i" }}</div>
+                                            <div class="text-muted" style="font-size:0.75rem;">{% trans "Uploaded" %} {{ profile.cac_uploaded_at|date:"d M Y, H:i" }}</div>
                                         </div>
                                     </div>
                                     {% if profile.has_cac_document %}
@@ -220,7 +220,7 @@
                     <div>
                         <div class="fw-bold text-danger" style="font-size:14.5px;">{% trans "Previous Verification Application Declined" %}</div>
                         <div class="small text-danger mt-0.5" style="font-size:13px;">
-                            <strong>{% trans "Reason:" %}</strong> {% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "The corporate details or registration document could not be authenticated against regulatory records." %}{% endif %}
+                            <strong>{% trans "Reason:" %}</strong> {% if profile.rejection_reason %}{{ profile.rejection_reason|auto_tr }}{% else %}{% trans "The corporate details or registration document could not be authenticated against regulatory records." %}{% endif %}
                         </div>
                         <div class="small text-muted mt-1" style="font-size:12.5px;">{% trans "Please update any incorrect details, upload valid documents, and submit a new application below." %}</div>
                     </div>
@@ -232,7 +232,7 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" class="flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 <div>
                     <div class="fw-bold text-warning-emphasis">{% trans "Corporate Verification Temporarily Suspended" %}</div>
-                    <div class="small text-muted mt-0.5">{% if profile.rejection_reason %}{{ profile.rejection_reason }}{% else %}{% trans "A compliance discrepancy was flagged. Please review and update your credentials below to resolve." %}{% endif %}</div>
+                    <div class="small text-muted mt-0.5">{% if profile.rejection_reason %}{{ profile.rejection_reason|auto_tr }}{% else %}{% trans "A compliance discrepancy was flagged. Please review and update your credentials below to resolve." %}{% endif %}</div>
                 </div>
             </div>
             {% elif profile.verification_status == 'expired' %}
@@ -287,7 +287,7 @@
                                  style="width:38px;height:38px;font-size:14px;background:#F1F5F9;color:#64748B;border:3px solid #FFFFFF;transition:all 0.2s ease;">
                                 4
                             </div>
-                            <span class="small fw-medium mt-1 text-muted text-nowrap d-none d-sm-inline-block" id="labelStep4" style="font-size:12px;">Review &amp; Verify</span>
+                            <span class="small fw-medium mt-1 text-muted text-nowrap d-none d-sm-inline-block" id="labelStep4" style="font-size:12px;">{% trans "Review & Verify" %}</span>
                         </button>
                     </div>
                     {# Clean mobile step indicator badge #}
@@ -407,7 +407,7 @@
                     {# ══════════════════════════════════════════════════════════════ #}
                     <div id="stepContainer2" class="step-section d-none">
                         <div class="mb-3">
-                            <h2 class="h6 fw-bold text-dark mb-1" style="font-size:16px;">Step 2: Business Nature &amp; Contact Operations</h2>
+                            <h2 class="h6 fw-bold text-dark mb-1" style="font-size:16px;">{% trans "Step 2: Business Nature & Contact Operations" %}</h2>
                             <p class="small text-muted mb-0">{% trans "Describe your company's core operations and verify contact channels." %}</p>
                         </div>
 
@@ -435,7 +435,7 @@
                                            placeholder="{% trans 'contact@company.com' %}" style="font-size:16px;">
                                     {% if not is_locked %}
                                     <button type="button" class="btn btn-outline-primary fw-medium" id="btnSendBizOtp" onclick="sendEmailOtp('business')">
-                                        {% if profile.company_email_verified %}Re-verify{% else %}Verify Email{% endif %}
+                                        {% if profile.company_email_verified %}{% trans "Re-verify" %}{% else %}{% trans "Verify Email" %}{% endif %}
                                     </button>
                                     {% endif %}
                                 </div>
@@ -482,7 +482,7 @@
                         <div class="vng-stepper-footer">
                             <div class="stepper-mobile-sub-row">
                                 <button type="button" class="btn btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold" onclick="goToStep(1)">
-                                    &larr; Back
+                                    &larr; {% trans "Back" %}
                                 </button>
                                 {% if not is_locked %}
                                 <button type="button" class="btn btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold d-sm-none" onclick="saveDraftProgress(2)">
@@ -576,7 +576,7 @@
                                            placeholder="{% trans 'representative@company.com' %}" style="font-size:16px;">
                                     {% if not is_locked %}
                                     <button type="button" class="btn btn-outline-primary fw-medium" id="btnSendRepOtp" onclick="sendEmailOtp('representative')">
-                                        {% if profile.representative_email_verified %}Re-verify{% else %}Verify Email{% endif %}
+                                        {% if profile.representative_email_verified %}{% trans "Re-verify" %}{% else %}{% trans "Verify Email" %}{% endif %}
                                     </button>
                                     {% endif %}
                                 </div>
@@ -620,7 +620,7 @@
                         <div class="mb-4">
                             <label class="form-label fw-semibold small d-flex justify-content-between align-items-center">
                                 <span>{% trans "Representative ID Document File (Photo Page / Front)" %}</span>
-                                <span class="badge bg-light text-secondary border fw-normal">PDF, JPG, PNG &bull; Max 8MB</span>
+                                <span class="badge bg-light text-secondary border fw-normal">{% trans "PDF, JPG, PNG • Max 8MB" %}</span>
                             </label>
 
                             {% if profile.has_representative_document %}
@@ -691,10 +691,10 @@
                                             </svg>
                                         </div>
                                         <div class="fw-semibold text-dark small mb-1">
-                                            Drag &amp; drop representative photo ID, or <span class="text-primary text-decoration-underline">{% trans "browse files" %}</span>
+                                            {% trans "Drag & drop representative photo ID, or" %} <span class="text-primary text-decoration-underline">{% trans "browse files" %}</span>
                                         </div>
                                         <div class="text-muted" style="font-size:0.75rem;">
-                                            National ID, International Passport, or Driver's License photo page (PDF, JPG, PNG &bull; Max 8MB)
+                                            {% trans "National ID, International Passport, or Driver's License photo page (PDF, JPG, PNG • Max 8MB)" %}
                                         </div>
                                     </div>
                                     <div id="repDropzonePreview" class="d-none">
@@ -716,7 +716,7 @@
                         <div class="vng-stepper-footer">
                             <div class="stepper-mobile-sub-row">
                                 <button type="button" class="btn btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold" onclick="goToStep(2)">
-                                    &larr; Back
+                                    &larr; {% trans "Back" %}
                                 </button>
                                 {% if not is_locked %}
                                 <button type="button" class="btn btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold d-sm-none" onclick="saveDraftProgress(3)">
@@ -731,7 +731,7 @@
                                 </button>
                                 {% endif %}
                                 <button type="button" class="btn btn-primary px-4 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 shadow-xs" onclick="validateAndGoStep(4)">
-                                    <span>Continue to Review &amp; Documents</span>
+                                    <span>{% trans "Continue to Review & Documents" %}</span>
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                                 </button>
                             </div>
@@ -743,7 +743,7 @@
                     {# ══════════════════════════════════════════════════════════════ #}
                     <div id="stepContainer4" class="step-section d-none">
                         <div class="mb-3">
-                            <h2 class="h6 fw-bold text-dark mb-1" style="font-size:16px;">Step 4: Business Proof &amp; Review</h2>
+                            <h2 class="h6 fw-bold text-dark mb-1" style="font-size:16px;">{% trans "Step 4: Business Proof & Review" %}</h2>
                             <p class="small text-muted mb-0">{% trans "Upload official business registration documents and review your corporate application." %}</p>
                         </div>
 
@@ -751,7 +751,7 @@
                         <div class="mb-4">
                             <label class="form-label fw-semibold small d-flex justify-content-between align-items-center">
                                 <span>{% trans "Official Business Registration Document (Certificate / Status Report)" %} <span class="text-danger">*</span></span>
-                                <span class="badge bg-light text-secondary border fw-normal">PDF, JPG, PNG &bull; Max 8MB</span>
+                                <span class="badge bg-light text-secondary border fw-normal">{% trans "PDF, JPG, PNG • Max 8MB" %}</span>
                             </label>
 
                             {% if profile.has_cac_document %}
@@ -771,7 +771,7 @@
                                                     <span class="badge bg-danger text-white" style="font-size:10.5px;">{% trans "Previous Document Declined" %}</span>
                                                 </div>
                                                 <div class="text-danger small" style="font-size:0.75rem;">
-                                                    {{ profile.rejection_reason|default:"The corporate details or registration document could not be authenticated. Please upload an updated certificate below." }}
+                                                    {% if profile.rejection_reason %}{{ profile.rejection_reason|auto_tr }}{% else %}{% trans "The corporate details or registration document could not be authenticated. Please upload an updated certificate below." %}{% endif %}
                                                 </div>
                                             </div>
                                         </div>
@@ -800,7 +800,7 @@
                                                     {{ profile.cac_filename|default:"Corporate Certificate on Record" }}
                                                 </div>
                                                 <div class="text-muted text-truncate" style="font-size:0.75rem;">
-                                                    Uploaded: {{ profile.cac_uploaded_at|date:"d M Y, H:i"|default:"Recently" }}
+                                                    {% trans "Uploaded:" %} {% if profile.cac_uploaded_at %}{{ profile.cac_uploaded_at|date:"d M Y, H:i" }}{% else %}{% trans "Recently" %}{% endif %}
                                                 </div>
                                             </div>
                                         </div>
@@ -836,10 +836,10 @@
                                             </svg>
                                         </div>
                                         <div class="fw-semibold text-dark small mb-1">
-                                            Drag &amp; drop official registration certificate, or <span class="text-primary text-decoration-underline">{% trans "browse files" %}</span>
+                                            {% trans "Drag & drop official registration certificate, or" %} <span class="text-primary text-decoration-underline">{% trans "browse files" %}</span>
                                         </div>
                                         <div class="text-muted" style="font-size:0.75rem;">
-                                            Certificate of Incorporation, Business Name Registration, or Corporate Registry Status Report (PDF, JPG, PNG &bull; Max 8MB)
+                                            {% trans "Certificate of Incorporation, Business Name Registration, or Corporate Registry Status Report (PDF, JPG, PNG • Max 8MB)" %}
                                         </div>
                                     </div>
                                     <div id="dropzonePreview" class="d-none">
@@ -879,7 +879,7 @@
 
                                     {# Section 2: Operations #}
                                     <div class="col-md-6 pb-2">
-                                        <div class="text-uppercase text-muted fw-bold mb-1.5" style="font-size:12.5px;letter-spacing:0.3px;">Operations &amp; Contact</div>
+                                        <div class="text-uppercase text-muted fw-bold mb-1.5" style="font-size:12.5px;letter-spacing:0.3px;">{% trans "Operations & Contact" %}</div>
                                         <div class="mb-1"><span class="text-muted">{% trans "Industry:" %}</span> <span id="summaryIndustry" class="text-dark">{{ profile.industry|default:'Not provided' }}</span></div>
                                         <div class="mb-1"><span class="text-muted">{% trans "Company Email:" %}</span> <strong id="summaryCompanyEmail" class="text-dark">{{ profile.company_email|default:request.user.email }}</strong> <span id="summaryBizEmailBadge">{% if profile.company_email_verified %}<span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:10px;">{% trans "✓ Verified" %}</span>{% endif %}</span></div>
                                         <div class="mb-1"><span class="text-muted">{% trans "Address:" %}</span> <span id="summaryAddress" class="text-dark text-truncate d-inline-block" style="max-width:240px;vertical-align:bottom;">{{ profile.company_address|default:'Not provided' }}</span></div>
@@ -892,7 +892,7 @@
                                     {# Section 3: Representative #}
                                     <div class="col-md-6">
                                         <div class="text-uppercase text-muted fw-bold mb-1.5" style="font-size:12.5px;letter-spacing:0.3px;">{% trans "Accountable Representative" %}</div>
-                                        <div class="mb-1"><span class="text-muted">Name &amp; Role:</span> <strong id="summaryRepName" class="text-dark">{{ profile.representative_name|default:request.user.get_full_name }}</strong> (<span id="summaryRepTitle">{{ profile.representative_title|default:'Officer' }}</span>)</div>
+                                        <div class="mb-1"><span class="text-muted">{% trans "Name & Role:" %}</span> <strong id="summaryRepName" class="text-dark">{{ profile.representative_name|default:request.user.get_full_name }}</strong> (<span id="summaryRepTitle">{% if profile.representative_title %}{{ profile.representative_title|auto_tr }}{% else %}{% trans "Officer" %}{% endif %}</span>)</div>
                                         <div class="mb-1"><span class="text-muted">{% trans "Work Email:" %}</span> <strong id="summaryRepEmail" class="text-dark">{{ profile.representative_email|default:request.user.email }}</strong> <span id="summaryRepEmailBadge">{% if profile.representative_email_verified %}<span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:10px;">{% trans "✓ Verified" %}</span>{% endif %}</span></div>
                                         <div class="mb-1"><span class="text-muted">{% trans "Direct Phone:" %}</span> <span id="summaryRepPhone" class="text-dark">{{ profile.representative_phone|default:'Not provided' }}</span></div>
                                         <div><span class="text-muted">{% trans "ID Number:" %}</span> <span id="summaryRepId" class="font-monospace text-dark">{{ profile.representative_id_number|default:'Not provided' }}</span></div>
@@ -936,18 +936,18 @@
                                     <div>
                                         <div class="fw-semibold small text-dark">
                                             {% if is_biz_verif_free %}
-                                                Corporate Verification Fee: <span class="text-success fw-bold">{% trans "Complimentary" %}</span>
+                                                {% trans "Corporate Verification Fee:" %} <span class="text-success fw-bold">{% trans "Complimentary" %}</span>
                                             {% else %}
-                                                Corporate Verification Fee: <strong>₦{{ biz_verif_price|floatformat:0 }}</strong>
+                                                {% trans "Corporate Verification Fee:" %} <strong>₦{{ biz_verif_price|floatformat:0 }}</strong>
                                             {% endif %}
                                         </div>
                                         <div class="text-muted" style="font-size:0.75rem;">
                                             {% if is_biz_verif_free %}
-                                                Covered under active subscription, complimentary allowance, or administrative entitlement.
+                                                {% trans "Covered under active subscription, complimentary allowance, or administrative entitlement." %}
                                             {% elif user_balance >= biz_verif_price %}
-                                                Available wallet balance: <strong>₦{{ user_balance|floatformat:0 }}</strong> &bull; Amount will be deducted from wallet upon submission.
+                                                {% trans "Available wallet balance:" %} <strong>₦{{ user_balance|floatformat:0 }}</strong> &bull; {% trans "Amount will be deducted from wallet upon submission." %}
                                             {% else %}
-                                                <span class="text-danger fw-semibold">Wallet Balance: ₦{{ user_balance|floatformat:0 }} &bull; Top-up of ₦{{ biz_verif_price|add:"-user_balance"|floatformat:0 }} required.</span>
+                                                <span class="text-danger fw-semibold">{% blocktrans with bal=user_balance|floatformat:0 topup=biz_verif_price|add:"-user_balance"|floatformat:0 %}Wallet Balance: ₦{{ bal }} • Top-up of ₦{{ topup }} required.{% endblocktrans %}</span>
                                             {% endif %}
                                         </div>
                                     </div>
@@ -973,7 +973,7 @@
                         <div class="vng-stepper-footer">
                             <div class="stepper-mobile-sub-row">
                                 <button type="button" class="btn btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold" onclick="goToStep(3)">
-                                    &larr; Back
+                                    &larr; {% trans "Back" %}
                                 </button>
                                 {% if not is_locked and not profile.is_verified and profile.verification_status != 'pending' %}
                                 <button type="button" class="btn btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold d-sm-none" onclick="saveDraftProgress(4)">

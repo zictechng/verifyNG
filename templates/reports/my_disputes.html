@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load i18n %}
+{% load i18n currency_tags %}
 {% load static %}
 
 {% block title %}{% trans "Disputes & Allegations on Record" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -113,7 +113,7 @@
                         <tr>
                             <th class="ps-4">{% trans "Reference" %}</th>
                             <th>{% trans "Category" %}</th>
-                            <th>Allegation Title &amp; Date</th>
+                            <th>{% trans "Allegation Title &amp; Date" %}</th>
                             <th>{% trans "Fair Hearing Status" %}</th>
                             <th>{% trans "Dispute Status" %}</th>
                             <th class="pe-4 text-end">{% trans "Action" %}</th>
@@ -133,12 +133,12 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <div class="small fw-semibold text-truncate" style="max-width:260px;" title="{{ report.title }}">
-                                    {{ report.title }}
+                                <div class="small fw-semibold text-truncate" style="max-width:260px;" title="{{ report.title|auto_tr }}">
+                                    {{ report.title|auto_tr }}
                                 </div>
                                 <div class="text-muted" style="font-size:0.75rem;">
-                                    Filed: {{ report.created_at|date:"d M Y, H:i" }}
-                                    {% if report.incident_date %} &bull; Incident: {{ report.incident_date|date:"d M Y" }}{% endif %}
+                                    {% trans "Filed:" %} {{ report.created_at|date:"d M Y, H:i" }}
+                                    {% if report.incident_date %} &bull; {% trans "Incident:" %} {{ report.incident_date|date:"d M Y" }}{% endif %}
                                 </div>
                             </td>
                             <td>
@@ -147,7 +147,7 @@
                                 {% elif report.is_within_dispute_window %}
                                     <span class="badge bg-warning text-dark d-inline-flex align-items-center gap-1">
                                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                        Window Closes: {{ report.dispute_deadline }}
+                                        {% trans "Window Closes:" %} {{ report.dispute_deadline|auto_tr }}
                                     </span>
                                 {% else %}
                                     <span class="badge bg-light text-muted">{% trans "Notice Expired" %}</span>
@@ -175,7 +175,7 @@
                                     {% if not report.disputes.all %}
                                         {% if report.is_within_dispute_window and not report.are_pleadings_closed %}
                                             <a href="{% url 'reports:create_dispute' report.reference_number %}" class="btn btn-sm btn-danger text-nowrap">
-                                                Respond &amp; Submit Defense &rarr;
+                                                {% trans "Respond &amp; Submit Defense" %} &rarr;
                                             </a>
                                         {% else %}
                                             <a href="{% url 'reports:detail' report.reference_number %}" class="btn btn-sm btn-outline-secondary text-nowrap">

@@ -20,6 +20,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.clickjacking import xframe_options_sameorigin
@@ -205,8 +206,7 @@ def employer_profile(request):
         if profile.is_verified:
             messages.error(
                 request,
-                'Your company has been officially verified by compliance. Registered corporate details are locked. '
-                'If you need to update company details or registration documents, please contact support for compliance assistance.'
+                _('Your company has been officially verified by compliance. Registered corporate details are locked. If you need to update company details or registration documents, please contact support for compliance assistance.')
             )
             return redirect('employer:profile')
 
@@ -214,7 +214,7 @@ def employer_profile(request):
         if profile.verification_status == 'pending':
             messages.info(
                 request,
-                'Your company verification is currently under compliance review. Details are locked until the review is concluded.'
+                _('Your company verification is currently under compliance review. Details are locked until the review is concluded.')
             )
             return redirect('employer:profile')
 
@@ -334,22 +334,22 @@ def employer_profile(request):
         # Handle Representative Document Upload
         if rep_file:
             if rep_file.size > 8 * 1024 * 1024:
-                messages.error(request, 'Representative ID document exceeds the 8MB size limit.')
+                messages.error(request, _('Representative ID document exceeds the 8MB size limit.'))
                 return redirect('employer:profile')
             rep_ext = rep_file.name.split('.')[-1].lower() if '.' in rep_file.name else ''
             if rep_ext not in ('pdf', 'jpg', 'jpeg', 'png'):
-                messages.error(request, 'Invalid representative document format. Allowed: PDF, JPG, PNG.')
+                messages.error(request, _('Invalid representative document format. Allowed: PDF, JPG, PNG.'))
                 return redirect('employer:profile')
             profile.representative_id_document = rep_file
 
         # Handle Business Registration Certificate Upload
         if cac_file:
             if cac_file.size > 8 * 1024 * 1024:
-                messages.error(request, 'Business registration document exceeds the 8MB size limit.')
+                messages.error(request, _('Business registration document exceeds the 8MB size limit.'))
                 return redirect('employer:profile')
             cac_ext = cac_file.name.split('.')[-1].lower() if '.' in cac_file.name else ''
             if cac_ext not in ('pdf', 'jpg', 'jpeg', 'png'):
-                messages.error(request, 'Invalid business registration format. Allowed: PDF, JPG, PNG.')
+                messages.error(request, _('Invalid business registration format. Allowed: PDF, JPG, PNG.'))
                 return redirect('employer:profile')
 
             previous_doc = profile.cac_document.name if profile.cac_document else None
@@ -380,16 +380,16 @@ def employer_profile(request):
             if not profile.company_email_verified or not profile.representative_email_verified:
                 messages.error(
                     request,
-                    'Both Company Official Email and Authorized Representative Email must be verified with their confirmation codes before submitting your application.'
+                    _('Both Company Official Email and Authorized Representative Email must be verified with their confirmation codes before submitting your application.')
                 )
                 return redirect('employer:profile')
 
             if not profile.has_cac_document and not cac_file:
-                messages.error(request, 'Please upload your official business registration certificate before submitting.')
+                messages.error(request, _('Please upload your official business registration certificate before submitting.'))
                 return redirect('employer:profile')
 
             if not profile.representative_name or not profile.representative_title:
-                messages.error(request, 'Please complete the authorized representative details in Step 3.')
+                messages.error(request, _('Please complete the authorized representative details in Step 3.'))
                 return redirect('employer:profile')
 
             # ── Payment / Subscription Verification Gate ──
@@ -429,7 +429,7 @@ def employer_profile(request):
                         f"Business Registration Verification: {profile.company_name}"
                     )
                     if not ok:
-                        messages.error(request, 'Failed to process wallet fee deduction. Please try again.')
+                        messages.error(request, _('Failed to process wallet fee deduction. Please try again.'))
                         return redirect('employer:profile')
                 else:
                     topup_diff = req_price - user_bal
@@ -438,9 +438,7 @@ def employer_profile(request):
                         sub_note = f" (Note: Your current plan '{active_sub.plan.name}' does not include Corporate Due Diligence verification)."
                     messages.error(
                         request,
-                        f'Payment Required: Corporate verification fee is ₦{req_price:,.0f}.{sub_note} '
-                        f'Your wallet balance is ₦{user_bal:,.0f} (₦{topup_diff:,.0f} top-up needed). '
-                        f'Please fund your wallet or upgrade to a subscription that covers corporate business verification.'
+                        _('Payment Required: Corporate verification fee is ₦%(price)s.%(sub_note)s Your wallet balance is ₦%(bal)s (₦%(topup)s top-up needed). Please fund your wallet or upgrade to a subscription that covers corporate business verification.') % {'price': f'{req_price:,.0f}', 'sub_note': sub_note, 'bal': f'{user_bal:,.0f}', 'topup': f'{topup_diff:,.0f}'}
                     )
                     return redirect('employer:profile')
             else:
@@ -473,16 +471,15 @@ def employer_profile(request):
 
             messages.success(
                 request,
-                f'🎉 Verification Application Submitted! {profile.company_name} is now under compliance review. '
-                'Our verification officers will review your documents within 1 to 24 hours.'
+                _('🎉 Verification Application Submitted! %(company)s is now under compliance review. Our verification officers will review your documents within 1 to 24 hours.') % {'company': profile.company_name}
             )
             return redirect('employer:profile')
 
         profile.save()
         if is_save_draft:
-            messages.success(request, f'Draft saved successfully! You can resume verification at Step {profile.current_step} anytime.')
+            messages.success(request, _('Draft saved successfully! You can resume verification at Step %(step)s anytime.') % {'step': profile.current_step})
         else:
-            messages.success(request, 'Corporate profile saved successfully.')
+            messages.success(request, _('Corporate profile saved successfully.'))
         return redirect('employer:profile')
 
     import json
@@ -839,7 +836,7 @@ def team_invite_revoke(request, invite_id):
     if invite.status == 'pending':
         invite.status = 'revoked'
         invite.save(update_fields=['status'])
-        messages.success(request, f"Invitation to {invite.email} has been cancelled.")
+        messages.success(request, _("Invitation to %(email)s has been cancelled.") % {"email": invite.email})
     return redirect(reverse('employer:team_list') + '?tab=invites')
 
 
@@ -972,7 +969,7 @@ def staff_check_create(request):
                     process_single_staff_check_task(str(check.id))
                 except Exception:
                     pass
-            messages.success(request, f'Check request submitted for {full_name} using plan quota.')
+            messages.success(request, _('Check request submitted for %(name)s using plan quota.') % {'name': full_name})
             return redirect('employer:staff_check_detail', check_id=check.id)
 
         elif has_valid_prepayment and paid_tx:
@@ -997,7 +994,7 @@ def staff_check_create(request):
                     process_single_staff_check_task(str(check.id))
                 except Exception:
                     pass
-            messages.success(request, f'Check request submitted for {full_name} using pre-paid order {paid_ref}.')
+            messages.success(request, _('Check request submitted for %(name)s using pre-paid order %(ref)s.') % {'name': full_name, 'ref': paid_ref})
             return redirect('employer:staff_check_detail', check_id=check.id)
 
         elif user_balance >= req_price:
@@ -1021,7 +1018,7 @@ def staff_check_create(request):
                     process_single_staff_check_task(str(check.id))
                 except Exception:
                     pass
-            messages.success(request, f'Check request submitted for {full_name}! ₦{req_price:,.0f} paid from your balance (₦{rem_bal:,.0f} remaining).')
+            messages.success(request, _('Check request submitted for %(name)s! ₦%(price)s paid from your balance (₦%(rem)s remaining).') % {'name': full_name, 'price': f'{req_price:,.0f}', 'rem': f'{rem_bal:,.0f}'})
             return redirect('employer:staff_check_detail', check_id=check.id)
 
         else:
@@ -1375,13 +1372,12 @@ def bulk_upload_create(request):
 
             nin_hash = ''
             if raw_nin:
-                if len(raw_nin) != 11 or not raw_nin.isdigit():
-                    parse_errors.append(f'Row {row_num}: NIN "{raw_nin}" is not 11 digits — NIN ignored for this row.')
-                else:
-                    try:
-                        nin_hash = hash_identifier_value('nin', raw_nin)
-                    except Exception:
-                        parse_errors.append(f'Row {row_num}: Failed to hash NIN — ignored.')
+                try:
+                    nin_hash = hash_identifier_value('nin', raw_nin)
+                except ValueError as e:
+                    parse_errors.append(f'Row {row_num}: National ID / NIN "{raw_nin}" is invalid ({e}) — ignored for this row.')
+                except Exception:
+                    parse_errors.append(f'Row {row_num}: Failed to hash National ID / NIN — ignored.')
 
             rows_data.append({
                 'full_name': full_name,
@@ -1479,12 +1475,11 @@ def bulk_upload_create(request):
         if warn_count:
             messages.warning(
                 request,
-                f'{warn_count} row(s) had minor issues and were skipped or adjusted. '
-                'Check the upload detail for per-row results.'
+                _('%(count)s row(s) had minor issues and were skipped or adjusted. Check the upload detail for per-row results.') % {'count': warn_count}
             )
         messages.success(
             request,
-            f'Bulk upload queued — {len(rows_data)} candidates. Processing will begin shortly.'
+            _('Bulk upload queued — %(count)s candidates. Processing will begin shortly.') % {'count': len(rows_data)}
         )
         return redirect('employer:bulk_upload_detail', upload_id=upload.id)
 
@@ -1703,7 +1698,7 @@ def team_invite_accept(request, token):
 
         messages.success(
             request,
-            f"You have joined {invite.employer.company_name} as a {invite.get_team_role_display()}."
+            _("You have joined %(company)s as a %(role)s.") % {"company": invite.employer.company_name, "role": _(invite.get_team_role_display())}
         )
         return redirect('employer:team_list')
 
@@ -1783,15 +1778,14 @@ def person_check_search(request):
         action = request.POST.get('action', 'search')
 
         if not raw_query:
-            result = {'error': 'Please enter a phone number or NIN to search.'}
+            result = {'error': _('Please enter a phone number or National ID / NIN to search.')}
         else:
-            digits_only = ''.join(c for c in raw_query if c.isdigit())
-
-            if len(digits_only) != 11:
+            cleaned_q = re.sub(r'[\s().+\-]', '', raw_query)
+            if not (6 <= len(cleaned_q) <= 25 and cleaned_q.isalnum()):
                 result = {
-                    'error': (
-                        'Enter exactly 11 digits — a Nigerian phone number '
-                        '(e.g. 08012345678) or an 11-digit NIN.'
+                    'error': _(
+                        'Enter a valid phone number (e.g. 08012345678, +233..., +254...) '
+                        'or National ID / NIN (e.g. 11-digit NIN, GHA-..., etc.).'
                     )
                 }
             elif not allowed and reason == 'service_restricted':
@@ -1824,8 +1818,7 @@ def person_check_search(request):
                         )
                         messages.success(
                             request,
-                            f"₦{payg_price:,.0f} paid from your account balance (Remaining balance: ₦{rem_bal:,.0f}). "
-                            "Person quick-check unlocked."
+                            _("₦%(price)s paid from your account balance (Remaining balance: ₦%(rem)s). Person quick-check unlocked.") % {"price": f"{payg_price:,.0f}", "rem": f"{rem_bal:,.0f}"}
                         )
                         is_direct_paid = True
                         allowed = True
@@ -2034,7 +2027,7 @@ def staff_misconduct_report(request):
                 res = storage.upload_evidence(evidence_file, folder_prefix='misconduct_evidence')
                 evidence_public_id = res.get('public_id', '')
             except StorageError as e:
-                messages.error(request, f"Evidence upload failed: {e}")
+                messages.error(request, _("Evidence upload failed: %(error)s") % {"error": e})
                 return redirect('employer:staff_misconduct_report')
         # Create the FraudReport tied directly to the Certificate's SubjectEntity
         target_subject = certificate.subject if certificate else None
@@ -2174,8 +2167,7 @@ def staff_misconduct_report(request):
         
         messages.success(
             request,
-            f"Workplace misconduct report [{report_ref}] submitted successfully. "
-            "Our compliance desk will review your documentary proof before initiating due-process notification."
+            _("Workplace misconduct report [%(ref)s] submitted successfully. Our compliance desk will review your documentary proof before initiating due-process notification.") % {"ref": report_ref}
         )
         return redirect('employer:dashboard')
     context = {
@@ -2419,8 +2411,7 @@ def employer_certificate_verify(request):
                     )
                     messages.success(
                         request,
-                        f"₦{payg_price:,.0f} paid from your account balance (Remaining balance: ₦{rem_bal:,.0f}). "
-                        "Certificate check unlocked."
+                        _("₦%(price)s paid from your account balance (Remaining balance: ₦%(rem)s). Certificate check unlocked.") % {"price": f"{payg_price:,.0f}", "rem": f"{rem_bal:,.0f}"}
                     )
                     is_direct_paid = True
                     allowed = True

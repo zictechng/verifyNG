@@ -1,6 +1,6 @@
 
 {% extends 'public/base.html' %}
-{% load i18n %}
+{% load i18n currency_tags %}
 {% load static %}
 
 {% block title %}{% trans "Staff Background Checks" %} | {{ site_config.site_name|default:"VerifyNG" }}{% endblock %}
@@ -53,10 +53,10 @@
             {% if status_filter %}
             <div class="col-12 col-sm-auto d-flex align-items-center justify-content-between justify-content-sm-end gap-2 pt-2 pt-sm-0 border-top border-sm-0">
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 rounded-pill" style="font-size:12px;">
-                    {% trans "Showing:" %} <strong>{{ status_filter|title }}</strong>
+                    {% trans "Showing:" %} <strong>{{ status_filter|title|auto_tr }}</strong>
                 </span>
                 <a href="{% url 'employer:staff_check_list' %}" class="btn btn-sm btn-outline-secondary py-1 px-2.5" style="font-size:12px;border-radius:6px;">
-                    Clear Filter &times;
+                    {% trans "Clear Filter" %} &times;
                 </a>
             </div>
             {% endif %}
@@ -85,13 +85,13 @@
                         <td class="fw-semibold">{{ check.full_name }}</td>
                         <td>
                             <span class="badge bg-light text-dark border">
-                                {{ check.get_check_type_display }}
+                                {{ check.get_check_type_display|auto_tr }}
                             </span>
                         </td>
-                        <td class="text-muted small">{{ check.purpose|default:"—" }}</td>
+                        <td class="text-muted small">{{ check.purpose|auto_tr|default:"—" }}</td>
                         <td>
                             {% if check.fraud_flags > 0 %}
-                                <span class="badge bg-danger">{{ check.fraud_flags }} flag{{ check.fraud_flags|pluralize }}</span>
+                                <span class="badge bg-danger">{% blocktrans count cnt=check.fraud_flags %}{{ cnt }} flag{% plural %}{{ cnt }} flags{% endblocktrans %}</span>
                             {% else %}
                                 <span class="text-muted small">{% trans "None" %}</span>
                             {% endif %}
@@ -131,7 +131,7 @@
                     </li>
                     {% endif %}
                     <li class="page-item disabled">
-                        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                        <span class="page-link">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
                     </li>
                     {% if page_obj.has_next %}
                     <li class="page-item">
@@ -148,7 +148,7 @@
             <div class="mb-3" style="font-size:2.5rem;">🔍</div>
             <h5 class="fw-semibold mb-1">{% trans "No checks found" %}</h5>
             <p class="text-muted small mb-4">
-                {% if status_filter %}No checks with this status.{% else %}You haven't submitted any staff checks yet.{% endif %}
+                {% if status_filter %}{% trans "No checks with this status." %}{% else %}{% trans "You haven't submitted any staff checks yet." %}{% endif %}
             </p>
             <a href="{% url 'employer:staff_check_create' %}" class="btn btn-vng-primary">{% trans "Submit First Check" %}</a>
         </div>

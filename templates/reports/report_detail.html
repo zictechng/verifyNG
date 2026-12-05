@@ -1,5 +1,5 @@
 {% extends 'public/base.html' %}
-{% load static i18n i18n i18n i18n %}
+{% load static i18n humanize currency_tags %}
 
 {% block title %}Report {{ report.reference_number }} | {{ site_config.site_name|default:"VerifyNG" }}
 {% endblock %}
@@ -288,8 +288,8 @@
                     {# Hint — full width, below the row, reporter only #}
                     {% if request.user == report.reporter and report.state == 'submitted' or request.user == report.reporter and report.state == 'under_review' %}
                     <p class="mb-0 text-muted" style="font-size:14px;">
-                        {% if report.target_subject.photo %}Click the photo to replace the alleged person photo.{% else %}Click the photo area to add the alleged person photo to report if available.{% endif %}
-                        Accepted: JPEG, PNG, WebP — max 5 MB.
+                        {% if report.target_subject.photo %}{% trans "Click the photo to replace the alleged person photo." %}{% else %}{% trans "Click the photo area to add the alleged person photo to report if available." %}{% endif %}
+                        {% trans "Accepted: JPEG, PNG, WebP — max 5 MB." %}
                     </p>
                     {% endif %}
 
@@ -329,10 +329,10 @@
                 </div>
                 <div class="card-body p-4">
                     <div class="p-3 rounded" style="background:#F8FAFC;border-left:3px solid var(--vng-primary);">
-                        {{ report.localized_allegation|linebreaks }}
+                        {{ report.localized_allegation|auto_tr|linebreaks }}
                     </div>
                     <p class="small text-muted mt-2 mb-0">
-                        <strong>{% trans "Notice:" %}</strong> This is an unverified allegation submitted by a member. {{ site_config.site_name|default:"VerifyNG" }} does not confirm the accuracy of this claim.
+                        <strong>{% trans "Notice:" %}</strong> {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}This is an unverified allegation submitted by a member. {{ site_name }} does not confirm the accuracy of this claim.{% endblocktrans %}
                     </p>
                 </div>
             </div>
@@ -358,8 +358,8 @@
                             <tbody>
                                 {% for item in report.evidence_files.all %}
                                 <tr>
-                                    <td><span class="badge bg-secondary">{{ item.get_file_type_display }}</span></td>
-                                    <td class="small text-muted">{{ item.description|default:"No description" }}</td>
+                                    <td><span class="badge bg-secondary">{{ item.get_file_type_display|auto_tr }}</span></td>
+                                    <td class="small text-muted">{% if item.description %}{{ item.description|auto_tr }}{% else %}{% trans "No description" %}{% endif %}</td>
                                     <td>
                                         {% if item.is_confidential %}
                                             <span class="badge bg-danger">{% trans "Confidential" %}</span>
@@ -475,11 +475,11 @@
                                 {% elif d.status == 'rejected' %}
                                     <span class="badge bg-danger">{% trans "Defense Rejected" %}</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">{{ d.get_status_display }}</span>
+                                    <span class="badge bg-secondary">{{ d.get_status_display|auto_tr }}</span>
                                 {% endif %}
                             </div>
                         </div>
-                        <div class="p-3 rounded bg-white border small mb-2" style="white-space:pre-wrap;line-height:1.6;color:#1E293B;">{{ d.reason }}</div>
+                        <div class="p-3 rounded bg-white border small mb-2" style="white-space:pre-wrap;line-height:1.6;color:#1E293B;">{{ d.reason|auto_tr }}</div>
                         {% if d.counter_evidence %}
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded bg-white border small">
                             <span class="text-muted text-truncate" style="max-width:320px;">
@@ -698,7 +698,7 @@
                         </div>
                         <div>
                             <h6 class="mb-0 fw-bold" style="color:#0F172A;font-size:15px;letter-spacing:-0.01em;">
-                                {% if is_merchant_dispute %}Commercial Dispute Settled{% else %}Case Resolved &amp; Closed{% endif %}
+                                {% if is_merchant_dispute %}{% trans "Commercial Dispute Settled" %}{% else %}{% trans "Case Resolved &amp; Closed" %}{% endif %}
                             </h6>
                             <span class="badge" style="background:rgba(22,163,74,0.15);color:#15803D;font-size:11px;font-weight:700;letter-spacing:.03em;">{% trans "SETTLEMENT CONFIRMED" %}</span>
                         </div>
@@ -715,13 +715,13 @@
                             <div>
                                 <strong>{% trans "Archived Case Documentation on File" %}</strong>
                                 {% if active_dossier %}
-                                <div class="text-muted" style="font-size:11px;">Tracking ID: <code>{{ active_dossier.tracking_id }}</code></div>
+                                <div class="text-muted" style="font-size:11px;">{% trans "Tracking ID:" %} <code>{{ active_dossier.tracking_id }}</code></div>
                                 {% endif %}
                             </div>
                         </div>
                         <a href="{% url 'reports:dossier_download' report.reference_number %}" target="_blank" class="btn btn-outline-secondary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2 shadow-sm">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            Download Archived Record (PDF) &rarr;
+                            {% trans "Download Archived Record (PDF)" %} &rarr;
                         </a>
                     {% endif %}
                 </div>
@@ -747,19 +747,19 @@
                     <ul class="list-unstyled small text-muted mb-3" style="font-size:12.5px;line-height:1.65;">
                         <li class="d-flex align-items-start gap-2 mb-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>{% trans "Standard Police, EFCC &amp; Bank Petition:" %}</strong> Formally addressed to the DPO, EFCC Zonal Office, or Bank Fraud Desk with legal demands for immediate Post-No-Debit (PND) account restriction, suspect investigation, and fund recall.</span>
+                            <span><strong>{% trans "Standard Police, EFCC &amp; Bank Petition:" %}</strong> {% trans "Formally addressed to the DPO, EFCC Zonal Office, or Bank Fraud Desk with legal demands for immediate Post-No-Debit (PND) account restriction, suspect investigation, and fund recall." %}</span>
                         </li>
                         <li class="d-flex align-items-start gap-2 mb-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>{% trans "Court-Admissible Section 84 Certificate:" %}</strong> Certified under Section 84 of the Nigerian Evidence Act 2011 so Police investigators, prosecutors, and Courts accept your computer-printed proof without dispute.</span>
+                            <span><strong>{% trans "Court-Admissible Section 84 Certificate:" %}</strong> {% trans "Certified under Section 84 of the Nigerian Evidence Act 2011 so Police investigators, prosecutors, and Courts accept your computer-printed proof without dispute." %}</span>
                         </li>
                         <li class="d-flex align-items-start gap-2 mb-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>{% trans "Live Smartphone QR Verification:" %}</strong> Police officers and bank branch managers can instantly scan the dynamic QR code on their phones to verify the document's digital seal and authenticity on the spot.</span>
+                            <span><strong>{% trans "Live Smartphone QR Verification:" %}</strong> {% trans "Police officers and bank branch managers can instantly scan the dynamic QR code on their phones to verify the document's digital seal and authenticity on the spot." %}</span>
                         </li>
                         <li class="d-flex align-items-start gap-2">
                             <svg width="15" height="15" class="text-success mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span><strong>{% trans "Forensic Timeline &amp; Attached Proofs:" %}</strong> Chronological schedule of transaction dates, recipient bank accounts, suspect phone numbers, payment receipts, signed contracts, and chat logs.</span>
+                            <span><strong>{% trans "Forensic Timeline &amp; Attached Proofs:" %}</strong> {% trans "Chronological schedule of transaction dates, recipient bank accounts, suspect phone numbers, payment receipts, signed contracts, and chat logs." %}</span>
                         </li>
                     </ul>
 
@@ -769,23 +769,23 @@
                             <div>
                                 <strong>{% trans "Petition Package Ready to Print / Download" %}</strong>
                                 {% if active_dossier %}
-                                <div class="text-muted" style="font-size:11px;">Tracking ID: <code>{{ active_dossier.tracking_id }}</code></div>
+                                <div class="text-muted" style="font-size:11px;">{% trans "Tracking ID:" %} <code>{{ active_dossier.tracking_id }}</code></div>
                                 {% endif %}
                             </div>
                         </div>
                         <a href="{% url 'reports:dossier_download' report.reference_number %}" target="_blank" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2 shadow-sm">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            Print / Download Legal Petition (PDF) &rarr;
+                            {% trans "Print / Download Legal Petition (PDF)" %} &rarr;
                         </a>
                     {% elif active_dossier and active_dossier.payment_status == 'pending' %}
                         <div class="alert alert-warning py-2.5 px-3 mb-0" style="font-size:12px;border-radius:8px;">
                             <div class="fw-bold mb-1 d-flex align-items-center gap-1.5 text-dark">
                                 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                Transfer Proof Under Verification
+                                {% trans "Transfer Proof Under Verification" %}
                             </div>
                             <div class="text-muted" style="font-size:14px;line-height:1.45;">
-                                Tracking ID: <code>{{ active_dossier.tracking_id }}</code>.<br>
-                                Compliance team is verifying your manual bank transfer. Your certified petition will unlock automatically once confirmed.
+                                {% trans "Tracking ID:" %} <code>{{ active_dossier.tracking_id }}</code>.<br>
+                                {% trans "Compliance team is verifying your manual bank transfer. Your certified petition will unlock automatically once confirmed." %}
                             </div>
                         </div>
                     {% else %}
@@ -797,31 +797,31 @@
                                     <input type="hidden" name="payment_method" value="free">
                                     <button type="submit" class="btn btn-success w-100 fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2">
                                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                        Generate Police Petition &amp; Bank Letter (Free) &rarr;
+                                        {% trans "Generate Police Petition &amp; Bank Letter (Free)" %} &rarr;
                                     </button>
                                 </form>
                             {% elif has_sub_entitlement %}
                                 <div class="p-3 mb-2 rounded bg-success-subtle border border-success-subtle text-start">
                                     <div class="d-flex align-items-center gap-2 text-success fw-bold small mb-1">
                                         <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                                        <span>Included with your {{ sub_info.plan_name }} Package</span>
+                                        <span>{% blocktrans with plan_name=sub_info.plan_name %}Included with your {{ plan_name }} Package{% endblocktrans %}</span>
                                     </div>
                                     <div class="text-secondary small mb-2.5" style="font-size:12px;">
-                                        Your active commercial subscription covers official court-ready petition packages.
+                                        {% trans "Your active commercial subscription covers official court-ready petition packages." %}
                                     </div>
                                     <form action="{% url 'reports:dossier_request' report.reference_number %}" method="post">
                                         {% csrf_token %}
                                         <input type="hidden" name="payment_method" value="subscription">
                                         <button type="submit" class="btn btn-success w-100 fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                            Unlock via {{ sub_info.plan_name }} &rarr;
+                                            {% blocktrans with plan_name=sub_info.plan_name %}Unlock via {{ plan_name }}{% endblocktrans %} &rarr;
                                         </button>
                                     </form>
                                 </div>
                             {% else %}
                                 <button type="button" class="btn btn-danger w-100 fw-bold py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#dossierPaymentModal">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                                    Generate Police Petition &amp; Bank Letter
+                                    {% trans "Generate Police Petition &amp; Bank Letter" %}
                                 </button>
                             {% endif %}
                         {% else %}
@@ -829,7 +829,7 @@
                             {% if report.evidence_files.exists and not report.amount_lost %}
                                 <button type="button" class="btn btn-outline-danger w-100 fw-bold py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#dossierEvidenceGateModal">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                    State Loss Amount to Generate Petition
+                                    {% trans "State Loss Amount to Generate Petition" %}
                                 </button>
                                 <small class="text-muted d-block text-center mt-2" style="font-size:11px;">
                                     {% trans "Evidence is on file. State your financial loss to generate your formal petition." %}
@@ -837,15 +837,15 @@
                             {% elif report.amount_lost and not report.evidence_files.exists %}
                                 <button type="button" class="btn btn-outline-danger w-100 fw-bold py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#dossierEvidenceGateModal">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                    Upload Evidence to Generate Petition
+                                    {% trans "Upload Evidence to Generate Petition" %}
                                 </button>
                                 <small class="text-muted d-block text-center mt-2" style="font-size:11px;">
-                                    Loss of {{ report.amount_lost_formatted }} is on file. Upload proof to certify your petition.
+                                    {% blocktrans with loss=report.amount_lost_formatted %}Loss of {{ loss }} is on file. Upload proof to certify your petition.{% endblocktrans %}
                                 </small>
                             {% else %}
                                 <button type="button" class="btn btn-outline-danger w-100 fw-bold py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#dossierEvidenceGateModal">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                    Add Loss &amp; Evidence to Generate Petition
+                                    {% trans "Add Loss &amp; Evidence to Generate Petition" %}
                                 </button>
                                 <small class="text-muted d-block text-center mt-2" style="font-size:11px;">
                                     {% trans "Requires financial loss claim &amp; proof document" %}
@@ -859,7 +859,7 @@
             <div class="vng-card p-4">
                 <p class="small fw-semibold text-muted text-uppercase mb-2">{% trans "Platform Notice" %}</p>
                 <p class="small text-muted mb-0">
-                    {{ site_config.site_name|default:"VerifyNG" }} Verification Reports document alleged incidents submitted by verified members. Reports are moderated before publication. Subjects have the right to dispute any allegation.
+                    {% blocktrans with site_name=site_config.site_name|default:"VerifyNG" %}{{ site_name }} Verification Reports document alleged incidents submitted by verified members. Reports are moderated before publication. Subjects have the right to dispute any allegation.{% endblocktrans %}
                 </p>
             </div>
         </div>
@@ -964,16 +964,26 @@
             <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
                 <div>
                     <span class="small text-muted d-block" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;">{% trans "OFFICIAL CERTIFICATION FEE" %}</span>
-                    <strong class="text-dark fs-5">₦{{ dossier_price|default:1000|floatformat:0 }}</strong>
+                    {% with fee=dossier_price|default:1000 %}
+                      {% with local_amt=fee|local_formatted_price:display_country %}
+                        {% if local_amt %}
+                          <strong class="text-dark fs-5">{{ local_amt }}</strong>
+                          <div class="text-muted" style="font-size:11px;">{% blocktrans with ngn=fee|floatformat:0|intcomma %}Equivalent: ₦{{ ngn }} NGN{% endblocktrans %}</div>
+                        {% else %}
+                          <strong class="text-dark fs-5">₦{{ fee|floatformat:0|intcomma }}</strong>
+                        {% endif %}
+                      {% endwith %}
+                    {% endwith %}
                 </div>
                 <span class="badge bg-danger py-2 px-3 fw-bold" style="font-size:11px;">{% trans "Section 84 Certified" %}</span>
             </div>
 
-            <!-- Payment Method Tabs -->
+            {% if not display_country or display_country == 'NG' %}
+            <!-- Payment Method Tabs (Nigeria only) -->
             <ul class="nav nav-tabs nav-fill px-3 pt-3" id="dossierPayTab" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active fw-semibold small" id="paystack-tab" data-bs-toggle="tab" data-bs-target="#paystackTabContent" type="button" role="tab" aria-selected="true">
-                        {% trans "Instant Online (Paystack)" %}
+                        {% trans "Online Payment (Instant)" %}
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -982,26 +992,50 @@
                     </button>
                 </li>
             </ul>
+            {% endif %}
 
             <div class="tab-content p-4" id="dossierPayTabContent">
-                <!-- Tab 1: Paystack Instant -->
+                <!-- Tab 1: Online Instant (Paystack + Flutterwave) -->
                 <div class="tab-pane fade show active" id="paystackTabContent" role="tabpanel">
                     <p class="small text-muted mb-3" style="font-size:13px;line-height:1.5;">
-                        Fastest method: Pay securely via Paystack using <strong>{% trans "ATM Card, Bank Transfer, USSD, or Barter" %}</strong>. Your dossier is unlocked and ready to print <strong>{% trans "immediately" %}</strong> upon payment.
+                      {% with fee=dossier_price|default:1000 %}
+                        {% if not display_country or display_country == 'NG' %}
+                          {% trans "Pay with debit cards, mobile money, USSD, or direct bank transfer. Your petition unlocks immediately upon payment." %}
+                        {% else %}
+                          {% with local_amt=fee|local_formatted_price:display_country %}
+                            {% blocktrans with ngn=fee|floatformat:0|intcomma local=local_amt %}The payment screen will show ₦{{ ngn }}, which equals about {{ local }}. Your bank or mobile money provider will automatically charge you in your local currency (<strong>{{ local }} approx.</strong>). Your service activates immediately!{% endblocktrans %}
+                          {% endwith %}
+                        {% endif %}
+                      {% endwith %}
                     </p>
-                    <form action="{% url 'reports:dossier_request' report.reference_number %}" method="post">
-                        {% csrf_token %}
-                        <input type="hidden" name="payment_method" value="paystack">
-                        <button type="submit" class="btn btn-success w-100 fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                            Pay ₦{{ dossier_price|default:1000|floatformat:0 }} via Paystack &rarr;
-                        </button>
-                    </form>
-                    <div class="text-center mt-2">
-                        <small class="text-muted" style="font-size:11px;">{% trans "Secured by Paystack. Instant automated activation." %}</small>
+                    <div class="d-grid gap-2">
+                      <form action="{% url 'reports:dossier_request' report.reference_number %}" method="post">
+                          {% csrf_token %}
+                          <input type="hidden" name="payment_method" value="paystack">
+                          <button type="submit" class="btn btn-success w-100 fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                              {% with fee=dossier_price|default:1000 %}
+                                {% with local_amt=fee|local_formatted_price:display_country %}
+                                  {% if local_amt %}{% blocktrans with amt=local_amt %}Pay {{ amt }} with Card (Visa / Mastercard){% endblocktrans %}{% else %}{% with ngn=fee|floatformat:0|intcomma %}{% blocktrans with amt=ngn %}Pay ₦{{ amt }} with Card (Visa / Mastercard){% endblocktrans %}{% endwith %}{% endif %}
+                                {% endwith %}
+                              {% endwith %} &rarr;
+                          </button>
+                      </form>
+                      <form action="{% url 'reports:dossier_request' report.reference_number %}" method="post">
+                          {% csrf_token %}
+                          <input type="hidden" name="payment_method" value="flutterwave">
+                          <button type="submit" class="btn text-white w-100 fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2" style="background-color: #0a2540; border-color: #0a2540;">
+                              {% with fee=dossier_price|default:1000 %}
+                                {% with local_amt=fee|local_formatted_price:display_country %}
+                                  {% if local_amt %}{% blocktrans with amt=local_amt %}Pay {{ amt }} via Mobile Money{% endblocktrans %}{% else %}{% with ngn=fee|floatformat:0|intcomma %}{% blocktrans with amt=ngn %}Pay ₦{{ amt }} via Mobile Money{% endblocktrans %}{% endwith %}{% endif %}
+                                {% endwith %}
+                              {% endwith %} &rarr;
+                          </button>
+                      </form>
                     </div>
                 </div>
 
+                {% if not display_country or display_country == 'NG' %}
                 <!-- Tab 2: Manual Bank Transfer -->
                 <div class="tab-pane fade" id="manualTabContent" role="tabpanel">
                     <p class="small text-muted mb-3" style="font-size:12px;line-height:1.5;">
@@ -1043,25 +1077,26 @@
                         </div>
                         
                         <div class="mb-3">
-                            <label for="id_manual_transfer_ref" class="form-label fw-bold small text-dark">Sender Name or Session ID <span class="text-danger">*</span></label>
+                            <label for="id_manual_transfer_ref" class="form-label fw-bold small text-dark">{% trans "Sender Name / Session ID / Reference" %} <span class="text-danger">*</span></label>
                             <input type="text" name="manual_transfer_ref" id="id_manual_transfer_ref" class="form-control form-control-sm" placeholder="{% trans "e.g. Chukwuemeka Obi / NIP-9482749" %}" required>
                         </div>
 
                         <div class="mb-3">
-                            <label for="id_manual_receipt" class="form-label fw-bold small text-dark">Upload Transfer Receipt / Screenshot <span class="text-danger">*</span></label>
+                            <label for="id_manual_receipt" class="form-label fw-bold small text-dark">{% trans "Upload Payment Receipt Proof" %} <span class="text-danger">*</span></label>
                             <input type="file" name="manual_receipt" id="id_manual_receipt" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf" required>
-                            <div class="form-text" style="font-size:11px;">Accepted formats: JPG, PNG, PDF (max 10MB).</div>
+                            <div class="form-text" style="font-size:11px;">{% trans "Accepted formats: JPG, PNG, PDF (max 10MB)." %}</div>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            Submit Transfer Proof for Verification
+                            {% trans "Submit Transfer Proof" %}
                         </button>
                     </form>
                     <div class="text-center mt-2">
                         <small class="text-muted" style="font-size:11px;">{% trans "Reconciled by compliance staff during operating hours." %}</small>
                     </div>
                 </div>
+                {% endif %}
             </div>
         </div>
     </div>
