@@ -90,15 +90,17 @@
                 </div>
             </div>
             <div class="col-12 col-md-7">
-                <div class="input-group input-group-sm">
-                    <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="{% trans 'Search by reference, title, or keyword…' %}">
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm flex-grow-1" placeholder="{% trans 'Search by reference, title, or keyword…' %}">
                     {% if status_filter %}
                         <input type="hidden" name="status" value="{{ status_filter }}">
                     {% endif %}
-                    <button class="btn btn-outline-secondary" type="submit">{% trans "Search" %}</button>
-                    {% if search_query or status_filter %}
-                        <a href="{% url 'reports:my_disputes' %}" class="btn btn-outline-secondary">{% trans "Reset" %}</a>
-                    {% endif %}
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        <button class="btn btn-sm btn-outline-secondary flex-fill flex-sm-grow-0 px-3" type="submit">{% trans "Search" %}</button>
+                        {% if search_query or status_filter %}
+                            <a href="{% url 'reports:my_disputes' %}" class="btn btn-sm btn-outline-secondary flex-fill flex-sm-grow-0 px-3">{% trans "Reset" %}</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </form>
