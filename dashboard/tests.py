@@ -97,7 +97,7 @@ class DashboardAccessAndContextTestCase(TestCase):
         content = res.content.decode('utf-8')
         # Check a Record / TrustPass widget should be rendered
         self.assertIn("Check a Record", content)
-        self.assertIn("Clearance &amp; Verification", content)
+        self.assertIn("Clearance & Verification", content)
 
         # Moderation and Officer desk widgets must NOT be rendered in DOM
         self.assertNotIn("Open Moderation Queue", content)
