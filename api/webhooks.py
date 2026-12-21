@@ -355,16 +355,14 @@ def _infer_identifier_type(query: str) -> Optional[str]:
     Returns 'phone', 'account', or None (name/free-text).
     """
     cleaned = query.strip().replace(" ", "").replace("-", "")
-    # Nigerian phone: starts with 0 + 10 digits, or +234 + 10 digits
-    if (cleaned.startswith("0") and len(cleaned) == 11 and cleaned.isdigit()):
-        return "phone"
-    if (cleaned.startswith("+234") and len(cleaned) == 14 and cleaned[1:].isdigit()):
-        return "phone"
-    if (cleaned.startswith("234") and len(cleaned) == 13 and cleaned.isdigit()):
-        return "phone"
     # Nigerian bank account: exactly 10 digits
     if len(cleaned) == 10 and cleaned.isdigit():
         return "account"
+    # Nigerian or Pan-African/international phone (7-15 digits, with optional +)
+    if cleaned.startswith("+") and 8 <= len(cleaned) <= 16 and cleaned[1:].isdigit():
+        return "phone"
+    if cleaned.isdigit() and (len(cleaned) == 11 or 11 <= len(cleaned) <= 15):
+        return "phone"
     return None
 
 
