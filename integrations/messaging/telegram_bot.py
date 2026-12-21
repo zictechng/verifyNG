@@ -270,14 +270,17 @@ def perform_unified_check(query_str: str) -> Dict[str, Any]:
     # E.g. RC123456, BN987654, RC 123456, BN 987654, 9909988777654
     # -----------------------------------------------------------------------
     cac_match = re.search(r'(?i)\b(RC|BN|IT|LLP)\s*[-:]?\s*(\d{3,20})\b', raw_query)
+    pan_africa_corp = re.match(r'^(?=.*\d)[A-Z0-9]{2,}[./-][A-Z0-9./-]{3,}$', raw_query.strip(), re.IGNORECASE)
     clean_numeric_cac = re.sub(r'\D', '', raw_query)
-    is_cac_format = bool(cac_match) or (raw_query.upper().startswith("CAC") and clean_numeric_cac)
+    is_cac_format = bool(cac_match) or bool(pan_africa_corp) or (raw_query.upper().startswith("CAC") and clean_numeric_cac)
 
     if is_cac_format:
         if cac_match:
             prefix = cac_match.group(1).upper()
             num = cac_match.group(2)
             cac_code = f"{prefix}{num}"
+        elif pan_africa_corp:
+            cac_code = raw_query.strip().upper()
         else:
             cac_code = f"RC{clean_numeric_cac}" if clean_numeric_cac else raw_query.upper()
 
@@ -312,10 +315,12 @@ def perform_unified_check(query_str: str) -> Dict[str, Any]:
     # 11 digits starting with 0, or +234/234
     # -----------------------------------------------------------------------
     digits_only = re.sub(r'\D', '', raw_query)
+    stripped_phone = raw_query.strip()
     is_phone = (
         (len(digits_only) == 11 and digits_only.startswith('0')) or
         (len(digits_only) == 13 and digits_only.startswith('234')) or
-        (raw_query.strip().startswith('+234') and len(digits_only) == 13)
+        (stripped_phone.startswith('+') and 7 <= len(digits_only) <= 15) or
+        (12 <= len(digits_only) <= 15 and digits_only.isdigit())
     )
     if is_phone:
         normalized_phone = ""
@@ -324,7 +329,7 @@ def perform_unified_check(query_str: str) -> Dict[str, Any]:
         except Exception:
             if len(digits_only) == 11 and digits_only.startswith('0'):
                 normalized_phone = '234' + digits_only[1:]
-            elif len(digits_only) == 13 and digits_only.startswith('234'):
+            else:
                 normalized_phone = digits_only
 
         # Check if attached to verified merchant
@@ -357,13 +362,16 @@ def perform_unified_check(query_str: str) -> Dict[str, Any]:
     # Case F: NIN (National Identity Number)
     # E.g. "NIN 12345678901" or 11 digits not starting with 0
     # -----------------------------------------------------------------------
-    is_explicit_nin = raw_query.upper().startswith("NIN") and len(digits_only) == 11
+    nin_raw = re.sub(r'^NIN\s*[:\-]?\s*', '', raw_query.strip(), flags=re.IGNORECASE)
+    nin_clean = re.sub(r'[\s\-]', '', nin_raw).upper()
+    is_explicit_nin = raw_query.upper().startswith("NIN") and 6 <= len(nin_clean) <= 25 and nin_clean.isalnum()
     is_nin_length = len(digits_only) == 11 and not digits_only.startswith('0')
     if is_explicit_nin or is_nin_length:
-        masked_nin = f"{digits_only[:3]}*****{digits_only[-3:]}"
+        id_val = nin_clean if is_explicit_nin else digits_only
+        masked_nin = f"{id_val[:3]}*****{id_val[-3:]}"
         fraud_data = None
         try:
-            nin_hash = hash_identifier_value('nin', digits_only)
+            nin_hash = hash_identifier_value('nin', id_val)
             fraud_data = lookup_public_record(nin_hash)
         except Exception:
             fraud_data = None
