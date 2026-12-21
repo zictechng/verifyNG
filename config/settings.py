@@ -455,3 +455,7 @@ SOCIALACCOUNT_PROVIDERS = {
 FLUTTERWAVE_PUBLIC_KEY = os.environ.get('FLUTTERWAVE_PUBLIC_KEY', '')
 FLUTTERWAVE_SECRET_KEY = os.environ.get('FLUTTERWAVE_SECRET_KEY', '')
 FLUTTERWAVE_WEBHOOK_HASH = os.environ.get('FLUTTERWAVE_WEBHOOK_HASH', '')
+
+# Dynamic Translation API Keys (Production — DeepL or Google Cloud Translation)
+DEEPL_API_KEY = os.environ.get('DEEPL_API_KEY', '')
+GOOGLE_TRANSLATE_API_KEY = os.environ.get('GOOGLE_TRANSLATE_API_KEY', '')

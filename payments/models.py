@@ -328,6 +328,44 @@ def _auto_translate_text(text, target_lang):
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
+
+    # 1. Production paid translation APIs (zero rate-limit fallback)
+    from django.conf import settings
+    import requests as _requests
+    deepl_key = getattr(settings, 'DEEPL_API_KEY', '').strip()
+    gtrans_key = getattr(settings, 'GOOGLE_TRANSLATE_API_KEY', '').strip()
+    if deepl_key:
+        try:
+            deepl_url = 'https://api-free.deepl.com/v2/translate' if deepl_key.endswith(':fx') else 'https://api.deepl.com/v2/translate'
+            r = _requests.post(
+                deepl_url,
+                headers={'Authorization': f'DeepL-Auth-Key {deepl_key}'},
+                data={'text': text, 'target_lang': lang_code.upper()},
+                timeout=8,
+            )
+            if r.status_code == 200:
+                tr_text = (r.json().get('translations') or [{}])[0].get('text')
+                if tr_text:
+                    cache.set(cache_key, tr_text, timeout=604800)
+                    return tr_text
+        except Exception:
+            pass
+    elif gtrans_key:
+        try:
+            r = _requests.post(
+                'https://translation.googleapis.com/language/translate/v2',
+                params={'key': gtrans_key},
+                json={'q': text, 'target': lang_code, 'format': 'text'},
+                timeout=8,
+            )
+            if r.status_code == 200:
+                tr_text = (r.json().get('data', {}).get('translations') or [{}])[0].get('translatedText')
+                if tr_text:
+                    cache.set(cache_key, tr_text, timeout=604800)
+                    return tr_text
+        except Exception:
+            pass
+
     try:
         from deep_translator import MyMemoryTranslator, GoogleTranslator
         mm_target = 'fr-FR' if lang_code == 'fr' else lang_code
